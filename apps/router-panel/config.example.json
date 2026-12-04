@@ -1,0 +1,7 @@
+{
+  "port": 8095,
+  "router_url": "http://192.168.18.1",
+  "router_user": "superadmin",
+  "router_password": "",
+  "panel_password_hash": ""
+}

@@ -1,0 +1,3 @@
+{ "name": "Home Router", "short_name": "Router", "start_url": "./", "display": "standalone",
+  "background_color": "#0f2233", "theme_color": "#0f2233",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

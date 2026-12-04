@@ -25,3 +25,7 @@ apps/money-manager/static/
 apps/money-manager/app/
 *.sqlite
 *.sqlite.bak-*
+
+# Router Panel: build output and local state. The router password lives only in /etc/router-panel.json on the Pi.
+apps/router-panel/static/
+apps/router-panel/state/
