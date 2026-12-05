@@ -7,6 +7,8 @@
   import Card from "./Card.svelte";
   import Meter from "./Meter.svelte";
   import Spark from "./Spark.svelte";
+  import Pi3D from "./Pi3D.svelte";
+  let noPi3d = $state(false);
 
   const ranges = [["15m", "15 min"], ["1h", "1 hour"], ["6h", "6 hours"], ["24h", "24 hours"]];
   let range = $state("15m");
@@ -56,10 +58,10 @@
   </div>
 {:else if !h}
   <div class="grid gap-5 lg:grid-cols-3" aria-busy="true">
-    {#each [0, 1, 2] as i}<div class={["h-56 rounded-card border border-rule bg-paper-2", i === 0 && "lg:col-span-2"]}></div>{/each}
+    {#each [0, 1, 2] as i}<div class={["h-56 rounded-input bg-paper-2", i === 0 && "lg:col-span-2"]}></div>{/each}
   </div>
 {:else}
-<div class="grid gap-5 lg:gap-6">
+<div class="grid gap-6">
   {#if h.alerts?.length}
     <div role="alert" class="border border-rule bg-error-wash text-error-deep">
       {#each h.alerts as a}
@@ -72,19 +74,25 @@
     </div>
   {/if}
 
-  <div class="grid gap-5 lg:grid-cols-3 lg:gap-6">
-    <Card title={info?.hostname ?? "Orange Pi"} class="lg:col-span-2">
-      {#snippet action()}
-        {#if n?.watts != null}<span class="text-sm text-muted">{info?.power_estimated ? "About " : ""}<strong class="font-semibold text-ink">{n.watts.toFixed(1)} W</strong></span>{/if}
-      {/snippet}
-      <div class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+  <!-- the lead: the board in 3D beside its temperature and load -->
+  <section class="grid border-b border-rule lg:min-h-[28rem] lg:grid-cols-2 lg:items-center" aria-label="Orange Pi right now">
+    <div class="py-6 lg:py-8">
+      <p class="text-lg font-medium sm:text-xl">{info?.hostname ?? "The Orange Pi"} is running at</p>
+      <div class={["fig mt-3 flex items-baseline text-[clamp(7rem,18vw,16rem)]", n?.temp >= 60 && "text-error"]}>
+        {n ? Math.round(n.temp) : "–"}<span class="ml-3 text-[clamp(2rem,4.6vw,4.25rem)] tracking-tight [font-stretch:100%]">°C</span>
+      </div>
+      <div class="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 border-t border-rule pt-4 sm:grid-cols-4">
         <Meter label="Processor" value={n ? Math.round(n.cpu) : null} hint={n ? `${n.cpu_mhz} MHz` : ""} />
-        <Meter label="Temperature" value={n ? Math.round(n.temp) : null} unit="°C" max={85} warn={n?.temp >= 60} />
         <Meter label="Memory" value={n ? Math.round(n.mem) : null} hint={n ? bytes(n.mem_used) : ""} />
         <Meter label="Storage" value={c?.disk ? Math.round(c.disk.pct) : null} hint={c?.disk ? `${bytes(c.disk.total - c.disk.used)} free` : ""} />
+        <div class="min-w-0">
+          <div class="truncate text-xs text-muted">Power</div>
+          <div class="fig mt-1.5 text-2xl">{n?.watts != null ? n.watts.toFixed(1) : "–"}<span class="ml-1 text-xs tracking-normal text-muted">W</span></div>
+          <div class="mt-3.5 truncate text-xs text-muted">{info?.power_estimated ? "estimated" : "measured"}</div>
+        </div>
       </div>
       {#if n?.cores?.length}
-        <div class="mt-5 flex items-center gap-3">
+        <div class="mt-5 flex max-w-xl items-center gap-3">
           <span class="w-14 shrink-0 text-xs text-muted">Cores</span>
           <div class="grid flex-1 grid-cols-4 gap-2">
             {#each n.cores as v, i}
@@ -95,21 +103,30 @@
           </div>
         </div>
       {/if}
-      <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-4">
-        <div><dt class="text-xs text-muted">Up for</dt><dd class="mt-0.5 font-semibold">{duration(c?.uptime)}</dd></div>
-        <div><dt class="text-xs text-muted">Load</dt><dd class="mt-0.5 font-semibold">{c?.load?.map((l) => l.toFixed(2)).join(" ") ?? "–"}</dd></div>
-        <div><dt class="text-xs text-muted">Network</dt><dd class="mt-0.5 font-semibold">{n ? `↓${net(n.rx)} ↑${net(n.tx)}` : "–"}</dd></div>
-        <div><dt class="text-xs text-muted">Link</dt><dd class="mt-0.5 font-semibold">{c?.link_mbps ? `${c.link_mbps} Mbps cable` : "–"}</dd></div>
+      <dl class="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-4">
+        <div><dt class="kicker">Up for</dt><dd class="mono mt-0.5">{duration(c?.uptime)}</dd></div>
+        <div><dt class="kicker">Load</dt><dd class="mono mt-0.5">{c?.load?.map((l) => l.toFixed(2)).join(" ") ?? "–"}</dd></div>
+        <div><dt class="kicker">Network</dt><dd class="mono mt-0.5 truncate">{n ? `↓${net(n.rx)} ↑${net(n.tx)}` : "–"}</dd></div>
+        <div><dt class="kicker">Link</dt><dd class="mono mt-0.5">{c?.link_mbps ? `${c.link_mbps} Mbps` : "–"}</dd></div>
       </dl>
-    </Card>
+    </div>
+    <div class="relative -mx-4 min-h-[22rem] sm:mx-0 lg:h-full lg:min-h-[28rem]">
+      {#if !noPi3d}
+        <Pi3D online={c?.internet?.ok !== false} cpu={n?.cpu} temp={n?.temp} mem={n?.mem} rx={n?.rx} tx={n?.tx} disk={c?.disk?.pct} onfallback={() => (noPi3d = true)} />
+      {:else}
+        <p class="kicker grid h-full place-items-center">3D needs WebGL, which this browser doesn’t offer.</p>
+      {/if}
+    </div>
+  </section>
 
+  <div class="grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
     <Card title="Apps" body="!p-0">
       <ul>
         {#each info?.links ?? [] as l, i}
           {@const s = c?.links?.find((x) => x.i === i)}
           <li class="border-b border-rule last:border-b-0">
             <a href={l.url.replace("{host}", host)} target="_blank" rel="noopener"
-               class="group flex min-h-16 items-center gap-3 px-4 py-2 text-ink no-underline transition-colors duration-[var(--dur-micro)] hover:bg-paper-2 sm:px-5">
+               class="group flex min-h-16 items-center gap-3 py-2 text-ink no-underline">
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold underline-offset-4 group-hover:underline">{l.name}</span>
                 <span class="block truncate text-xs text-muted">{l.desc}</span>
@@ -124,6 +141,33 @@
           </li>
         {/each}
       </ul>
+    </Card>
+    <Card title="Containers" body="!p-0">
+      {#if c?.docker_error}<p class="rounded-input bg-error-wash px-3 py-2 text-sm text-error-deep">{c.docker_error}</p>{/if}
+      <ul>
+        {#each c?.containers ?? [] as ct}
+          {@const ok = ct.state === "running" && ct.health !== "unhealthy"}
+          <li class={["flex min-h-14 items-center gap-3 border-b border-rule last:border-b-0", !ok && "bg-error-wash text-error-deep"]}>
+            <div class="min-w-0 flex-1">
+              <div class="truncate font-semibold">{ct.name}</div>
+              <div class={["truncate text-xs", ok && "text-muted"]}>{ct.status}</div>
+            </div>
+            <span class="text-sm font-medium">{ok ? (ct.health === "healthy" ? "Healthy" : "Running") : ct.state === "running" ? "Unhealthy" : "Stopped"}</span>
+          </li>
+        {:else}
+          <li class="py-4 text-sm text-muted">No containers.</li>
+        {/each}
+      </ul>
+    </Card>
+    <Card title="Checks" body="!p-0">
+      <dl>
+        {#each checkRows as r}
+          <div class={["flex min-h-12 items-center justify-between gap-3 border-b border-rule last:border-b-0", !r.ok && "bg-error-wash text-error-deep"]}>
+            <dt class="text-sm font-medium">{r.label}</dt>
+            <dd class={["truncate text-right text-sm", r.ok ? "text-muted" : "font-semibold"]}>{r.text}</dd>
+          </div>
+        {/each}
+      </dl>
     </Card>
   </div>
 
@@ -147,45 +191,15 @@
           </div>
         </figure>
       {:else}
-        {#each [0, 1, 2, 3] as _}<div class="h-24 rounded-card border border-rule bg-paper-2" aria-busy="true"></div>{/each}
+        {#each [0, 1, 2, 3] as _}<div class="h-24 rounded-input bg-paper-2" aria-busy="true"></div>{/each}
       {/each}
     </div>
   </Card>
 
-  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-    <Card title="Containers" body="!p-0">
-      {#if c?.docker_error}<p class="bg-error-wash px-4 py-2 text-sm text-error-deep">{c.docker_error}</p>{/if}
-      <ul>
-        {#each c?.containers ?? [] as ct}
-          {@const ok = ct.state === "running" && ct.health !== "unhealthy"}
-          <li class={["flex min-h-14 items-center gap-3 border-b border-rule px-4 last:border-b-0 sm:px-5", !ok && "bg-error-wash text-error-deep"]}>
-            <div class="min-w-0 flex-1">
-              <div class="truncate font-semibold">{ct.name}</div>
-              <div class={["truncate text-xs", ok && "text-muted"]}>{ct.status}</div>
-            </div>
-            <span class="text-sm font-medium">{ok ? (ct.health === "healthy" ? "Healthy" : "Running") : ct.state === "running" ? "Unhealthy" : "Stopped"}</span>
-          </li>
-        {:else}
-          <li class="px-4 py-4 text-sm text-muted sm:px-5">No containers.</li>
-        {/each}
-      </ul>
-    </Card>
-
-    <Card title="Checks" body="!p-0">
-      <dl>
-        {#each checkRows as r}
-          <div class={["flex min-h-12 items-center justify-between gap-3 border-b border-rule px-4 last:border-b-0 sm:px-5", !r.ok && "bg-error-wash text-error-deep"]}>
-            <dt class="text-sm font-medium">{r.label}</dt>
-            <dd class={["truncate text-right text-sm", r.ok ? "text-muted" : "font-semibold"]}>{r.text}</dd>
-          </div>
-        {/each}
-      </dl>
-    </Card>
-
-    <Card title="Recent activity" class="md:col-span-2 lg:col-span-1" body="!p-0">
+  <Card title="Recent activity" body="!p-0">
       <ol>
         {#each (h.events ?? []).slice(0, 6) as e}
-          <li class="flex min-h-14 items-start gap-3 border-b border-rule px-4 py-2.5 last:border-b-0 sm:px-5">
+          <li class="flex min-h-14 items-start gap-3 border-b border-rule py-2.5 last:border-b-0">
             <div class="min-w-0 flex-1">
               <div class="truncate text-sm font-semibold">{e.title}</div>
               {#if e.detail}<div class="truncate text-xs text-muted">{e.detail}</div>{/if}
@@ -193,11 +207,10 @@
             <time class="shrink-0 text-xs text-muted" datetime={new Date(e.t * 1000).toISOString()}>{ago(e.t)}</time>
           </li>
         {:else}
-          <li class="px-4 py-4 text-sm text-muted sm:px-5">Nothing recent.</li>
+          <li class="py-4 text-sm text-muted">Nothing recent.</li>
         {/each}
       </ol>
-    </Card>
-  </div>
+  </Card>
 
   {#if info}
     <dl class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted">

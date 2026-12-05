@@ -3,17 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Home</title>
+  <title>The Home Network</title>
   <meta name="description" content="Home network and homelab status">
-  <meta name="theme-color" content="#0f131b" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f0e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Home">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("router-panel-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.mode="dark"}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("router-panel-theme");if(t!=="light"&&!(t==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.mode="dark"}catch(e){}</script>
 </head>
 <body>
     <div id="app"></div>

@@ -2,9 +2,9 @@
   import { Monitor, Sun, Moon } from "@lucide/svelte";
   import { theme, setTheme } from "../lib/theme.svelte.js";
   const modes = [
-    { id: "system", label: "Match device", icon: Monitor },
-    { id: "light", label: "Light", icon: Sun },
     { id: "dark", label: "Dark", icon: Moon },
+    { id: "light", label: "Light", icon: Sun },
+    { id: "system", label: "Match device", icon: Monitor },
   ];
 </script>
 

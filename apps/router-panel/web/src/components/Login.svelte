@@ -22,10 +22,9 @@
 </script>
 
 <main class="grid min-h-dvh place-items-center px-4 py-10">
-  <form class="panel w-full max-w-sm overflow-hidden" onsubmit={submit}>
-    <div class="flex items-center gap-3 border-b border-rule bg-graphite px-5 py-4 text-graphite-ink">
-      <img src="icon.svg" alt="" width="32" height="32" class="size-8" />
-      <h1 class="text-xl">Home</h1>
+  <form class="box w-full max-w-sm overflow-hidden" onsubmit={submit}>
+    <div class="double-rule mx-5 pb-3 pt-5 text-center">
+      <h1 class="cond mx-auto text-5xl">The Home Network</h1>
     </div>
     <div class="p-5">
       {#if setupNeeded}

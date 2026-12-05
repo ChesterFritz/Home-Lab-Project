@@ -22,6 +22,14 @@ export function duration(sec) {
   return `${m}m`;
 }
 
+// 3,060,000 s -> "35 days 10 hours"
+export function longDuration(sec) {
+  if (sec == null) return "";
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+  const u = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  return d ? `${u(d, "day")} ${u(h, "hour")}` : h ? `${u(h, "hour")} ${u(m, "minute")}` : u(m, "minute");
+}
+
 export function ago(ts) {
   if (!ts) return "";
   const s = Math.max(0, Date.now() / 1000 - ts);

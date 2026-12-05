@@ -30,7 +30,7 @@
     busy = true;
     try {
       const r = await post(path, body);
-      toast(r.note || (r.ok ? "Saved. The router confirmed the change." : "Sent, but the router hasn't confirmed it yet."), r.ok ? "ok" : "error");
+      toast(r.note || (r.ok ? "Saved. The router confirmed the change." : "Sent, but the router hasn’t confirmed it yet."), r.ok ? "ok" : "error");
       after?.(r);
     } catch (e) {
       toast(e.message, "error");
@@ -112,14 +112,14 @@
           <input class="field" name="new-password-again" type="password" autocomplete="new-password" aria-invalid={!!pw.again && pw.new !== pw.again} bind:value={pw.again} /></label>
       </div>
       <p id="pw-help" class={["text-[13px]", pw.again && pw.new !== pw.again ? "text-error" : "text-muted"]}>
-        {pw.again && pw.new !== pw.again ? "The new passwords don't match." : "At least 8 characters, with letters and numbers."}
+        {pw.again && pw.new !== pw.again ? "The new passwords don’t match." : "At least 8 characters, with letters and numbers."}
       </p>
       <div class="flex justify-end"><button type="submit" class="btn" disabled={!pwOk || busy}>Change password</button></div>
     </form>
   </Card>
 </div>
 
-<section class="panel mt-5 flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5 lg:mt-6">
+<section class="panel mt-5 flex flex-wrap items-center justify-between gap-4 py-5 lg:mt-6">
   <div class="flex min-w-0 items-center gap-2.5">
     <div class="min-w-0">
       <h2 class="text-lg">Restart router</h2>

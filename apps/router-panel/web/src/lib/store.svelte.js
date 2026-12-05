@@ -7,6 +7,7 @@ export const app = $state({
   wifi: null,
   network: null,
   homelab: null,
+  apps: null,       // top apps from the ad-blocking DNS
   updated: {},     // what -> unix seconds of last good load
   error: "",
   homelabError: "",

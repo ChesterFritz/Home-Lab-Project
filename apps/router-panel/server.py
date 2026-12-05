@@ -503,6 +503,112 @@ def homelab(path):
         raise RouterError(f"Homelab monitor unreachable ({e})")
 
 
+# ---------------------------------------------------------------- top apps (AdGuard DNS)
+
+# The router counts traffic per band and port, not per app, so the apps people use are read
+# from the ad-blocking DNS on this Pi: every app looks up its own servers. This ranks apps by
+# lookups from home devices in the last hour; it is a sign of use, not megabytes.
+APPS = {
+    "YouTube": ("youtube.com", "googlevideo.com", "ytimg.com", "youtu.be", "youtube-nocookie.com", "youtubei.googleapis.com"),
+    "Netflix": ("netflix.com", "netflix.net", "nflxvideo.net", "nflximg.net", "nflxso.net", "nflxext.com"),
+    "TikTok": ("tiktok.com", "tiktokv.com", "tiktokcdn.com", "tiktokcdn-us.com", "byteoversea.com", "ibytedtos.com", "tiktokv.us", "ttwstatic.com"),
+    "Facebook": ("facebook.com", "facebook.net", "fbcdn.net", "fb.com", "fbsbx.com"),
+    "Messenger": ("messenger.com",),
+    "Instagram": ("instagram.com", "cdninstagram.com"),
+    "WhatsApp": ("whatsapp.com", "whatsapp.net"),
+    "Spotify": ("spotify.com", "scdn.co", "spotifycdn.com", "spotifycdn.net"),
+    "Steam": ("steampowered.com", "steamcommunity.com", "steamserver.net", "steamstatic.com", "steamcontent.com", "valvesoftware.com"),
+    "Epic Games": ("epicgames.com", "epicgames.dev", "unrealengine.com"),
+    "PlayStation": ("playstation.com", "playstation.net", "sonyentertainmentnetwork.com"),
+    "Xbox": ("xboxlive.com", "xbox.com"),
+    "Roblox": ("roblox.com", "rbxcdn.com"),
+    "Mobile Legends": ("mobilelegends.com", "moonton.com", "mlbb.com"),
+    "Discord": ("discord.com", "discord.gg", "discordapp.com", "discordapp.net", "discord.media"),
+    "Twitch": ("twitch.tv", "ttvnw.net", "jtvnw.net"),
+    "X": ("x.com", "twitter.com", "twimg.com"),
+    "Reddit": ("reddit.com", "redd.it", "redditmedia.com", "redditstatic.com"),
+    "Telegram": ("telegram.org", "t.me"),
+    "Viber": ("viber.com",),
+    "Snapchat": ("snapchat.com", "sc-cdn.net", "snapkit.com"),
+    "Pinterest": ("pinterest.com", "pinimg.com"),
+    "Prime Video": ("primevideo.com", "aiv-cdn.net", "aiv-delivery.net"),
+    "Disney+": ("disneyplus.com", "dssott.com", "bamgrid.com"),
+    "Amazon": ("amazon.com", "media-amazon.com"),
+    "Shopee": ("shopee.ph", "shopee.com", "susercontent.com", "shopeemobile.com"),
+    "Lazada": ("lazada.com.ph", "lazada.com", "slatic.net"),
+    "GCash": ("gcash.com",),
+    "Zoom": ("zoom.us", "zoom.com"),
+    "Microsoft 365": ("office.com", "office.net", "office365.com", "microsoftonline.com", "cloud.microsoft", "sharepoint.com", "outlook.com", "live.com", "skype.com", "lync.com", "teams.microsoft.com"),
+    "Windows": ("windowsupdate.com", "microsoft.com", "msftconnecttest.com", "bing.com", "msn.com"),
+    "Apple and iCloud": ("icloud.com", "icloud-content.com", "apple.com", "mzstatic.com", "cdn-apple.com"),
+    "Google": ("google.com", "googleapis.com", "gstatic.com", "googleusercontent.com", "ggpht.com", "gvt1.com", "gvt2.com", "google.com.ph"),
+    "ChatGPT": ("openai.com", "chatgpt.com", "oaiusercontent.com"),
+    "Claude": ("claude.ai", "anthropic.com"),
+    "GitHub": ("github.com", "githubusercontent.com", "githubassets.com"),
+    "Grammarly": ("grammarly.com", "grammarly.io"),
+}
+# Longer suffixes first, so "teams.microsoft.com" wins over "microsoft.com".
+APP_SUFFIXES = sorted(((d, a) for a, ds in APPS.items() for d in ds), key=lambda x: -len(x[0]))
+# Phones and PCs talk to these all day in the background, so they are listed apart.
+SYSTEM_APPS = {"Apple and iCloud", "Google", "Windows"}
+QUERYLOG = ["docker", "exec", "adguardhome", "tail", "-c", "4000000", "/opt/adguardhome/work/data/querylog.json"]
+
+
+def app_for(host):
+    host = host.lower().rstrip(".")
+    for d, a in APP_SUFFIXES:
+        if host == d or host.endswith("." + d):
+            return a
+    return None
+
+
+def read_apps(window=3600):
+    import subprocess
+    from datetime import datetime
+    try:
+        raw = subprocess.run(QUERYLOG, capture_output=True, timeout=8).stdout
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise RouterError(f"AdGuard query log unreadable ({e})")
+    since = time.time() - window
+    count, who = {}, {}
+    for line in raw.splitlines()[1:]:  # the first line may be cut in half
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        ip = e.get("IP", "")
+        if not ip.startswith("192.168.") or ip == "192.168.18.28":  # home devices only, not the Pi itself
+            continue
+        a = app_for(e.get("QH", ""))
+        if not a:
+            continue
+        try:
+            t = datetime.fromisoformat(e["T"][:26].rstrip("Z") + "+00:00").timestamp()
+        except (KeyError, ValueError):
+            continue
+        if t < since:
+            continue
+        count[a] = count.get(a, 0) + 1
+        who.setdefault(a, {}).setdefault(ip, 0)
+        who[a][ip] += 1
+    names = {}
+    try:
+        for d in CACHE.get("devices", 8, read_devices):
+            hint = "" if re.match(r"(android-dhcp|MSFT|udhcp)", d["hint"]) else d["hint"]
+            names[d["ip"]] = (d["name"] or hint).replace("-", " ") or ("Private device" if d["random_mac"] else d["ip"])
+    except Exception:
+        pass
+    ranked = sorted(count.items(), key=lambda x: -x[1])
+    total = sum(n for a, n in ranked if a not in SYSTEM_APPS)
+
+    def row(a, n):
+        return {"name": a, "lookups": n, "share": round(n / total, 3) if total else 0,
+                "devices": [names.get(ip, ip) for ip, _ in sorted(who[a].items(), key=lambda x: -x[1])[:3]]}
+    return {"window": window, "total": total,
+            "apps": [row(a, n) for a, n in ranked if a not in SYSTEM_APPS][:8],
+            "system": [{"name": a, "lookups": n} for a, n in ranked if a in SYSTEM_APPS]}
+
+
 # ---------------------------------------------------------------- traffic sampler
 
 class Traffic:
@@ -876,6 +982,8 @@ class Handler(BaseHTTPRequestHandler):
                 rng = (q.get("range") or ["15m"])[0]
                 rng = rng if rng in HOMELAB_RANGES else "15m"
                 return self._send(200, CACHE.get("hl-" + rng, 5, lambda: homelab(f"/api/history?range={rng}")))
+            elif path == "/api/apps":
+                out = CACHE.get("apps", 60, read_apps)
             elif path == "/api/traffic":
                 out = {"traffic": TRAFFIC.snapshot()}
             else:

@@ -43,7 +43,7 @@
   <table class="w-full text-sm">
     <thead>
       <tr class="border-b border-rule">
-        <th class="px-4 py-3 sm:px-5">Device</th>
+        <th class="px-0 py-3">Device</th>
         <th class="hidden px-2 py-3 sm:table-cell">Connected by</th>
         <th class="hidden px-2 py-3 md:table-cell">Address</th>
         <th class="hidden px-2 py-3 text-right sm:table-cell">Link speed</th>
@@ -54,7 +54,7 @@
       {#each online as d (d.mac)}
         {@const s = signal(d.radio?.rssi)}
         <tr class="border-b border-rule last:border-b-0">
-          <td class="px-4 py-3 sm:px-5">
+          <td class="px-0 py-3">
             <div class="truncate font-semibold">{deviceName(d)}</div>
             <div class="mt-0.5 flex items-center gap-3 text-xs text-muted md:hidden">
               <span class="sm:hidden">{@render line(d.connection, d.port)}</span><span class="truncate">{d.ip}</span>
@@ -63,7 +63,7 @@
           <td class="hidden px-2 py-3 sm:table-cell">{@render line(d.connection, d.port)}</td>
           <td class="hidden px-2 py-3 text-ink-2 md:table-cell">{d.ip}</td>
           <td class="hidden px-2 py-3 text-right sm:table-cell">{d.radio ? `${Math.max(d.radio.rx_mbps, d.radio.tx_mbps)} Mbps` : "–"}</td>
-          <td class="px-4 py-3 sm:px-5">
+          <td class="px-0 py-3">
             {#if d.radio}
               <div class="flex items-center justify-end gap-2" title={`${d.radio.rssi} dBm`}>
                 <span class="hidden text-xs text-muted lg:inline">{s.word}, {d.radio.rssi} dBm</span>
@@ -94,7 +94,7 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-rule">
-            <th class="px-4 py-3 sm:px-5">Device</th>
+            <th class="px-0 py-3">Device</th>
             <th class="px-2 py-3">Was on</th>
             <th class="hidden px-2 py-3 md:table-cell">Address</th>
             <th class="px-4 py-3 text-right sm:px-5">Last seen</th>

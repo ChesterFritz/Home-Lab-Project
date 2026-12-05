@@ -3,13 +3,12 @@
   // break the line instead of being squeezed together, and short spikes are clipped
   // so normal traffic stays readable; hovering shows the exact numbers.
   import { bits } from "../lib/format.js";
-  import Card from "./Card.svelte";
   let { points = [], class: cls = "" } = $props();
 
   const windows = [[5, "5m"], [15, "15m"]];
   let mins = $state(5);
   let w = $state(600);
-  const H = 160, PADL = 0, PADT = 20;
+  const H = 130, PADL = 0, PADT = 20;
   const span = $derived(mins * 60);
 
   const end = $derived(points.at(-1)?.t ?? Date.now() / 1000);
@@ -91,16 +90,19 @@
   const fmt = (v) => { const b = bits(v); return `${b.value} ${b.unit}`; };
 </script>
 
-<Card title="Internet traffic" class={cls}>
-  {#snippet action()}
-    <span class="tnum hidden text-[13px] text-muted sm:inline">{pts.length > 1 ? `Peak ${peak.value} ${peak.unit}` : ""}</span>
-    <div class="cells" role="group" aria-label="Time range">
-      {#each windows as [m, label]}
-        <button type="button" aria-pressed={mins === m} aria-label={`Last ${m} minutes`} onclick={() => (mins = m)}
-                class="cell">{label}</button>
-      {/each}
+<section class={["py-4", cls]} aria-label="Internet traffic">
+  <div class="mb-2 flex items-center justify-between gap-3">
+    <span class="kicker">The last {mins} minutes, download</span>
+    <div class="flex items-center gap-3">
+      <span class="kicker hidden sm:inline">{pts.length > 1 ? `peak ${peak.value} ${peak.unit}` : ""}</span>
+      <div class="cells" role="group" aria-label="Time range">
+        {#each windows as [m, label]}
+          <button type="button" aria-pressed={mins === m} aria-label={`Last ${m} minutes`} onclick={() => (mins = m)}
+                  class="cell min-h-8">{label}</button>
+        {/each}
+      </div>
     </div>
-  {/snippet}
+  </div>
 
   <div class="relative" bind:clientWidth={w}>
     {#if pts.length < 2}
@@ -111,7 +113,7 @@
            onpointermove={move} onpointerleave={() => (hover = null)} onpointerdown={move}>
         <defs>
           <linearGradient id="tfill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color: var(--color-down)" stop-opacity="0.3" />
+            <stop offset="0" style="stop-color: var(--color-down)" stop-opacity="0.45" />
             <stop offset="1" style="stop-color: var(--color-down)" stop-opacity="0" />
           </linearGradient>
         </defs>
@@ -123,8 +125,8 @@
 
         {#each lines as l}
           <path d={l.area} fill="url(#tfill)" />
-          <path d={l.up} fill="none" class="stroke-up" stroke-width="1.5" stroke-rulejoin="round" stroke-rulecap="round" />
-          <path d={l.down} fill="none" class="stroke-down" stroke-width="2" stroke-rulejoin="round" stroke-rulecap="round" />
+          <path d={l.up} fill="none" class="stroke-up" stroke-opacity="0.45" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+          <path d={l.down} fill="none" class="stroke-down" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
         {/each}
 
         <!-- spikes taller than the scale -->
@@ -141,11 +143,11 @@
 
       <!-- axis labels sit in HTML so they never stretch -->
       {#each ticks as tk}
-        <span class="tnum pointer-events-none absolute left-0 -translate-y-full pb-0.5 text-[11px] text-muted" style:top={`${y(tk.v)}px`}>{tk.label.value} {tk.label.unit}</span>
+        <span class="mono pointer-events-none absolute left-0 -translate-y-full pb-0.5 text-[11px] text-muted" style:top={`${y(tk.v)}px`}>{tk.label.value} {tk.label.unit}</span>
       {/each}
 
       {#if hover}
-        <div class="pointer-events-none absolute top-0 z-10 rounded-input border border-rule bg-surface px-3 py-2 text-xs shadow-panel"
+        <div class="pointer-events-none absolute top-0 z-10 rounded-input border border-rule bg-surface px-3 py-2 text-xs shadow-pop"
              style:left={`${Math.min(Math.max(x(hover.t) - 70, 0), w - 140)}px`}>
           <div class="text-muted">{time(hover.t)}</div>
           <div class="tnum mt-1 flex items-center gap-1.5 font-semibold"><i class="size-2.5 rounded-full bg-down"></i>↓ {fmt(hover.down)}</div>
@@ -155,12 +157,11 @@
     {/if}
   </div>
 
-  <div class="tnum mt-1.5 flex justify-between text-[11px] text-muted" aria-hidden="true">
-    <span>{mins} min ago</span><span>{Math.round(mins / 2 * 10) / 10} min</span><span>now</span>
+  <div class="mono mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+    <span>{mins} min ago</span>
+    <span class="flex items-center gap-1.5"><i class="h-0.5 w-4 rounded-full bg-down"></i>Download</span>
+    <span class="flex items-center gap-1.5"><i class="h-px w-4 bg-up opacity-50"></i>Upload</span>
+    {#if clipped.length}<span class="flex items-center gap-1.5"><i class="size-0 border-x-4 border-b-[6px] border-x-transparent border-b-down"></i>Spike above scale, hover for value</span>{/if}
+    <span class="ml-auto">now</span>
   </div>
-  <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
-    <span class="flex items-center gap-1.5"><i class="h-1 w-4 rounded-full bg-down"></i>Download</span>
-    <span class="flex items-center gap-1.5"><i class="h-1 w-4 rounded-full bg-up"></i>Upload</span>
-    {#if clipped.length}<span class="flex items-center gap-1.5 text-muted"><i class="size-0 border-x-4 border-b-[6px] border-x-transparent border-b-down"></i>Spike above scale, hover for value</span>{/if}
-  </div>
-</Card>
+</section>

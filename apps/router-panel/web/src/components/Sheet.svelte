@@ -11,7 +11,7 @@
 </script>
 
 <dialog bind:this={dialog} onclose={() => { open = false; oncancel?.(); }}
-        class="panel m-auto w-[min(92vw,30rem)] p-0 text-ink backdrop:bg-graphite/60">
+        class="box m-auto w-[min(92vw,30rem)] p-0 text-ink backdrop:bg-paper/80">
   <div class="border-b border-rule px-5 py-4">
     <h2 class={["text-xl", danger && "text-error"]}>{title}</h2>
   </div>

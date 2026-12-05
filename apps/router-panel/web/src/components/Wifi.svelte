@@ -32,7 +32,7 @@
     busy = true;
     try {
       const r = await fn();
-      toast(r.note || (r.ok ? "Saved. The router confirmed the change." : "Sent, but the router hasn't confirmed it yet."), r.ok ? "ok" : "error");
+      toast(r.note || (r.ok ? "Saved. The router confirmed the change." : "Sent, but the router hasn’t confirmed it yet."), r.ok ? "ok" : "error");
     } catch (e) {
       toast(e.message, "error");
     }
@@ -54,7 +54,7 @@
   function changePassword(b) {
     confirm = {
       title: `Change the ${bandName[b]} password?`,
-      body: `Every device on ${app.wifi.bands[b].ssid} disconnects and needs the new password. If you're using that network now, you'll lose this page until you reconnect.`,
+      body: `Every device on ${app.wifi.bands[b].ssid} disconnects and needs the new password. If you’re using that network now, you’ll lose this page until you reconnect.`,
       label: "Change password",
       run: async () => { const r = await post("/api/wifi/password", { band: b, password: pw[b] }); pw[b] = ""; return r; },
     };
@@ -104,7 +104,7 @@
       <div class="mt-6 flex items-center justify-between gap-4 border-t border-rule pt-4">
         <div class="min-w-0">
           <div class="text-sm font-semibold">WPS button pairing</div>
-          <div class="text-[13px] text-muted">Lets devices join by pressing the router's button. Safer off.</div>
+          <div class="text-[13px] text-muted">Lets devices join by pressing the router’s button. Safer off.</div>
         </div>
         <Switch checked={w.wps} label={`WPS on ${bandName[b]}`} disabled={busy}
                 onchange={(v) => run(() => post("/api/wifi/wps", { band: b, enabled: v }))} />
@@ -120,7 +120,7 @@
       </form>
     </Card>
   {:else}
-    <div class="h-96 rounded-card border border-rule bg-paper-2" aria-busy="true"></div><div class="h-96 rounded-card border border-rule bg-paper-2" aria-busy="true"></div>
+    <div class="h-96 rounded-input bg-paper-2" aria-busy="true"></div><div class="h-96 rounded-input bg-paper-2" aria-busy="true"></div>
   {/each}
 </div>
 
