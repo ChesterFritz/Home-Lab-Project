@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" font-family="Segoe UI,Helvetica,Arial,sans-serif">
 <rect width="900" height="260" rx="8" fill="#0d1117"/>
-<text x="45" y="26" fill="#c9d1d9" font-size="15">Home-Lab-Project — commits per week (48 total)</text>
+<text x="45" y="26" fill="#c9d1d9" font-size="15">Home-Lab-Project — commits per week (49 total)</text>
 <line x1="45" x2="880" y1="230.0" y2="230.0" stroke="#21262d"/>
 <text x="37" y="234.0" fill="#8b949e" font-size="11" text-anchor="end">0</text>
 <line x1="45" x2="880" y1="172.2" y2="172.2" stroke="#21262d"/>
@@ -10,22 +10,24 @@
 <line x1="45" x2="880" y1="56.6" y2="56.6" stroke="#21262d"/>
 <text x="37" y="60.6" fill="#8b949e" font-size="11" text-anchor="end">15</text>
 <text x="45.0" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Apr</text>
-<text x="143.2" y="250" fill="#8b949e" font-size="11" text-anchor="middle">May</text>
-<text x="241.5" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Jun</text>
-<text x="364.3" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Jul</text>
-<text x="462.5" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Aug</text>
-<text x="585.3" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Sep</text>
-<text x="683.5" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Oct</text>
-<text x="781.8" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Nov</text>
-<polygon points="45.0,230.0 45.0,102.8 69.6,230.0 94.1,149.1 118.7,230.0 143.2,230.0 167.8,195.3 192.4,230.0 216.9,230.0 241.5,230.0 266.0,230.0 290.6,230.0 315.1,230.0 339.7,230.0 364.3,218.4 388.8,230.0 413.4,230.0 437.9,230.0 462.5,230.0 487.1,218.4 511.6,183.8 536.2,230.0 560.7,230.0 585.3,230.0 609.9,230.0 634.4,230.0 659.0,230.0 683.5,230.0 708.1,230.0 732.6,230.0 757.2,230.0 781.8,183.8 806.3,230.0 830.9,45.0 855.4,218.4 880.0,230.0 880.0,230.0" fill="#58a6ff" fill-opacity="0.15"/>
-<polyline points="45.0,102.8 69.6,230.0 94.1,149.1 118.7,230.0 143.2,230.0 167.8,195.3 192.4,230.0 216.9,230.0 241.5,230.0 266.0,230.0 290.6,230.0 315.1,230.0 339.7,230.0 364.3,218.4 388.8,230.0 413.4,230.0 437.9,230.0 462.5,230.0 487.1,218.4 511.6,183.8 536.2,230.0 560.7,230.0 585.3,230.0 609.9,230.0 634.4,230.0 659.0,230.0 683.5,230.0 708.1,230.0 732.6,230.0 757.2,230.0 781.8,183.8 806.3,230.0 830.9,45.0 855.4,218.4 880.0,230.0" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="140.4" y="250" fill="#8b949e" font-size="11" text-anchor="middle">May</text>
+<text x="235.9" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Jun</text>
+<text x="355.1" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Jul</text>
+<text x="450.6" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Aug</text>
+<text x="569.9" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Sep</text>
+<text x="665.3" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Oct</text>
+<text x="760.7" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Nov</text>
+<text x="880.0" y="250" fill="#8b949e" font-size="11" text-anchor="middle">Dec</text>
+<polygon points="45.0,230.0 45.0,102.8 68.9,230.0 92.7,149.1 116.6,230.0 140.4,230.0 164.3,195.3 188.1,230.0 212.0,230.0 235.9,230.0 259.7,230.0 283.6,230.0 307.4,230.0 331.3,230.0 355.1,218.4 379.0,230.0 402.9,230.0 426.7,230.0 450.6,230.0 474.4,218.4 498.3,183.8 522.1,230.0 546.0,230.0 569.9,230.0 593.7,230.0 617.6,230.0 641.4,230.0 665.3,230.0 689.1,230.0 713.0,230.0 736.9,230.0 760.7,183.8 784.6,230.0 808.4,45.0 832.3,218.4 856.1,218.4 880.0,230.0 880.0,230.0" fill="#58a6ff" fill-opacity="0.15"/>
+<polyline points="45.0,102.8 68.9,230.0 92.7,149.1 116.6,230.0 140.4,230.0 164.3,195.3 188.1,230.0 212.0,230.0 235.9,230.0 259.7,230.0 283.6,230.0 307.4,230.0 331.3,230.0 355.1,218.4 379.0,230.0 402.9,230.0 426.7,230.0 450.6,230.0 474.4,218.4 498.3,183.8 522.1,230.0 546.0,230.0 569.9,230.0 593.7,230.0 617.6,230.0 641.4,230.0 665.3,230.0 689.1,230.0 713.0,230.0 736.9,230.0 760.7,183.8 784.6,230.0 808.4,45.0 832.3,218.4 856.1,218.4 880.0,230.0" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="45.0" cy="102.8" r="3.5" fill="#58a6ff"/>
-<circle cx="94.1" cy="149.1" r="3.5" fill="#58a6ff"/>
-<circle cx="167.8" cy="195.3" r="3.5" fill="#58a6ff"/>
-<circle cx="364.3" cy="218.4" r="3.5" fill="#58a6ff"/>
-<circle cx="487.1" cy="218.4" r="3.5" fill="#58a6ff"/>
-<circle cx="511.6" cy="183.8" r="3.5" fill="#58a6ff"/>
-<circle cx="781.8" cy="183.8" r="3.5" fill="#58a6ff"/>
-<circle cx="830.9" cy="45.0" r="3.5" fill="#58a6ff"/>
-<circle cx="855.4" cy="218.4" r="3.5" fill="#58a6ff"/>
+<circle cx="92.7" cy="149.1" r="3.5" fill="#58a6ff"/>
+<circle cx="164.3" cy="195.3" r="3.5" fill="#58a6ff"/>
+<circle cx="355.1" cy="218.4" r="3.5" fill="#58a6ff"/>
+<circle cx="474.4" cy="218.4" r="3.5" fill="#58a6ff"/>
+<circle cx="498.3" cy="183.8" r="3.5" fill="#58a6ff"/>
+<circle cx="760.7" cy="183.8" r="3.5" fill="#58a6ff"/>
+<circle cx="808.4" cy="45.0" r="3.5" fill="#58a6ff"/>
+<circle cx="832.3" cy="218.4" r="3.5" fill="#58a6ff"/>
+<circle cx="856.1" cy="218.4" r="3.5" fill="#58a6ff"/>
 </svg>
