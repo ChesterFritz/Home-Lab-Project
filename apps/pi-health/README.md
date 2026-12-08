@@ -68,7 +68,7 @@ The ♡/moon button at the top right switches between **Match system**, **Light*
 - **Kirino ♡**: pink manga panels, sakura petals, tsundere wording
 - **Kuroneko ✦**: gothic black and purple, drifting feathers, dark-lord wording
 
-Both have Pi-chan, an original mascot whose face follows the Pi's status (tap her). They also have sound-effect words on busy readouts, a stats ticker and a burst when an alert fires. Optional sound effects can be turned on in the same menu. Link straight to a theme with `?theme=kirino` or `?theme=kuroneko`. With Reduce Motion turned on, the animations switch off. The Japanese fonts only download once an anime theme is picked.
+Kirino has Momo, an original tsundere girl built into the theme: her face follows the Pi's status (tap her for a quip) and she stands, arms crossed, in the page corner. Kuroneko and Viking have their own mascots. They also have sound-effect words on busy readouts, a stats ticker and a burst when an alert fires. Optional sound effects can be turned on in the same menu. Link straight to a theme with `?theme=kirino` or `?theme=kuroneko`. With Reduce Motion turned on, the animations switch off. The Japanese fonts only download once an anime theme is picked.
 
 **Character pictures:** in an anime theme, open **Character pictures…** to upload your own images: a main picture, one per mood, a corner character and a background. They're stored in `/var/lib/pi-health/custom` on the Pi only, so nothing copyrighted ends up in this repo. PNG, JPEG, WebP or GIF, up to 8 MB.
 

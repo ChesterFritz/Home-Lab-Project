@@ -8,6 +8,7 @@
   import CustomArt from "./CustomArt.svelte";
   import Music from "./Music.svelte";
   import VikingSky from "./VikingSky.svelte";
+  import MomoChan from "./MomoChan.svelte";
   const sprite = $derived(store.art("sprite", false));
   const bg = $derived(store.art("bg", false));
 
@@ -69,7 +70,8 @@
 {:else}
   <Petals flavor={store.anime} boost={party ? 2.5 : 0} />
 {/if}
-{#if sprite}<img class="char-sprite" src={sprite} alt="" aria-hidden="true" draggable="false" />{/if}
+{#if sprite}<img class="char-sprite" src={sprite} alt="" aria-hidden="true" draggable="false" />
+{:else if store.anime === "kirino"}<div class="char-sprite momo-sprite"><MomoChan pose="full" mood={(store.state?.alerts ?? []).length ? "worried" : "normal"} /></div>{/if}
 <CustomArt />
 <Music flavor={store.anime} />
 
@@ -97,6 +99,7 @@
     height: clamp(110px, 18vh, 200px); max-width: 40vw; width: auto; object-fit: contain; object-position: bottom right; pointer-events: none;
     filter: drop-shadow(0 4px 10px rgba(0,0,0,.3)); animation: sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
   :global([data-theme="kuroneko"]) .char-sprite { filter: drop-shadow(0 0 10px rgba(162, 89, 255, .55)); }
+  .momo-sprite { aspect-ratio: 120 / 222; animation: none; }
   @media (min-width: 1024px) { .char-sprite { right: 16px; bottom: 12px; } }
   @keyframes sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg) translateY(-4px); } }
   @media (prefers-reduced-motion: reduce) { .char-sprite { animation: none; } }

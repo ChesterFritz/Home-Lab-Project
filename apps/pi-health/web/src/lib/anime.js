@@ -92,7 +92,7 @@ export const COPY = {
 // Per-theme bits used across components.
 export const GLYPH = { kirino: "♡", kuroneko: "✦", viking: "⚔" };
 export const NAME = { kirino: "Kirino", kuroneko: "Kuroneko", viking: "Viking" };
-export const MASCOT = { kirino: "Pi-chan", kuroneko: "the familiar", viking: "the dragon" };
+export const MASCOT = { kirino: "Momo", kuroneko: "the familiar", viking: "the dragon" };
 export const SECRET = { kirino: "kawaii", kuroneko: "kuroneko", viking: "valhalla" };
 export const SECRET_BURST = { kirino: "かわいい!!", kuroneko: "闇!!", viking: "SKÅL!!" };
 export const SPARKS = { kirino: ["♡", "✦", "★", "✧"], kuroneko: ["✦", "☾", "✧", "†"], viking: ["ᚠ", "ᚱ", "ᛟ", "✦", "ᛉ"] };
