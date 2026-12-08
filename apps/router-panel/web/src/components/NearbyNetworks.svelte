@@ -58,7 +58,7 @@
               {#if !a.overlapping}
                 Nobody else is on your channel.
               {:else}
-                {a.overlapping} network{a.overlapping === 1 ? "" : "s"} {b === "2g" ? "overlap" : "share"} your channel{a.strongest != null ? `, the strongest at ${a.strongest} dBm` : ""}{a.strongest != null && a.strongest < -85 ? ", too faint to matter" : ""}.
+                {a.overlapping} network{a.overlapping === 1 ? "" : "s"} {b === "2g" ? "overlap" : "share"}{a.overlapping === 1 ? "s" : ""} your channel{a.strongest != null ? `, the strongest at ${a.strongest} dBm` : ""}{a.strongest != null && a.strongest < -85 ? ", too faint to matter" : ""}.
               {/if}
               {#if a.suggest}
                 Channel <b>{a.suggest}</b> is quieter.
