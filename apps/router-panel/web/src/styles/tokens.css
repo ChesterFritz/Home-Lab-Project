@@ -1,0 +1,45 @@
+/* The Home Network: a front page for the house. Night (dark, the default) and Paper (light).
+   Words and figures in Archivo, the figures condensed; small print in IBM Plex Mono.
+   One red for live things (the ticker tag, the traffic line, focus, the primary action).
+   Bands keep their own colours: 5 GHz teal, 2.4 GHz orange, cable gold. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif; --font-body: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 0px; --radius-input: 8px; --radius-pill: 999px;
+  --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 700;
+
+  /* paper */
+  color-scheme: light;
+  --color-paper: #f1eee6; --color-paper-2: #e9e5db; --color-paper-3: #e1dcd0;
+  --color-canvas: var(--color-paper); --color-surface: #f7f5ef; --color-key-face: #f7f5ef;
+  --color-ink: #121110; --color-ink-2: #34312c; --color-muted: #69645b;
+  --color-rule: #cfc9bc; --color-rule-2: #b9b2a3;
+  --color-accent: #c42d16; --color-accent-2: #e5381f; --color-accent-wash: #f6dcd4; --color-accent-deep: #9a2210; --color-accent-ink: #fbf8f2; --color-focus: #c42d16;
+  --color-error: #c42d16; --color-error-wash: #f6dcd4; --color-error-deep: #8a1d0c; --color-success: #1f7a4a;
+  --color-line-5g: #0f9488; --color-line-2g: #e06d1f; --color-line-lan: #b8901c;
+  --color-down: #e5381f; --color-up: #121110;
+  --color-live: #e5381f; --color-live-ink: #fff8f4;
+  /* the 3D stage sits on the page in both modes */
+  --color-graphite: var(--color-paper); --color-graphite-2: var(--color-rule); --color-graphite-ink: var(--color-ink); --color-graphite-muted: var(--color-muted);
+  --color-down-board: #e5381f; --color-up-board: var(--color-ink);
+  --color-hud: #e1dcd0; --color-hud-on: #f7f5ef; --color-grid-line: #e4e0d6;
+  --shadow-panel: none; --shadow-pop: 0 14px 34px -14px rgb(18 17 16 / 0.3);
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: #0f0f0e; --color-paper-2: #161615; --color-paper-3: #1d1c1a;
+  --color-surface: #141413; --color-key-face: #1d1c1a;
+  --color-ink: #efebe2; --color-ink-2: #cfcac0; --color-muted: #8f8a80;
+  --color-rule: #3a3834; --color-rule-2: #4a4741;
+  --color-accent: #ff5a3c; --color-accent-2: #ff7a5f; --color-accent-wash: #2a1410; --color-accent-deep: #ffb2a1; --color-accent-ink: #160806; --color-focus: #ff5a3c;
+  --color-error: #ff5a3c; --color-error-wash: #2a1410; --color-error-deep: #ffb2a1; --color-success: #4fd08a;
+  --color-line-5g: #19b3a6; --color-line-2g: #ff8a3d; --color-line-lan: #d9b23a;
+  --color-down: #e5381f; --color-up: #efebe2;
+  --color-down-board: #ff5a3c; --color-up-board: var(--color-ink);
+  --color-hud: #1d1c1a; --color-hud-on: #34322e; --color-grid-line: #1a1918;
+  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+}

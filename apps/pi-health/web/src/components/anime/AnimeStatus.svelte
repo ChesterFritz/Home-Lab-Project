@@ -4,6 +4,7 @@
   import { dur, ago } from "../../lib/format.js";
   import { sfx } from "../../lib/sfx.js";
   import Mascot from "./Mascot.svelte";
+  import MomoChan from "./MomoChan.svelte";
   import SevIcon from "../SevIcon.svelte";
 
   const copy = $derived(COPY[store.anime]);
@@ -73,7 +74,11 @@
               <text><textPath href="#rune-path">ᚠᚢᚦᚨᚱᚲᚷᚹ ᚺᚾᛁᛃᛇᛈᛉᛊ ᛏᛒᛖᛗᛚᛜᛞᛟ ᚠᚢᚦᚨᚱᚲᚷᚹ ᚺᚾᛁᛃᛇᛈ</textPath></text>
             </svg>
           {/if}
-          <Mascot {mood} flavor={store.anime} size={112} onpoke={poke} />
+          {#if store.anime === "kirino"}
+            <MomoChan {mood} size={124} onpoke={poke} />
+          {:else}
+            <Mascot {mood} flavor={store.anime} size={112} onpoke={poke} />
+          {/if}
         </div>
       {/if}
       {#if bubble}

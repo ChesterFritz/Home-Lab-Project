@@ -1,0 +1,24 @@
+[Unit]
+Description=Router Panel (Huawei fiber router dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fritz
+Group=fritz
+ExecStart=/usr/bin/python3 /opt/router-panel/server.py
+Environment=PYTHONUNBUFFERED=1
+StateDirectory=router-panel
+Restart=always
+RestartSec=5
+MemoryMax=50M
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/router-panel.json
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
