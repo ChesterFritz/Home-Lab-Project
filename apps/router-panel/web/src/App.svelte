@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { House, MonitorSmartphone, Wifi, Server, Settings2, LogOut } from "@lucide/svelte";
+  import { House, MonitorSmartphone, Wifi, ShieldCheck, Server, Settings2, LogOut } from "@lucide/svelte";
   import { get, post } from "./lib/api.js";
   import { app, load } from "./lib/store.svelte.js";
   import { ago, longDuration } from "./lib/format.js";
@@ -10,14 +10,16 @@
   import Wifi_ from "./components/Wifi.svelte";
   import Homelab from "./components/Homelab.svelte";
   import Network from "./components/Network.svelte";
+  import Security from "./components/Security.svelte";
   import ThemeSwitch from "./components/ThemeSwitch.svelte";
 
   const tabs = [
     { id: "overview", label: "Overview", icon: House, sub: "Internet, Wi‑Fi and homelab at a glance", page: Overview },
     { id: "devices", label: "Devices", icon: MonitorSmartphone, sub: "Everything connected to your network", page: Devices },
     { id: "wifi", label: "Wi‑Fi", icon: Wifi, sub: "Two separate networks, so you pick the band", page: Wifi_ },
+    { id: "security", label: "Security", icon: ShieldCheck, sub: "Open doors into your network, and a watch for new ones", page: Security },
     { id: "homelab", label: "Homelab", icon: Server, sub: "Orange Pi health, services and apps", page: Homelab },
-    { id: "network", label: "Settings", icon: Settings2, sub: "DNS, security and maintenance", page: Network },
+    { id: "network", label: "Settings", icon: Settings2, sub: "DNS, UPnP, passwords and maintenance", page: Network },
   ];
 
   let me = $state(null);
@@ -34,6 +36,7 @@
   const online = $derived(app.overview ? app.overview.wan?.internet?.status === "Connected" : null);
   const deviceCount = $derived(app.devices?.devices?.filter((d) => d.online).length);
   const alerts = $derived(app.homelab?.alerts?.length ?? 0);
+  const risks = $derived(app.security?.checks?.filter((c) => c.status === "risk" || c.status === "warn").length ?? 0);
   // Newest successful load of the data shown on this page; stale after 60 s.
   const lastUpdate = $derived(Math.max(0, ...Object.values(app.updated)));
   const stale = $derived(lastUpdate && now / 1000 - lastUpdate > 60);
@@ -53,7 +56,7 @@
         if (tab !== "overview") load("overview");
         if (tab !== "homelab" && tab !== "overview") load("homelab");
       };
-      load("overview"); load("devices"); load("homelab");
+      load("overview"); load("devices"); load("homelab"); load("security");
       t = setInterval(tick, 20000);
     }
     return () => { removeEventListener("hashchange", onHash); clearInterval(t); clearInterval(clock); };
@@ -105,6 +108,9 @@
             {#if t.id === "homelab" && alerts}
               <span class="mono ml-2 min-w-5 rounded-full bg-live px-1.5 text-center text-xs font-medium text-live-ink" aria-label={`${alerts} alerts`}>{alerts}</span>
             {/if}
+            {#if t.id === "security" && risks}
+              <span class="mono ml-2 min-w-5 rounded-full bg-live px-1.5 text-center text-xs font-medium text-live-ink" aria-label={`${risks} to fix or check`}>{risks}</span>
+            {/if}
           </a>
         {/each}
       </div>
@@ -129,13 +135,13 @@
   </div>
 
   <!-- Tab bar (phones and tablets) -->
-  <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Sections">
+  <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Sections">
     {#each tabs as t}
       <a href={"#" + t.id} aria-current={tab === t.id ? "page" : undefined}
          class={["relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium no-underline",
                  tab === t.id ? "text-ink" : "text-muted"]}>
         <span class={["grid h-7 w-12 place-items-center rounded-full", tab === t.id && "bg-ink text-paper"]}><t.icon size={19} strokeWidth={1.75} aria-hidden="true" /></span>{t.label}
-        {#if t.id === "homelab" && alerts}<span class="absolute right-[22%] top-2 size-2 rounded-full bg-live" aria-label={`${alerts} alerts`}></span>{/if}
+        {#if (t.id === "homelab" && alerts) || (t.id === "security" && risks)}<span class="absolute right-[18%] top-2 size-2 rounded-full bg-live" aria-label="Needs attention"></span>{/if}
       </a>
     {/each}
   </nav>

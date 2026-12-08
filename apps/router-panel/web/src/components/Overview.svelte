@@ -6,6 +6,7 @@
   import { bits, band, bandName, deviceName, duration, ago } from "../lib/format.js";
   import Router3D from "./Router3D.svelte";
   import TrafficChart from "./TrafficChart.svelte";
+  import SpeedTests from "./SpeedTests.svelte";
 
   onMount(() => {
     const stops = [poll("overview", 5000), poll("devices", 20000), poll("homelab", 10000), poll("apps", 60000)];
@@ -223,6 +224,8 @@
     {/if}
   </section>
 </div>
+
+<SpeedTests />
 
 {#if photo}
   <p class="kicker mt-6">Photograph: <a href="https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0395-CC).jpg" target="_blank" rel="noopener" class="underline">NOIRLab/NSF/AURA/T. Slovinský</a>, CC BY 4.0.</p>

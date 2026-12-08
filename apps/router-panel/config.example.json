@@ -3,5 +3,9 @@
   "router_url": "http://192.168.18.1",
   "router_user": "superadmin",
   "router_password": "",
-  "panel_password_hash": ""
+  "panel_password_hash": "",
+  "watch_minutes": 15,
+  "ntfy_url": "",
+  "adguard_ip": "192.168.18.28",
+  "speedtest_minutes": 60
 }

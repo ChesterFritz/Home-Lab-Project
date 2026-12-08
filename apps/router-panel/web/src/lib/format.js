@@ -66,8 +66,15 @@ export const band = {
 export function deviceName(d) {
   if (d.name) return d.name.replace(/-/g, " ");
   if (d.hint && !/^(android-dhcp|MSFT|udhcp)/.test(d.hint)) return d.hint;
+  if (d.vendor) return `${d.vendor} device`;
   if (/^android-dhcp/.test(d.hint)) return "Android device";
   if (/^MSFT/.test(d.hint)) return "Windows PC";
   if (/^udhcp/.test(d.hint)) return "Smart device";
   return d.random_mac ? "Private device" : "Unknown device";
+}
+
+// "Made by Apple", or why there's no maker. Empty when the name already says it.
+export function maker(d) {
+  if (d.vendor) return deviceName(d).startsWith(d.vendor) ? "" : `Made by ${d.vendor}`;
+  return d.random_mac ? "Private address, maker hidden" : "";
 }

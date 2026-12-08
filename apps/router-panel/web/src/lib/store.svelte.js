@@ -8,6 +8,9 @@ export const app = $state({
   network: null,
   homelab: null,
   apps: null,       // top apps from the ad-blocking DNS
+  security: null,   // security checks and the watch log
+  speed: null,      // speed test history
+  neighbours: null, // nearby Wi‑Fi networks heard by the router
   updated: {},     // what -> unix seconds of last good load
   error: "",
   homelabError: "",

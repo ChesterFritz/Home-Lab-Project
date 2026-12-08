@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { RefreshCw } from "@lucide/svelte";
   import { app, load, poll } from "../lib/store.svelte.js";
-  import { band, bandName, deviceName, routerDuration, signal } from "../lib/format.js";
+  import { band, bandName, deviceName, maker, routerDuration, signal } from "../lib/format.js";
 
   let showOffline = $state(false);
   let refreshing = $state(false);
@@ -56,6 +56,7 @@
         <tr class="border-b border-rule last:border-b-0">
           <td class="px-0 py-3">
             <div class="truncate font-semibold">{deviceName(d)}</div>
+            {#if maker(d)}<div class="mt-0.5 truncate text-xs text-muted">{maker(d)}</div>{/if}
             <div class="mt-0.5 flex items-center gap-3 text-xs text-muted md:hidden">
               <span class="sm:hidden">{@render line(d.connection, d.port)}</span><span class="truncate">{d.ip}</span>
             </div>

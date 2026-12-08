@@ -1,0 +1,1567 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Highlight Recall</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: soft-lit app shell. Header, mode tiles (bottom tab bar on phones), progress ring panel, then one glass study card (max 860px).
+   Highlighter yellow and cue pink are the only loud colors; each mode gets its own quiet hue for its icon tile. */
+:root{
+  --bg:#f3f4f9; --blob1:#dde3ff; --blob2:#fff1b3; --blob3:#ffdbe9;
+  --paper:#ffffff; --glass:rgba(255,255,255,.74); --ink:#121826; --muted:#5d6678; --line:#e3e6ef;
+  --accent:#3b4ef5; --accent-ink:#ffffff; --soft:#eceefe;
+  --hl-key:#ffe14a; --hl-cue:#ffb8d4; --hl-link:#1f9f6e; --hl-mine:#bcd3ff;
+  --ok:#17845a; --ok-bg:#e1f5ec; --bad:#cc3d33; --bad-bg:#fde8e6; --warn:#9a5a06; --warn-bg:#fdf0d6;
+  --m-study:#3b4ef5; --m-kw:#d93f80; --m-recall:#c27400; --m-list:#11905f; --m-exam:#d9482c; --m-prac:#0b86b5;
+  --shadow:0 1px 2px rgba(18,24,38,.04),0 18px 40px -22px rgba(18,24,38,.30);
+  --backdrop:rgba(12,16,26,.5);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a0e16; --blob1:rgba(90,110,255,.20); --blob2:rgba(255,210,60,.07); --blob3:rgba(255,90,150,.09);
+  --paper:#131925; --glass:rgba(20,26,39,.76); --ink:#e9edf5; --muted:#9aa4b6; --line:#242d3e;
+  --accent:#8b9bff; --accent-ink:#0a0e16; --soft:rgba(139,155,255,.14);
+  --hl-key:rgba(255,220,60,.38); --hl-cue:rgba(255,110,165,.36); --hl-link:#4fd6a0; --hl-mine:rgba(110,155,255,.42);
+  --ok:#53d197; --ok-bg:rgba(83,209,151,.13); --bad:#ff7b70; --bad-bg:rgba(255,123,112,.13); --warn:#f2b45c; --warn-bg:rgba(242,180,92,.13);
+  --m-study:#8b9bff; --m-kw:#ff7fb2; --m-recall:#ffb547; --m-list:#47d19c; --m-exam:#ff8a6b; --m-prac:#4cc3ef;
+  --shadow:0 18px 40px -22px rgba(0,0,0,.8); --backdrop:rgba(0,0,0,.62); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0e16; --blob1:rgba(90,110,255,.20); --blob2:rgba(255,210,60,.07); --blob3:rgba(255,90,150,.09);
+  --paper:#131925; --glass:rgba(20,26,39,.76); --ink:#e9edf5; --muted:#9aa4b6; --line:#242d3e;
+  --accent:#8b9bff; --accent-ink:#0a0e16; --soft:rgba(139,155,255,.14);
+  --hl-key:rgba(255,220,60,.38); --hl-cue:rgba(255,110,165,.36); --hl-link:#4fd6a0; --hl-mine:rgba(110,155,255,.42);
+  --ok:#53d197; --ok-bg:rgba(83,209,151,.13); --bad:#ff7b70; --bad-bg:rgba(255,123,112,.13); --warn:#f2b45c; --warn-bg:rgba(242,180,92,.13);
+  --m-study:#8b9bff; --m-kw:#ff7fb2; --m-recall:#ffb547; --m-list:#47d19c; --m-exam:#ff8a6b; --m-prac:#4cc3ef;
+  --shadow:0 18px 40px -22px rgba(0,0,0,.8); --backdrop:rgba(0,0,0,.62); color-scheme:dark}
+body{background-color:var(--bg);color:var(--ink);
+  background-image:radial-gradient(55rem 38rem at 8% -12%,var(--blob1),transparent 62%),radial-gradient(36rem 28rem at 100% 2%,var(--blob2),transparent 62%),radial-gradient(48rem 36rem at 85% 112%,var(--blob3),transparent 62%);
+  background-attachment:fixed}
+/* highlighter marks: shape differs per kind, not only colour */
+.w{cursor:pointer;border-radius:.25em .1em .3em .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.w.key{background:var(--hl-key);padding:0 .12em;font-weight:700}
+.w.cue{background:var(--hl-cue);padding:0 .12em;font-weight:700}
+.w.link{text-decoration:underline;text-decoration-color:var(--hl-link);text-decoration-thickness:3px;text-underline-offset:3px}
+.w.mine{background:var(--hl-mine);padding:0 .12em;font-weight:700}
+.w:hover{outline:1px dashed var(--muted);outline-offset:1px}
+.legend .w,.tour-art .w,.list .w,.cs-row .w{cursor:default}.legend .w:hover,.tour-art .w:hover,.list .w:hover,.cs-row .w:hover{outline:none}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+</style>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{
+  colors:{bg:'var(--bg)',paper:'var(--paper)',glass:'var(--glass)',ink:'var(--ink)',muted:'var(--muted)',line:'var(--line)',accent:'var(--accent)',accentink:'var(--accent-ink)',soft:'var(--soft)',
+    ok:'var(--ok)',okbg:'var(--ok-bg)',bad:'var(--bad)',badbg:'var(--bad-bg)',warn:'var(--warn)',warnbg:'var(--warn-bg)',hlkey:'var(--hl-key)',hlcue:'var(--hl-cue)'},
+  fontFamily:{display:'var(--f-display)',body:'var(--f-body)',mono:'var(--f-mono)'}}}};
+</script>
+<style type="text/tailwindcss">
+@layer base{
+  body{@apply font-body text-[15.5px] leading-relaxed antialiased;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:18px calc(100px + env(safe-area-inset-bottom,0px))}
+  @screen md{body{padding-block:28px 64px}}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  h1,h2,h3{text-wrap:balance}
+  kbd{@apply rounded border border-line px-1 font-mono text-[11px] text-muted;border-bottom-width:2px}
+  @media (hover:none){kbd{display:none}}
+}
+@layer components{
+  .glass{@apply rounded-[28px] border border-line bg-glass backdrop-blur-xl;box-shadow:var(--shadow)}
+  .btn{@apply inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-paper px-4 py-2.5 text-sm font-bold text-ink transition hover:-translate-y-px hover:border-accent hover:text-accent active:translate-y-0 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50}
+  .btn svg{@apply h-[18px] w-[18px] flex-none}
+  .btn kbd{color:inherit;border-color:currentColor;opacity:.6}
+  .btn.primary{@apply border-accent bg-accent text-accentink hover:text-accentink hover:brightness-110;box-shadow:0 10px 22px -12px var(--accent)}
+  .btn.ghost{@apply border-transparent bg-transparent text-muted hover:text-ink}
+  .btn.soft{@apply border-transparent bg-soft text-accent}
+  .btn.again{@apply border-bad text-bad hover:bg-badbg hover:text-bad}
+  .btn.got{@apply border-ok bg-ok text-paper hover:text-paper hover:brightness-110}
+  .btn.ai{@apply border-transparent bg-soft text-accent}
+  .btn.icon{@apply h-11 w-11 rounded-2xl p-0}
+  .btn.sm{@apply rounded-xl px-3 py-1.5 text-xs}
+  .btn.danger{@apply text-bad hover:border-bad hover:text-bad}
+
+  .brand{@apply grid h-11 w-11 flex-none place-items-center rounded-2xl bg-[#ffe14a] text-[#3b2f00];transform:rotate(-6deg)}
+  .brand svg{@apply h-6 w-6}
+
+  .mi{@apply grid h-9 w-9 flex-none place-items-center rounded-xl;color:var(--h);background:color-mix(in srgb,var(--h) 15%,transparent)}
+  .mi svg{@apply h-5 w-5}
+  .mi.lg{@apply h-12 w-12 rounded-2xl}
+  .mi.lg svg{@apply h-6 w-6}
+
+  .seg-modes{@apply grid-cols-6 gap-2}
+  .seg-modes button{@apply flex flex-col items-center gap-2 rounded-[22px] border border-line bg-glass px-2 py-3 text-center backdrop-blur-xl transition hover:-translate-y-0.5}
+  .seg-modes b{@apply block font-display text-[15px] font-bold leading-tight}
+  .seg-modes small{@apply block text-xs text-muted}
+  .seg-modes button[aria-pressed="true"]{border-color:var(--h);box-shadow:0 0 0 1px var(--h),var(--shadow)}
+  .seg{@apply flex gap-1 rounded-2xl border border-line bg-paper p-1}
+  .seg button{@apply flex-1 rounded-xl px-3 py-1.5 text-xs font-bold text-muted transition hover:text-ink}
+  .seg button[aria-pressed="true"]{@apply bg-ink text-paper}
+  .pill{@apply flex rounded-full border border-line bg-paper p-1 text-xs font-bold}
+  .pill button{@apply rounded-full px-3 py-1.5 text-muted}
+  .pill button[aria-pressed="true"]{@apply bg-ink text-paper}
+
+  .tabbar{@apply fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-line bg-glass backdrop-blur-xl md:hidden;
+    padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  .tabbar button{@apply flex flex-1 flex-col items-center gap-1 rounded-2xl py-1 text-[11px] font-bold text-muted}
+  .tabbar .mi{@apply h-8 w-11 rounded-full;background:transparent;color:var(--muted)}
+  .tabbar button[aria-pressed="true"]{color:var(--ink)}
+  .tabbar button[aria-pressed="true"] .mi{color:var(--h);background:color-mix(in srgb,var(--h) 16%,transparent)}
+
+  .ring{@apply relative h-[72px] w-[72px] flex-none}
+  .ring svg{@apply h-full w-full -rotate-90}
+  .ring .pct{@apply absolute inset-0 grid place-items-center font-display text-lg font-extrabold}
+
+  .card{@apply flex min-w-0 flex-col gap-5 rounded-[28px] border border-line bg-glass p-5 backdrop-blur-xl sm:p-7;box-shadow:var(--shadow);animation:pop .25s ease-out}
+  .meta{@apply flex flex-wrap items-center gap-2 text-sm text-muted}
+  .meta .qn{@apply mr-1 font-display text-xl font-bold text-ink}
+  .chip{@apply rounded-full border border-line px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider}
+  .chip.known{@apply border-transparent bg-okbg text-ok}
+  .chip.again{@apply border-transparent bg-warnbg text-warn}
+  .vote{@apply rounded-full bg-badbg px-2.5 py-0.5 text-xs font-bold text-bad}
+
+  .hook{@apply relative overflow-hidden rounded-[20px] border border-line bg-paper py-3.5 pl-6 pr-4}
+  .hook::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--hl-key)}
+  .hook .lbl{@apply mb-1 block text-[11px] font-bold uppercase tracking-[.12em] text-muted}
+  .hook .txt{@apply font-display text-xl font-semibold leading-snug}
+  .hook .arrow{@apply px-1.5 text-muted}
+  .hook b{@apply font-bold;background:linear-gradient(transparent 58%,var(--hl-key) 58%)}
+  .hook .why{@apply mt-1.5 block text-sm text-muted}
+
+  .q{@apply m-0 whitespace-pre-wrap text-[1.08rem] leading-relaxed}
+  .opts{@apply m-0 flex list-none flex-col gap-2.5 p-0}
+  .opt{@apply flex min-w-0 items-start gap-3 rounded-[20px] border-2 border-line bg-paper px-4 py-3 transition}
+  .opt .k{@apply grid h-8 w-8 flex-none place-items-center rounded-xl border border-line bg-bg font-mono text-sm font-semibold}
+  .opt .t{@apply min-w-0 pt-1}
+  .opt.correct{@apply border-ok bg-okbg}
+  .opt.correct .k{@apply border-ok bg-ok text-paper}
+  .opt.wrong .t{@apply text-muted}
+  .opt.picked-wrong{@apply border-bad bg-badbg}
+  .opt.picked-wrong .k{@apply border-bad bg-bad text-paper}
+  .opt.pickable,.exopt,.kopt{@apply cursor-pointer hover:-translate-y-px hover:border-accent}
+  .opt.selected{@apply border-accent bg-soft}
+  .opt.selected .k{@apply border-accent bg-accent text-accentink}
+  details.expl{@apply rounded-[20px] border border-line bg-paper px-4 py-3 text-sm text-muted}
+  details.expl summary{@apply cursor-pointer font-bold text-ink}
+
+  .nav{@apply flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4}
+  .pager{@apply flex items-center gap-1}
+  .mid{@apply order-first flex w-full flex-wrap gap-2 sm:order-none sm:w-auto}
+  .mid>.btn{@apply flex-auto sm:flex-none}
+  .num{@apply px-2 font-mono text-xs text-muted;font-variant-numeric:tabular-nums}
+  .note{@apply text-sm text-muted}
+  .row{@apply flex flex-wrap items-center gap-2}
+  .okc{@apply text-ok}
+  .badc{@apply text-bad}
+  .empty{@apply items-center py-14 text-center text-muted}
+
+  /* quiz */
+  .stepper{@apply grid grid-cols-3 gap-2}
+  .stepper div{@apply flex items-center gap-2 rounded-2xl border border-line bg-paper px-3 py-2 text-xs font-bold text-muted}
+  .stepper span{@apply grid h-6 w-6 flex-none place-items-center rounded-full bg-bg font-mono text-[11px]}
+  .stepper .on{@apply border-accent text-ink}
+  .stepper .on span{@apply bg-accent text-accentink}
+  .stepper .done span{@apply bg-ok text-paper}
+  .stepper small{@apply hidden font-medium sm:inline}
+  .result{@apply flex items-start gap-3 rounded-[20px] px-4 py-3}
+  .result.ok{@apply bg-okbg text-ok}
+  .result.bad{@apply bg-badbg text-bad}
+  .result.info{@apply bg-soft text-accent}
+  .result b{@apply block font-display text-xl}
+  .result span{@apply text-sm font-semibold}
+  .rate{@apply flex flex-col gap-3 rounded-[22px] border border-dashed border-line p-4}
+  .rate p{@apply m-0 text-center text-sm font-bold}
+  .rate-btns{@apply grid grid-cols-2 gap-2}
+  .rb{@apply flex-col gap-0.5 py-3 text-base}
+  .rb small{@apply text-xs font-semibold opacity-80}
+
+  /* flashcards */
+  .kw{@apply items-center text-center}
+  .kw .meta,.kw .nav,.kw .kopts,.kw .play-bar{@apply self-stretch}
+  .kopts{@apply text-left}
+  .kwrow{@apply flex flex-wrap justify-center gap-2.5}
+  .kchip{@apply font-display font-bold leading-snug;font-size:clamp(1.2rem,4.4vw,1.75rem);padding:.2em .55em;border-radius:.35em .15em .4em .2em}
+  .kchip.cue{background:var(--hl-cue)}
+  .kchip.key{background:var(--hl-key)}
+  .kwq{@apply max-w-[62ch] text-sm text-muted}
+  .kw .opt.wrong{@apply opacity-60}
+
+  /* cheat sheet */
+  .cs-tools{@apply flex flex-wrap items-center justify-between gap-2}
+  .cs-tools .seg{@apply w-full sm:w-auto}
+  .cs-tip{@apply rounded-[20px] border border-line bg-glass px-4 py-3 text-sm text-muted backdrop-blur-xl}
+  .cs-tip b{@apply text-ink}
+  .list{@apply overflow-hidden rounded-[28px] border border-line bg-glass backdrop-blur-xl;box-shadow:var(--shadow)}
+  .li,.cs-row{@apply grid cursor-pointer grid-cols-[48px_1fr] items-baseline gap-3 border-b border-line px-4 py-4 transition hover:bg-paper sm:grid-cols-[64px_1fr] sm:px-5}
+  .li:last-child,.cs-row:last-child{@apply border-b-0}
+  .n{@apply font-mono text-xs text-muted}
+  .h{@apply flex min-w-0 flex-col gap-1.5}
+  .cs-cue{@apply text-sm text-muted}
+  .cs-ans{@apply relative font-display text-[17px] font-semibold}
+  .cs-ans.covered>*{filter:blur(7px);user-select:none}
+  .cs-ans.covered::after{content:"Tap to reveal";@apply absolute inset-y-0 left-0 grid place-items-center rounded-full border border-line bg-paper px-3 font-body text-xs font-bold text-accent}
+  .ans{@apply mr-2 rounded-md bg-okbg px-1.5 py-0.5 font-mono text-xs font-semibold text-ok}
+  .known .n::after{content:" ✓";color:var(--ok)}
+  .cs-judge{@apply flex gap-2 pt-1}
+  .cs-opts{@apply mt-1 gap-1.5}
+  .cs-opt{@apply rounded-2xl border px-3 py-2 text-sm}
+  .cs-opt .k{@apply h-6 w-6 rounded-lg text-xs}
+  .cs-opt .t{@apply pt-0.5}
+  #scope summary::-webkit-details-marker{display:none}
+  .srow{@apply grid w-full items-center gap-x-3 gap-y-1.5 rounded-2xl border border-transparent px-3 py-2.5 text-left transition hover:border-line hover:bg-paper;grid-template-columns:auto minmax(0,1fr) auto}
+  .srow.on{@apply border-accent bg-soft}
+  .srow .sn{@apply grid h-7 w-7 place-items-center rounded-lg bg-bg font-mono text-xs font-bold}
+  .srow b{@apply block text-sm}
+  .srow small{@apply block text-xs leading-snug text-muted}
+  .srow .sw{@apply text-right}
+  .srow .sw b{@apply font-display text-lg leading-none}
+  .srow .sbar{grid-column:2 / -1;@apply h-1.5 overflow-hidden rounded-full bg-bg}
+  .srow .sbar i{@apply block h-full bg-ok}
+  .chip.dom{@apply border-transparent bg-soft normal-case tracking-normal text-accent}
+  .chip.dom select{@apply text-[11px] font-bold text-accent}
+  .dtab{@apply flex flex-col gap-2.5}
+  .drow{@apply grid items-center gap-x-3 gap-y-1 text-sm;grid-template-columns:minmax(0,1fr) auto}
+  .dn small{@apply ml-1 text-xs text-muted}
+  .dbar{grid-column:1 / -1;@apply h-2 overflow-hidden rounded-full bg-bg}
+  .dbar i{@apply block h-full}
+  #report{@apply max-w-[680px]}
+  .rp{@apply flex flex-col gap-2.5 border-b border-line pb-5}
+  .rp:last-child{@apply border-b-0 pb-0}
+  .rp h3{@apply m-0 font-display text-lg font-bold}
+  .rp-lbl{@apply text-[11px] font-bold uppercase tracking-[.12em] text-muted}
+  .rp .big{@apply font-display text-5xl font-extrabold leading-none}
+  .rp-meter{@apply relative h-3 rounded-full bg-bg}
+  .rp-meter i{@apply block h-full rounded-full bg-accent}
+  .rp-meter b{@apply absolute -top-1 h-5 w-0.5 rounded bg-ink}
+  .rp-row{@apply flex items-center gap-3 rounded-2xl border border-line bg-paper px-3 py-2.5}
+  .rp-row b{@apply text-sm}
+  .rp-row small{@apply text-xs text-muted}
+  .rp-q{@apply mt-0.5 text-sm leading-snug}
+  .coach{@apply rounded-2xl bg-soft px-4 py-3 text-sm text-muted}
+  .mn{@apply flex min-w-0 flex-col gap-3 rounded-[24px] border border-line bg-glass p-4 backdrop-blur-xl sm:p-5;box-shadow:var(--shadow)}
+  .mn h3{@apply m-0 font-display text-lg font-bold leading-tight}
+  .mn-phrase{@apply font-display text-xl font-semibold leading-snug sm:text-2xl}
+  .mn-phrase .w{cursor:default}
+  .mn-items{@apply m-0 flex list-none flex-col gap-1.5 p-0}
+  .mn-items li{@apply flex items-start gap-3 rounded-2xl border border-line bg-paper px-3 py-2}
+  .mn-items li.tap{@apply cursor-pointer hover:border-accent}
+  .mn-items .mk{@apply grid h-7 w-7 flex-none place-items-center rounded-lg font-display text-sm font-extrabold text-ink;background:var(--hl-key)}
+  .mn-items b{@apply block text-sm}
+  .mn-items small{@apply block text-xs leading-snug text-muted}
+  body.focus .chrome{display:none!important}
+  body.focus{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  body.focus::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--bg)}
+  .focusbar{@apply sticky z-[15] flex items-center gap-2.5 rounded-full border border-line bg-glass py-1.5 pl-1.5 pr-2 backdrop-blur-xl;top:calc(env(safe-area-inset-top,0px) + 8px);box-shadow:var(--shadow)}
+  .focusbar .btn.icon{@apply h-10 w-10 rounded-full}
+  .focusbar .clock{@apply text-sm}
+  @media (max-width:640px){
+    .card{@apply gap-4 rounded-3xl p-4}
+    .card>.nav{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:5;margin:0 -16px -16px;padding:12px 16px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:0 0 24px 24px}
+    body.focus .card>.nav{bottom:env(safe-area-inset-bottom,0px)}
+    .btn.sm{min-height:36px}
+    .pill{@apply w-full}
+    .pill button{@apply flex-1}
+    .q{font-size:1.02rem}
+    .hook .txt{@apply text-lg}
+    .meta .qn{@apply text-lg}
+    .exset{@apply gap-2}
+    .stepper div{@apply px-2}
+    .dots{@apply w-full justify-center pb-1}
+    .result b{@apply text-lg}
+    textarea,input[type=number]{font-size:16px}
+  }
+  @media (hover:none){.btn:hover,.opt.pickable:hover,.kopt:hover,.exopt:hover,.seg-modes button:hover{transform:none}}
+  .tally{@apply grid gap-1;grid-template-columns:repeat(auto-fill,minmax(22px,1fr))}
+  .tally i{@apply block h-[22px] rounded-md bg-line}
+  .tally i.ok{background:var(--ok)}
+  .tally i.bad{background:var(--bad)}
+  .cs-res{@apply text-xs font-bold uppercase tracking-wider}
+  .r-k{background:color-mix(in srgb,var(--ok) 7%,transparent)}.r-k .cs-res{@apply text-ok}
+  .r-m{background:color-mix(in srgb,var(--bad) 7%,transparent)}.r-m .cs-res{@apply text-bad}
+  .play-bar{@apply h-1.5 overflow-hidden rounded-full bg-bg}
+  .play-bar i{@apply block h-full bg-accent;width:0}
+  .play-bar i.run{animation:fill linear forwards}
+  .play-ans{@apply flex flex-col items-center gap-2 transition-all;opacity:0;transform:translateY(6px)}
+  .play-ans.on{opacity:1;transform:none}
+
+  /* exam */
+  .clock{@apply ml-auto rounded-full bg-paper px-3 py-1 font-mono text-base font-semibold text-ink}
+  .clock.badc{@apply bg-badbg text-bad}
+  .exgrid{@apply grid gap-1.5;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+  .exgrid .g{@apply relative h-9 rounded-xl border border-line bg-paper font-mono text-xs hover:border-accent}
+  .exgrid .g.done{@apply border-accent bg-soft font-semibold text-accent}
+  .exgrid .g.flag::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+  .exgrid .g.cur{outline:2px solid var(--accent);outline-offset:1px}
+  .exset{@apply grid grid-cols-3 gap-3}
+  .exset label{@apply flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-muted}
+  .exset input{@apply w-full justify-start py-2.5 text-left font-mono text-base font-semibold normal-case tracking-normal text-ink}
+  .exh{@apply mb-3 font-display text-lg font-bold}
+  .exhist{@apply m-0 flex list-none flex-col gap-2 p-0}
+  .exhist li{@apply flex items-center gap-3 rounded-2xl bg-paper px-3 py-2}
+  .exmisses{@apply m-0 flex list-none flex-col gap-3 p-0}
+  .exmiss{@apply flex min-w-0 flex-col gap-2 rounded-[20px] border border-line bg-paper p-4}
+  .exscore{@apply flex flex-wrap items-center gap-5}
+  .exscore .big{@apply font-display text-6xl font-extrabold leading-none;font-variant-numeric:tabular-nums}
+
+  /* dialogs */
+  dialog{@apply m-auto w-full max-w-[600px] overflow-auto rounded-[28px] border border-line bg-paper p-0 text-ink;box-shadow:var(--shadow);max-height:calc(100% - 32px)}
+  dialog::backdrop{background:var(--backdrop);backdrop-filter:blur(4px)}
+  @media (max-width:640px){dialog{margin:auto 0 0;max-width:100%;border-radius:28px 28px 0 0;max-height:calc(100% - 24px)}}
+  .dlg-head{@apply flex items-center justify-between gap-3 border-b border-line px-5 py-4}
+  .dlg-head h2{@apply m-0 font-display text-xl font-bold}
+  .dlg-body{@apply flex flex-col gap-5 px-5 py-5}
+  .dlg-foot{@apply flex flex-wrap items-center gap-2 border-t border-line px-5 py-4;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .steps{@apply m-0 flex list-none flex-col gap-3 p-0 text-sm}
+  .steps li{@apply flex gap-3}
+  .steps .sn{@apply grid h-6 w-6 flex-none place-items-center rounded-full bg-soft font-mono text-xs font-bold text-accent}
+  .sec h3{@apply mb-2 text-[11px] font-bold uppercase tracking-[.12em] text-muted}
+  .toggle{@apply flex cursor-pointer items-start gap-3 rounded-2xl border border-line px-4 py-3}
+  .toggle input{@apply mt-1 h-4 w-4 flex-none;accent-color:var(--accent)}
+  .toggle b{@apply block text-sm}
+  .toggle span span{@apply text-sm text-muted}
+  textarea{@apply min-h-[160px] w-full resize-y rounded-2xl border border-line bg-bg p-3 font-mono text-xs text-ink focus:border-accent focus:outline-none}
+
+  /* tutorial */
+  .tour-art{@apply grid min-h-[190px] place-items-center border-b border-line px-5 py-6;background:radial-gradient(30rem 14rem at 20% 0%,var(--blob1),transparent 70%),radial-gradient(24rem 12rem at 100% 100%,var(--blob2),transparent 70%),var(--bg)}
+  .tour-art>*{@apply w-full max-w-[440px];animation:pop .3s ease-out}
+  .tour-step{@apply text-[11px] font-bold uppercase tracking-[.14em] text-accent}
+  .tour-body{@apply flex flex-col gap-2 text-[15px] text-muted}
+  .tour-body b{@apply text-ink}
+  .tour-body ol{@apply m-0 flex list-none flex-col gap-2 p-0}
+  .tour-body ol li{@apply flex gap-3}
+  .tour-body ol .sn{@apply grid h-6 w-6 flex-none place-items-center rounded-full bg-soft font-mono text-xs font-bold text-accent}
+  .dots{@apply flex gap-1.5}
+  .dots button{@apply h-2 w-2 rounded-full bg-line transition-all}
+  .dots button.on{@apply w-6 bg-accent}
+  .mock{@apply flex flex-col gap-2 rounded-[20px] border border-line bg-paper p-4 text-sm;box-shadow:var(--shadow)}
+  .flow{@apply grid grid-cols-3 gap-2 text-center text-xs font-bold}
+  .flow div{@apply flex flex-col items-center gap-2 rounded-[20px] border border-line bg-paper px-2 py-3;box-shadow:var(--shadow)}
+
+  .toast{@apply pointer-events-none fixed left-1/2 z-30 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-2xl bg-ink px-4 py-2.5 text-sm font-bold text-paper opacity-0 transition-opacity;bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  @screen md{.toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+  .toast.on{@apply opacity-100}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="mx-auto flex max-w-[860px] flex-col gap-4">
+  <div class="focusbar" id="focusBar" hidden>
+    <button class="btn icon ghost" id="focusExit" aria-label="Exit focus mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="mi" id="focusIcon" aria-hidden="true"></span>
+    <div class="min-w-0 flex-1"><div class="truncate font-display font-bold leading-tight" id="focusTitle"></div><div class="truncate text-xs text-muted" id="focusSub"></div></div>
+    <span class="clock ml-0 flex-none" id="focusClock" hidden></span>
+  </div>
+  <header class="chrome flex items-center justify-between gap-2 sm:gap-3">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="brand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12 7l5 5"/><path d="M4 22h16"/></svg></span>
+      <div class="min-w-0">
+        <h1 class="m-0 font-display text-xl font-extrabold sm:text-[1.6rem] leading-none tracking-tight">Highlight Recall</h1>
+        <p class="m-0 mt-1 hidden text-xs font-medium text-muted sm:block">ServiceNow CSA review with highlighter hooks</p>
+      </div>
+    </div>
+    <div class="flex flex-none items-center gap-2">
+      <button class="btn icon" id="helpBtn" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 115 1c-.6 1-2.5 1.4-2.5 3M12 17h0"/></svg></button>
+      <button class="btn primary" id="toggleAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="hidden sm:inline">Add questions</span></button>
+      <button class="btn icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <nav class="chrome tabs seg-modes hidden md:grid" aria-label="Study mode" id="segTabs"></nav>
+
+  <section class="chrome glass flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-5" aria-label="Progress">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/>
+        <circle id="ringLearn" cx="32" cy="32" r="26" fill="none" stroke="var(--warn)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+        <circle id="ringKnown" cx="32" cy="32" r="26" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg>
+      <span class="pct" id="ringPct">0%</span>
+    </div>
+    <div class="min-w-0 flex-1 basis-48">
+      <div class="font-display text-lg font-bold leading-tight" id="ringTitle">Your progress</div>
+      <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted" id="stat">
+        <span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-ok"></i><b class="font-mono text-ink" id="stKnown">0</b> known</span>
+        <span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full" style="background:var(--warn)"></i><b class="font-mono text-ink" id="stLearn">0</b> learning</span>
+        <span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-line"></i><b class="font-mono text-ink" id="stNew">0</b> not seen</span>
+      </div>
+    </div>
+    <div class="pill" role="group" aria-label="Which questions">
+      <button data-filter="all">All</button>
+      <button data-filter="learning">Not known yet <span class="font-mono" id="fLearnN"></span></button>
+    </div>
+    <button class="btn soft sm" id="domChip" hidden></button>
+    <button class="btn sm" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>My weak spots</button>
+    <div class="flex w-full flex-wrap items-center gap-2 border-t border-line pt-3" id="aiRow" hidden>
+      <button class="btn ai sm" id="aiAll" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span id="aiAllTxt">Highlight with Claude</span></button>
+      <button class="btn ghost sm" id="aiStop" hidden>Stop</button>
+      <span class="note" id="aiMsg" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <details class="chrome glass px-4 py-4 sm:px-5" id="scope">
+    <summary class="flex cursor-pointer list-none items-center gap-3">
+      <span class="font-display text-lg font-bold">Exam scope</span>
+      <span class="hidden text-xs text-muted sm:inline">6 CSA domains · tap one to study only that domain</span>
+      <span class="ml-auto flex h-2.5 w-28 flex-none gap-0.5 overflow-hidden rounded-full sm:w-40" id="scopeMini" aria-hidden="true"></span>
+    </summary>
+    <div class="mt-3 flex flex-col gap-1" id="scopeRows"></div>
+    <p class="note mb-0 mt-3">Bar width is each domain's share of the exam; green is how much of it you know. Questions are sorted into domains by keywords (or by Claude when it highlights them). In Learn you can change a question's domain from its label.</p>
+  </details>
+
+  <section class="chrome glass flex flex-wrap items-center gap-4 border-dashed px-4 py-4 sm:px-5" id="sampleBanner" hidden>
+    <div class="min-w-0 flex-1 basis-64">
+      <div class="font-display text-lg font-bold">You're trying 3 sample questions</div>
+      <p class="m-0 text-sm text-muted">New here? Take the 1-minute tour, then paste your own exam page.</p>
+    </div>
+    <div class="row"><button class="btn" id="bannerTour">Take the tour</button><button class="btn primary" id="bannerAdd">Add your questions</button></div>
+  </section>
+
+  <div class="chrome flex items-center gap-3 px-1 pt-1">
+    <span class="mi lg" id="modeIcon"></span>
+    <div class="min-w-0 flex-1">
+      <h2 class="m-0 font-display text-xl font-bold leading-tight" id="modeName"></h2>
+      <p class="m-0 text-sm text-muted" id="modeDesc"></p>
+    </div>
+    <button class="btn sm flex-none" id="focusBtn" title="Hide everything except the question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Focus</button><button class="btn soft sm flex-none" id="modeHelp"><span class="sm:hidden">Help</span><span class="hidden sm:inline">How this works</span></button>
+  </div>
+
+  <main id="view"></main>
+
+  <details class="chrome legend glass px-4 py-4 text-sm sm:px-5" id="legend">
+    <summary class="cursor-pointer font-bold">What do the highlight colors mean?</summary>
+    <div class="mt-3 grid gap-2 text-muted sm:grid-cols-2">
+      <span><span class="w key">answer word</span> what to remember</span>
+      <span><span class="w cue">cue</span> what in the question points to it</span>
+      <span><span class="w link">link</span> word in both question and answer</span>
+      <span><span class="w mine">yours</span> words you marked yourself</span>
+    </div>
+    <p class="mb-0 mt-3 text-muted">Tap any word to add or remove a highlight.</p>
+  </details>
+</div>
+
+<nav class="chrome tabs tabbar" aria-label="Study mode" id="barTabs"></nav>
+
+<dialog id="addPanel" aria-labelledby="addTitle">
+  <div class="dlg-head"><h2 id="addTitle">Add questions</h2><button class="btn icon ghost" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-body">
+    <ol class="steps">
+      <li><span class="sn">1</span><span>Open the exam page in your browser, for example examprepper.co/exam/156/1.</span></li>
+      <li><span class="sn">2</span><span>Reveal the answers if the page hides them, then press <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd>.</span></li>
+      <li><span class="sn">3</span><span>Paste below and press Add. You can paste pages 2, 3, 4… one under another and add them all at once. Questions with the same number are updated, not doubled.</span></li>
+    </ol>
+    <textarea id="paste" placeholder="Question #1 Topic 1&#10;A company needs to…&#10;A. …&#10;B. …&#10;Suggested Answer: B"></textarea>
+    <p class="note m-0" id="addMsg" aria-live="polite">To restore a backup, paste the backup text in the box and press Add.</p>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" id="backupBtn">Copy backup</button>
+    <button class="btn danger" id="clearBtn">Remove all</button>
+    <span class="flex-1"></span>
+    <button class="btn primary" id="addBtn">Add questions</button>
+  </div>
+</dialog>
+
+<dialog id="setPanel" aria-labelledby="setTitle">
+  <div class="dlg-head"><h2 id="setTitle">Settings</h2><button class="btn icon ghost" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-body">
+    <div class="sec">
+      <h3>Claude highlighting</h3>
+      <div class="flex flex-col gap-2">
+        <label class="toggle" id="aiOpts"><input type="checkbox" id="aiAuto" checked><span><b>Highlight new questions automatically</b><span>Claude marks cue and answer words as soon as you add questions.</span></span></label>
+        <label class="toggle" id="aiOpts2"><input type="checkbox" id="aiDeep"><span><b>Slower, more careful</b><span>Uses a stronger model. Takes longer per batch.</span></span></label>
+        <p class="note m-0" id="aiNone" hidden>Claude isn't available on this page, so the built-in highlighter picks the words.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Keyboard shortcuts</h3>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-muted">
+        <span><kbd>←</kbd> <kbd>→</kbd> previous / next</span><span><kbd>Space</kbd> reveal / play</span>
+        <span><kbd>A</kbd>–<kbd>H</kbd> pick an option</span><span><kbd>F</kbd> flag (mock exam)</span>
+        <span><kbd>1</kbd> again</span><span><kbd>2</kbd> got it</span><span><kbd>Enter</kbd> submit / next (practice)</span>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Help</h3>
+      <button class="btn" id="setTour">Replay the tour</button>
+    </div>
+    <div class="sec">
+      <h3>Your data</h3>
+      <p class="note m-0">Everything is saved in this browser only. Use <b>Copy backup</b> in Add questions to keep a copy or move it to another device.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="tour" aria-labelledby="tourTitle">
+  <div class="tour-art" id="tourArt"></div>
+  <div class="dlg-body gap-3">
+    <div class="tour-step" id="tourStep"></div>
+    <h2 class="m-0 font-display text-2xl font-bold leading-tight" id="tourTitle"></h2>
+    <div class="tour-body" id="tourBody"></div>
+  </div>
+  <div class="dlg-foot">
+    <div class="dots" id="tourDots"></div>
+    <span class="flex-1"></span>
+    <button class="btn ghost" id="tourSkip">Skip</button>
+    <button class="btn" id="tourBack">Back</button>
+    <button class="btn primary" id="tourNext">Next</button>
+  </div>
+</dialog>
+
+<dialog id="report" aria-labelledby="repTitle">
+  <div class="dlg-head"><h2 id="repTitle">My weak spots</h2><button class="btn icon ghost" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-body" id="repBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SAMPLES=[
+ {id:'s1',num:1,topic:'1',text:'An administrator needs to import user records from a spreadsheet and update existing users instead of creating duplicates. What should be configured on the transform map?',
+  opts:[{k:'A',t:'A coalesce field on a unique value such as the email address'},{k:'B',t:'A business rule on the User table'},{k:'C',t:'A UI policy on the User form'},{k:'D',t:'A new update set'}],ans:['A'],vote:null,expl:'',
+  ai:{cue:['update existing users','instead of creating duplicates','transform map'],key:['coalesce field'],hook:'Import + update existing, no duplicates → Coalesce field',why:'Coalesce matches incoming rows to existing records so they update instead of insert. A business rule does not control import matching.',dom:5}},
+ {id:'s2',num:2,topic:'1',text:'Which TWO statements about UI policies are true? (Choose two.)',
+  opts:[{k:'A',t:'They run on the client when a form loads or a field changes'},{k:'B',t:'They run on the server after a record is saved'},{k:'C',t:'They can make fields mandatory, read-only or hidden'},{k:'D',t:'They can only be created by import sets'},{k:'E',t:'They replace access controls'}],ans:['A','C'],vote:null,expl:'',
+  ai:{cue:['UI policies','Choose two'],key:['client','form loads','mandatory, read-only or hidden'],hook:'UI policy → client side + mandatory / read-only / hidden',why:'UI policies change form fields in the browser. Server logic after save is a business rule, and security still needs ACLs.',dom:6}},
+ {id:'s3',num:3,topic:'1',text:'A company wants employees to request a new laptop from the portal with the LEAST custom development. What should the administrator create?',
+  opts:[{k:'A',t:'A catalog item in the Service Catalog'},{k:'B',t:'A business rule on the Incident table'},{k:'C',t:'A client script on the Task form'},{k:'D',t:'A scheduled data import'}],ans:['A'],vote:null,expl:'',
+  ai:{cue:['request a new laptop','portal','LEAST custom development'],key:['catalog item','Service Catalog'],hook:'Users request things + LEAST development → Service Catalog item',why:'Catalog items give a ready-made request form and fulfilment flow. Scripts and business rules mean custom code.',dom:4}}
+];
+const AI_BATCH=8;
+const LS='highlight-recall-v1';
+const STOP=new Set(('a an the and or but if then else of to in on at by for with from into onto over under as is are was were be been being it its this that these those there their they them which what who whom whose when where why how all any each every some such no nor not '+
+ 'do does did done has have had having you your we our us i my me he she his her more most less than so only about up out one two three four per via within between after before while because also other others new existing same can could should would will may might must shall '+
+ 'company companies organization solution solutions architect engineer developer administrator team needs need needed require requires required requirement requirements meet meets use uses using used configure create set make following option options step steps way want wants task tasks '+
+ 'ensure provide allow allows based without amazon aws microsoft azure google cloud').split(/\s+/));
+const TRIG=/\b(most|least|lowest|highest|minimum|maximum|minimal|fewest|cheapest|fastest|NOT|EXCEPT|first|best|only|never|always|cost[- ]effective(?:ly)?|operational overhead|least privilege|real[- ]time|automatically|securely|highly available|high availability|fault[- ]tolerant|scalab\w+|durab\w+|without|infrequent\w*|frequent\w*|immediately|choose (?:two|three|four)|select (?:two|three|four)|\d+\s*(?:years?|months?|days?|hours?|minutes?|seconds?|ms|%|TB|GB|MB))\b/gi;
+const WORD=/[A-Za-z0-9][A-Za-z0-9'’.\-_/+]*[A-Za-z0-9+]|[A-Za-z0-9]/g;
+
+/* ---------- icons & modes ---------- */
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+  left:sv('<path d="M15 18l-6-6 6-6"/>'),right:sv('<path d="M9 18l6-6-6-6"/>'),
+  check:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),flag:sv('<path d="M5 21V4h11l-2 4 2 4H5"/>'),
+  study:sv('<path d="M3 5.5A2.5 2.5 0 015.5 3H11v17H5.5A2.5 2.5 0 013 17.5z"/><path d="M21 5.5A2.5 2.5 0 0018.5 3H13v17h5.5a2.5 2.5 0 002.5-2.5z"/>'),
+  kw:sv('<rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 4h11.5A2.5 2.5 0 0121 6.5V16"/>'),
+  recall:sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h0"/>'),
+  list:sv('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h0M4.5 12h0M4.5 18h0"/>'),
+  exam:sv('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v4l2.5 1.5M9.5 2.5h5"/>')
+};
+I.shuffle=sv('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>');
+I.prac=sv('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>');
+I.play=sv('<path d="M7 4.5v15l12-7.5z"/>');I.pause=sv('<path d="M8 5v14M16 5v14"/>');
+const MODES={
+  study:{n:'Learn',s:'Learn',sub:'Read the answers',hue:'var(--m-study)',d:'Answers and memory hooks are shown. Read, then press "I know this".'},
+  kw:{n:'Flashcards',s:'Cards',sub:'Cue to answer',hue:'var(--m-kw)',d:'Only the cue words show. Think of the answer, then tap it.'},
+  recall:{n:'Quiz',s:'Quiz',sub:'Test yourself',hue:'var(--m-recall)',d:'Pick an answer, check it, then rate how well you knew it.'},
+  prac:{n:'Practice test',s:'Practice',sub:'Scored, 1 per page',hue:'var(--m-prac)',d:'One question per page: select, submit, see the answer. Your score is tallied at the end.'},
+  list:{n:'Cheat sheet',s:'Sheet',sub:'Hooks & mnemonics',hue:'var(--m-list)',d:'All memory hooks on one page, plus mnemonics for the lists you must know in order.'},
+  exam:{n:'Mock exam',s:'Exam',sub:'Timed, no hints',hue:'var(--m-exam)',d:'A timed test with shuffled options and no hints until you submit.'}};
+const $=id=>document.getElementById(id);
+const FOCUSABLE=['study','kw','recall','list'];
+const isTest=()=>!!((S.mode==='prac'&&S.prac&&!S.prac.done)||(S.mode==='exam'&&S.exam&&!S.exam.done));
+$('segTabs').innerHTML=Object.entries(MODES).map(([m,o])=>`<button data-mode="${m}" style="--h:${o.hue}"><span class="mi" style="--h:${o.hue}">${I[m]}</span><span class="min-w-0"><b>${o.n}</b><small>${o.sub}</small></span></button>`).join('');
+$('barTabs').innerHTML=Object.entries(MODES).map(([m,o])=>`<button data-mode="${m}"><span class="mi" style="--h:${o.hue}">${I[m]}</span><span>${o.s}</span></button>`).join('');
+
+let S=load(); let R={picked:[],revealed:false}; let editAns=false;
+function fresh(q){return {...q,opts:q.opts.map(o=>({...o})),ans:[...q.ans],on:[],off:[],status:'new'}}
+function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&Array.isArray(j.qs)&&j.qs.length&&!j.sample)return j}catch(e){}
+  return {qs:SAMPLES.map(fresh),idx:0,mode:'study',filter:'all',sample:true}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function stem(w){w=w.toLowerCase().replace(/['’]s$/,'');if(w.length>4&&w.endsWith('ies'))return w.slice(0,-3)+'y';if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')&&!/\d/.test(w))return w.slice(0,-1);return w}
+const toks=s=>(s.match(WORD)||[]);
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
+function openDlg(id){const d=$(id);try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeDlg(d){try{d.close()}catch(e){d.removeAttribute('open')}}
+
+/* ---------- parsing pasted page text ---------- */
+const JUNK=/^(reveal solution|hide solution|show answer|hide answer|show solution|view answer|discussion|comments?|upvoted.*|report|next( question)?|previous( question)?|\d+\s*comments?|highly voted.*|most recent.*|selected answer:.*|\d+\s*(?:months?|years?|days?|weeks?) ago.*)$/i;
+function parseText(raw){
+  const lines=raw.replace(/\r/g,'').split('\n').map(l=>l.replace(/\u00a0/g,' ').trim()).filter(Boolean);
+  const hasQ=lines.some(l=>/^question\s*#?\s*\d+/i.test(l)||/^q\s*\d+\s*[.:)]/i.test(l));
+  const qStart=hasQ?/^(?:question\s*#?\s*(\d+)|q\s*(\d+)\s*[.:)])\s*(.*)$/i:/^(\d+)\s*[.)]\s+(.*)$/;
+  const out=[];let cur=null,phase='q',pend=null;
+  const finish=()=>{if(cur&&cur.text.trim()&&cur.opts.length>=2)out.push(cur)};
+  for(const l of lines){
+    const m=l.match(qStart);
+    if(m){finish();
+      let rest=(hasQ?m[3]:m[2])||'';let topic='';
+      rest=rest.replace(/^of\s*\d+\s*/i,'');
+      const tm=rest.match(/^topic\s*(\d+)\s*(.*)$/i);if(tm){topic=tm[1];rest=tm[2]}
+      rest=rest.replace(/^[:.)\-–\s]+/,'');
+      cur={num:+(hasQ?(m[1]||m[2]):m[1]),topic,text:rest,opts:[],ans:[],vote:null,expl:'',mv:null,tally:{}};phase='q';pend=null;continue}
+    if(!cur)continue;
+    /* examprepper / discussion style: comments start with [-] and carry "Selected Answer: X" votes */
+    if(/^\[[-+]\]$/.test(l)){phase='disc';continue}
+    if(phase==='disc'){const sv=l.match(/^selected answers?\s*:\s*([A-H]{1,6})\b/i);
+      if(sv){const k=[...new Set(sv[1].toUpperCase().split(''))].sort().join('');cur.tally[k]=(cur.tally[k]||0)+1}
+      continue}
+    if(/^topic\s*\d+$/i.test(l)){cur.topic=l.match(/\d+/)[0];continue}
+    const am=l.match(/^(?:suggested|correct|right)?\s*answers?\s*(?:is)?\s*[:\-–]\s*([A-H](?:\s*[,&\/ ]?\s*[A-H])*)\b/i)||l.match(/^(?:suggested|correct)\s+answers?\s+([A-H](?:\s*[,&\/ ]?\s*[A-H])*)\b/i);
+    if(am){cur.ans=[...new Set(am[1].toUpperCase().replace(/[^A-H]/g,'').split(''))];phase='after';continue}
+    if(/^community vote/i.test(l)){phase='vote';continue}
+    const vm=l.match(/^([A-H]{1,6})\s*\((\d{1,3})%\)/);
+    if(vm&&phase!=='q'){if(!cur.vote)cur.vote={k:vm[1].split(''),p:+vm[2]};phase='vote';continue}
+    if(phase==='expl'){if(JUNK.test(l)||/^(community|discussion)/i.test(l)){phase='after';continue}cur.expl+=l+' ';continue}
+    if(phase==='vote'||phase==='after'){
+      if(/^(explanation|reference|references)\b/i.test(l)){phase='expl';cur.expl+=l.replace(/^(explanation|references?)\s*[:\-]?\s*/i,'')+' '}
+      continue}
+    if(JUNK.test(l))continue;
+    if(pend){let t=l;if(/\s*most voted\s*$/i.test(t)){cur.mv=pend;t=t.replace(/\s*most voted\s*$/i,'')}cur.opts.push({k:pend,t});pend=null;phase='opts';continue}
+    const om=l.match(/^\(?([A-H])[.)]\s*(.*)$/)||l.match(/^([A-H])\s*[-:]\s+(.*)$/);
+    const last=cur.opts[cur.opts.length-1];
+    if(om&&(phase==='opts'?(!last||om[1]>last.k):om[1]==='A')){
+      let t=om[2]||'';
+      if(/\s*most voted\s*$/i.test(t)){cur.mv=om[1];t=t.replace(/\s*most voted\s*$/i,'')}
+      if(!t){pend=om[1];continue}
+      cur.opts.push({k:om[1],t});phase='opts';continue}
+    if(phase==='q')cur.text+=(cur.text?' ':'')+l;
+    else if(last){if(/^most voted$/i.test(l)){cur.mv=last.k;continue}last.t+=' '+l}
+  }
+  finish();
+  for(const q of out){
+    const t=Object.entries(q.tally).filter(([k])=>[...k].every(c=>q.opts.some(o=>o.k===c))).sort((a,b)=>b[1]-a[1]);
+    if(t.length&&!q.vote){const n=t.reduce((s,x)=>s+x[1],0);q.vote={k:t[0][0].split(''),p:Math.round(t[0][1]/n*100),n}}
+    if(!q.ans.length){if(q.vote){q.ans=[...q.vote.k];q.fromVotes=true}else if(q.mv)q.ans=[q.mv]}
+    delete q.tally;
+    q.ans=q.ans.filter(k=>q.opts.some(o=>o.k===k));
+    q.expl=q.expl.trim();delete q.mv;
+  }
+  return out;
+}
+
+/* ---------- key-word analysis ---------- */
+function analyze(q){
+  const corr=new Set(q.ans),cS=new Set(),wS=new Map();
+  const ok=s=>!STOP.has(s)&&(s.length>1||/\d/.test(s));
+  q.opts.filter(o=>corr.has(o.k)).forEach(o=>toks(o.t).forEach(t=>cS.add(stem(t))));
+  q.opts.filter(o=>!corr.has(o.k)).forEach(o=>new Set(toks(o.t).map(stem)).forEach(s=>wS.set(s,(wS.get(s)||0)+1)));
+  let key=new Set([...cS].filter(s=>ok(s)&&!wS.has(s)));
+  if(!key.size&&corr.size){const c=[...cS].filter(ok);if(c.length){const mn=Math.min(...c.map(s=>wS.get(s)||0));key=new Set(c.filter(s=>(wS.get(s)||0)===mn))}}
+  const qS=new Set(toks(q.text).map(stem));
+  const ai=q.ai||null;
+  let keyR=null;
+  if(ai){keyR={};const co=q.opts.filter(o=>corr.has(o.k)),all=co.map(o=>o.t.toLowerCase()).join('\n');
+    const lost=phr('',(ai.key||[]).filter(p=>!all.includes(String(p).toLowerCase().trim()))).s;
+    co.forEach(o=>{const k=phr(o.t,ai.key,false);lost.forEach(s=>k.s.add(s));keyR[o.k]=k});
+    key=new Set();Object.values(keyR).forEach(k=>k.r.forEach(([a,b])=>toks(q.opts.find(o=>keyR[o.k]===k).t.slice(a,b)).forEach(t=>key.add(stem(t)))));}
+  const link=new Set([...qS].filter(s=>key.has(s)&&ok(s)));
+  const cue=ai?phr(q.text,ai.cue):{r:[...q.text.matchAll(TRIG)].map(m=>[m.index,m.index+m[0].length,m[0]]),s:new Set()};
+  return {key,keyR,link,ranges:cue.r,cueS:cue.s,ai,on:new Set(q.on),off:new Set(q.off)};
+}
+/* find Claude's phrases in the text; if a phrase is not found exactly, fall back to its words */
+function phr(text,phrases,fb=true){const lt=text.toLowerCase(),r=[],s=new Set();
+  for(const p of phrases||[]){const lp=String(p).toLowerCase().trim();if(!lp)continue;let i=lt.indexOf(lp),hit=false;
+    while(i>=0){r.push([i,i+lp.length,text.slice(i,i+lp.length)]);hit=true;i=lt.indexOf(lp,i+lp.length)}
+    if(!hit&&fb)toks(lp).forEach(t=>{const st=stem(t);if(!STOP.has(st)&&st.length>1)s.add(st)})}
+  return {r,s}}
+function hook(q,A){
+  const cues=[],seen=new Set();
+  const add=(arr,w)=>{const k=w.toLowerCase();if(!seen.has(k)&&!A.off.has(stem(w))){seen.add(k);arr.push(w)}};
+  toks(q.text).forEach(t=>{if(A.on.has(stem(t)))add(cues,t)});
+  A.ranges.forEach(r=>{if(cues.length<3)add(cues,r[2])});
+  toks(q.text).forEach(t=>{if(cues.length<4&&A.link.has(stem(t)))add(cues,t)});
+  const keys=[];
+  for(const k of q.ans){const o=q.opts.find(o=>o.k===k);if(!o)continue;
+    const cand=[];const ks=new Set();
+    toks(o.t).forEach((t,i)=>{const s=stem(t);if(A.off.has(s)||ks.has(s))return;
+      const mine=A.on.has(s);if(!mine&&!A.key.has(s))return;ks.add(s);
+      const tech=/[A-Z]{2}|\d|[a-z][A-Z]|^[A-Z]/.test(t)?3:0;
+      cand.push({t,i,sc:(mine?10:0)+tech+Math.min(t.length,10)/3})});
+    const top=cand.sort((a,b)=>b.sc-a.sc).slice(0,4).sort((a,b)=>a.i-b.i).map(c=>c.t);
+    keys.push((q.ans.length>1?k+': ':'')+(top.join(' ')||o.t.split(' ').slice(0,4).join(' ')));
+  }
+  return {cues,keys};
+}
+function mark(text,cls){let out='',last=0;
+  for(const m of text.matchAll(WORD)){out+=esc(text.slice(last,m.index));const s=stem(m[0]);const c=cls(s,m.index,m.index+m[0].length);
+    out+=`<span class="w${c?' '+c:''}" data-s="${esc(s)}">${esc(m[0])}</span>`;last=m.index+m[0].length}
+  return out+esc(text.slice(last))}
+function qMarkup(q,A,showLinks){return mark(q.text,(s,a,b)=>{if(A.off.has(s))return'';if(A.on.has(s))return'mine';
+  if(A.ranges.some(r=>a<r[1]&&b>r[0])||A.cueS.has(s))return'cue';if(showLinks&&A.link.has(s))return'link';return''})}
+function oMarkup(o,A,isCorrect,show){return mark(o.t,(s,a,b)=>{if(A.off.has(s))return'';if(A.on.has(s))return'mine';if(!show||!isCorrect)return'';
+  if(A.keyR){const k=A.keyR[o.k];return k&&(k.r.some(r=>a<r[1]&&b>r[0])||k.s.has(s))?'key':''}return A.key.has(s)?'key':''})}
+function hookParts(q,A){if(q.ai&&q.ai.hook){const i=q.ai.hook.indexOf('→');return i<0?{l:'',r:q.ai.hook}:{l:q.ai.hook.slice(0,i).trim(),r:q.ai.hook.slice(i+1).trim()}}
+  const h=hook(q,A);return {l:h.cues.join(' · ')||'This question',r:h.keys.join(' + ')}}
+
+/* ---------- ServiceNow CSA exam scope ---------- */
+const DOMS=[
+ {n:'Platform Overview and Navigation',s:'Platform & Navigation',w:7,subs:['ServiceNow Platform overview','Platform capabilities and services','The ServiceNow Instance','Next Experience Unified Navigation'],
+  hi:/\b(next experience|unified navigation|all menu|favorites menu|history menu|application navigator|filter navigator|platform overview|now platform|single system of record|single data model|polaris|banner)\b/g,
+  lo:/\b(instances?|navigat\w*|favorites?|menus?|modules?|capabilit\w*|platform)\b/g},
+ {n:'Instance Configuration',s:'Instance Configuration',w:10,subs:['Installing applications and plugins','Personalizing/customizing the instance','Common user interfaces in the Platform'],
+  hi:/\b(plugins?|servicenow store|application repository|guided setup|system propert\w*|user preferences?|branding|themes?|service portal|now mobile|core ui|classic environment|ui16|workspaces?)\b/g,
+  lo:/\b(install\w*|activat\w*|personaliz\w*|customiz\w*|logo|colou?rs?|portal|mobile|interfaces?)\b/g},
+ {n:'Configuring Applications for Collaboration',s:'Collaboration',w:20,subs:['Lists, Filters, and Tags','List and Form anatomy','Form Configuration','Form templates and saving options','Advanced Form Configuration','Task Management','Visual Task Boards (VTBs)','Visualizations, Dashboards, and Platform Analytics','Notifications'],
+  hi:/\b(breadcrumbs?|condition builder|tags?|list layout|form layout|form builder|form design|related lists?|formatters?|form sections?|templates?|insert and stay|annotations?|visual task boards?|vtbs?|dashboards?|reports?|platform analytics|performance analytics|visualizations?|notifications?|work notes|activity stream|assignment groups?|assignment rules?|views?|ui actions?)\b/g,
+  lo:/\b(lists?|filters?|forms?|sections?|tasks?|assign\w*|emails?|lanes?|indicators?|widgets?|save)\b/g},
+ {n:'Self Service & Automation',s:'Self Service & Automation',w:20,subs:['Knowledge Management','Service Catalog','Workflow Studio','Virtual Agent'],
+  hi:/\b(knowledge bases?|knowledge management|kb articles?|service catalog|catalog items?|record producers?|order guides?|variable sets?|requested items?|ritm|workflow studio|flow designer|subflows?|integrationhub|spokes?|playbooks?|virtual agent|chatbot|conversation\w*)\b/g,
+  lo:/\b(knowledge|articles?|catalog|variables?|requests?|approvals?|fulfil\w*|flows?|triggers?|topics?|chat|self[- ]service|automat\w*)\b/g},
+ {n:'Database Management and Platform Security',s:'Database & Security',w:30,subs:['Data Schema','Application/Access Control','Importing Data','CMDB and CSDM','Security Center','Shared Responsibility Model'],
+  hi:/\b(dictionary|schema map|data schema|extend\w*|parent table|child table|base table|reference fields?|sys_id|acls?|access controls?|security_admin|elevat\w*|impersonat\w*|application scope|import sets?|transform maps?|coalesce|data sources?|staging table|field maps?|cmdb|configuration items?|csdm|identification|reconciliation|security center|shared responsibility|high security|roles?)\b/g,
+  lo:/\b(tables?|fields?|columns?|records?|groups?|users?|security|import\w*|cis?|classes|relationships?|passwords?|mfa|sso|encrypt\w*)\b/g},
+ {n:'Data Migration and Integration',s:'Data Migration & Integration',w:13,subs:['UI Policies','Business Rules','System update sets','Scripting in ServiceNow'],
+  hi:/\b(ui polic(?:y|ies)|business rules?|update sets?|client scripts?|script includes?|background scripts?|glide\w*|g_form|g_user|server[- ]side|client[- ]side|onchange|onload|onsubmit|scripting)\b/g,
+  lo:/\b(client|server|scripts?|migrat\w*|integrat\w*|commit|preview|merge|back ?out)\b/g}
+];
+const DCACHE=new Map();
+function domGuess(q){const key=q.id+':'+q.text.length+':'+q.ans.join('');if(DCACHE.has(key))return DCACHE.get(key);
+  const t=(q.text+' '+q.opts.filter(o=>!q.ans.length||q.ans.includes(o.k)).map(o=>o.t).join(' ')).toLowerCase();
+  let best=5,bs=0;DOMS.forEach((d,i)=>{const sc=(t.match(d.hi)||[]).length*3+(t.match(d.lo)||[]).length;if(sc>bs){bs=sc;best=i+1}});
+  DCACHE.set(key,best);return best}
+const domOf=q=>+(q.domSet||(q.ai&&q.ai.dom)||domGuess(q));
+const domChip=q=>{const d=domOf(q);return `<span class="chip dom" title="${esc(DOMS[d-1].n)}">D${d} · ${DOMS[d-1].s}</span>`};
+const domSelect=q=>{const d=domOf(q);return `<label class="chip dom cursor-pointer" title="Exam domain. Change it if it's wrong."><select id="domSel" class="cursor-pointer bg-transparent outline-none" aria-label="Exam domain">${DOMS.map((x,i)=>`<option value="${i+1}"${i+1===d?' selected':''}>D${i+1} · ${x.s}</option>`).join('')}</select></label>`};
+const quotas=n=>DOMS.map(d=>Math.round(n*d.w/100));
+function pickWeighted(pool,n){const by=DOMS.map(()=>[]);shuffle(pool).forEach(q=>by[domOf(q)-1].push(q));
+  const out=[],qs=quotas(n);DOMS.forEach((d,i)=>out.push(...by[i].splice(0,qs[i])));
+  const rest=shuffle(by.flat());while(out.length<n&&rest.length)out.push(rest.pop());
+  return shuffle(out.slice(0,n)).map(q=>q.id)}
+const weightToggle=(id,on,n)=>`<label class="toggle"><input type="checkbox" id="${id}" ${on?'checked':''}><span><b>Match the real exam weighting</b><span>Questions are picked by domain like the CSA exam${n?`: for ${n} questions that is ${quotas(n).map((x,i)=>`D${i+1} ${x}`).join(' · ')}`:''}. If a domain is short, the rest are filled at random.</span></span></label>`;
+function domBreak(ids,isRight){const rows=DOMS.map(()=>({c:0,a:0}));
+  ids.forEach(id=>{const q=qById(id);if(!q)return;const ok=isRight(q);if(ok===null)return;const d=rows[domOf(q)-1];d.a++;if(ok)d.c++});
+  const used=rows.map((r,i)=>({...r,i,p:r.a?Math.round(r.c/r.a*100):0})).filter(r=>r.a);if(!used.length)return'';
+  const weak=used.filter(r=>r.p<70).sort((x,y)=>x.p-y.p||DOMS[y.i].w-DOMS[x.i].w)[0];
+  return `<div><h2 class="exh">Score by exam domain</h2><div class="dtab">${used.map(r=>`<div class="drow"><span class="dn"><b>D${r.i+1}</b> ${DOMS[r.i].s} <small>${DOMS[r.i].w}% of exam</small></span><span class="num">${r.c}/${r.a} · ${r.p}%</span><span class="dbar"><i style="width:${r.p}%;background:var(${r.p>=70?'--ok':'--bad'})"></i></span></div>`).join('')}</div>
+    ${weak?`<p class="note mb-0 mt-3">Focus next on <b class="text-ink">D${weak.i+1} ${DOMS[weak.i].s}</b>. Tap it in Exam scope to study only that domain.</p>`:'<p class="note mb-0 mt-3">Every domain is at 70% or better.</p>'}</div>`}
+function scopeRender(){
+  const st=DOMS.map(()=>({n:0,k:0}));S.qs.forEach(q=>{const d=st[domOf(q)-1];d.n++;if(q.status==='known')d.k++});
+  $('scopeMini').innerHTML=DOMS.map((d,i)=>`<span class="relative overflow-hidden bg-line" style="flex:${d.w}"><i class="absolute inset-y-0 left-0 bg-ok" style="width:${st[i].n?st[i].k/st[i].n*100:0}%"></i></span>`).join('');
+  $('scopeRows').innerHTML=DOMS.map((d,i)=>{const x=st[i],kp=x.n?Math.round(x.k/x.n*100):0;
+    return `<button class="srow${S.dom===i+1?' on':''}" data-dom="${i+1}" aria-pressed="${S.dom===i+1}"><span class="sn">${i+1}</span><span class="min-w-0"><b>${d.n}</b><small>${d.subs.join(' · ')}</small></span><span class="sw"><b>${d.w}%</b><small>${x.n} Qs · ${kp}% known</small></span><span class="sbar"><i style="width:${kp}%"></i></span></button>`}).join('');
+  const c=$('domChip');c.hidden=!S.dom;if(S.dom)c.textContent=`Only D${S.dom} ${DOMS[S.dom-1].s} ✕`}
+
+/* ---------- navigation ---------- */
+const view=()=>S.qs.map((q,i)=>i).filter(i=>(S.filter==='all'||S.qs[i].status!=='known')&&(!S.dom||domOf(S.qs[i])===S.dom));
+function go(d){const v=view();if(!v.length)return;let p=v.indexOf(S.idx);p=p<0?0:(p+d+v.length)%v.length;S.idx=v[p];R={picked:[],revealed:false};editAns=false;save();render();scrollTo({top:0})}
+function rate(st){const q=S.qs[S.idx];if(!q)return;const i=S.idx;q.status=st;const v=view();
+  const nx=v.find(j=>j>i);S.idx=nx!==undefined?nx:(v[0]!==undefined?v[0]:i);R={picked:[],revealed:false};save();render();
+  if(!view().length)toast('You marked every question as known.')}
+const pager=(pos,n,skip)=>`<div class="pager"><button class="btn icon" id="bPrev" aria-label="Previous question">${I.left}</button><span class="num">${pos} / ${n}</span><button class="btn icon" id="bNext" aria-label="${skip?'Skip':'Next question'}">${I.right}</button></div>`;
+
+/* ---------- rendering ---------- */
+function render(){
+  clearTimeout(autoT);
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===S.filter));
+  const M=MODES[S.mode]||MODES.study;$('modeName').textContent=M.n;$('modeDesc').textContent=M.d;
+  $('modeIcon').innerHTML=I[S.mode]||I.study;$('modeIcon').style.setProperty('--h',M.hue);
+  const tOn=isTest(),foc=!!(tOn||(S.focus&&FOCUSABLE.includes(S.mode)&&S.qs.length)),wasFoc=document.body.classList.contains('focus');
+  document.body.classList.toggle('focus',foc);$('focusBar').hidden=!foc;$('focusBtn').hidden=!FOCUSABLE.includes(S.mode);
+  if(foc){$('focusTitle').textContent=M.n;$('focusIcon').innerHTML=I[S.mode];$('focusIcon').style.setProperty('--h',M.hue);
+    $('focusSub').textContent=tOn?(S.mode==='exam'?'Exam in progress. The timer keeps running if you leave.':'Practice in progress. Answers are saved as you go.'):'Focus mode. Press ✕ or Esc to exit.';
+    const fc=$('focusClock');fc.hidden=!tOn;fc.classList.remove('badc');
+    if(tOn&&S.mode==='exam'){const left=S.exam.start+S.exam.limit-Date.now();fc.textContent=fmt(left);fc.classList.toggle('badc',left<300000)}
+    else if(tOn)fc.textContent=`${S.prac.cur+1} / ${S.prac.ids.length}`}
+  if(foc!==wasFoc)scrollTo({top:0});
+  $('sampleBanner').hidden=!S.sample;
+  $('legend').hidden=!(S.mode==='study'||S.mode==='recall')||!S.qs.length;
+  const n=S.qs.length,known=S.qs.filter(q=>q.status==='known').length,learn=S.qs.filter(q=>q.status==='again').length;
+  $('stKnown').textContent=known;$('stLearn').textContent=learn;$('stNew').textContent=n-known-learn;$('fLearnN').textContent=n-known;
+  const C=163.4,pk=n?known/n:0,pl=n?(known+learn)/n:0;
+  $('ringKnown').setAttribute('stroke-dashoffset',C*(1-pk));$('ringLearn').setAttribute('stroke-dashoffset',C*(1-pl));
+  $('ringPct').textContent=Math.round(pk*100)+'%';
+  $('ringTitle').textContent=!n?'No questions yet':known===n?'Everything known. Try a mock exam.':`${n-known} of ${n} questions still to learn`;
+  if(!(S.mode==='list'&&CS.view==='play'))clearTimeout(CS.timer);
+  aiBar();scopeRender();
+  if(S.mode==='exam')return renderExam($('view'));
+  if(S.mode==='prac')return renderPrac($('view'));
+  if(S.mode==='list'&&CS.view==='mn')return renderMn($('view'));
+  const v=view(),el=$('view');
+  if(!S.qs.length){el.innerHTML='<div class="card empty"><div class="font-display text-xl font-bold text-ink">No questions yet</div><p class="m-0">Copy an exam page and paste it in to get started.</p><button class="btn primary" id="bEmptyAdd">Add questions</button></div>';bind('bEmptyAdd',openAdd);return}
+  if(!v.length){el.innerHTML=`<div class="card empty"><div class="font-display text-xl font-bold text-ink">${S.dom&&S.filter==='all'?'No questions in this domain yet':'All caught up'}</div><p class="m-0">${S.dom?`Nothing to show for D${S.dom} ${DOMS[S.dom-1].s} with this filter.`:'Every question is marked as known.'}</p><button class="btn" id="bShowAll">Show all questions</button></div>`;bind('bShowAll',()=>{S.filter='all';S.dom=0;save();render()});return}
+  if(S.mode==='list')return renderList(v,el);
+  if(!v.includes(S.idx))S.idx=v[0];
+  if(S.mode==='kw')return renderKw(v,el);
+  if(S.mode==='recall'&&S.qs[S.idx].ans.length)return renderQuiz(v,el);
+  const q=S.qs[S.idx],A=analyze(q),pos=v.indexOf(S.idx)+1;
+  const recall=S.mode==='recall',show=!recall||R.revealed,noAns=!q.ans.length;
+  const multi=q.ans.length>1;
+  let opts=q.opts.map(o=>{const c=q.ans.includes(o.k),pk=R.picked.includes(o.k);let cl='opt';
+    if(show&&!noAns&&!editAns)cl+=c?' correct':' wrong';
+    if(recall&&R.revealed&&pk&&!c)cl+=' picked-wrong';
+    if(recall&&!R.revealed&&pk)cl+=' selected';
+    if((recall&&!R.revealed)||noAns||editAns)cl+=' pickable';
+    if(editAns&&c)cl+=' selected';
+    return `<li class="${cl}" data-k="${o.k}"><span class="k">${o.k}</span><span class="t">${oMarkup(o,A,c,show)}</span></li>`}).join('');
+  const st=q.status==='known'?'<span class="chip known">Known</span>':q.status==='again'?'<span class="chip again">Learning</span>':'';
+  const vote=q.vote&&q.ans.length&&q.vote.k.join('')!==q.ans.join('')?`<span class="vote">Community voted ${q.vote.k.join('')} (${q.vote.p}%)</span>`:
+    q.fromVotes&&q.vote?`<span${q.vote.p<70?' class="vote"':''}>Community answer: ${q.vote.p}% of ${q.vote.n} votes${q.vote.p<70?', voters disagree':''}</span>`:'';
+  const hp=hookParts(q,A);
+  const doubt=show&&q.ai&&q.ai.doubt&&q.ai.doubt.length?`<span class="vote">Claude thinks the answer may be ${esc(q.ai.doubt.join(''))}</span>`:'';
+  const hookHtml=editAns?`<div class="hook"><span class="lbl">Fixing the answer</span><span class="txt">Tap the right option${multi?'s':''}, then press Done.</span></div>`:
+    show&&!noAns?`<div class="hook"><span class="lbl">Memory hook · ${q.ai?'picked by Claude':'automatic'}</span><span class="txt">${hp.l?esc(hp.l)+'<span class="arrow">→</span>':''}<b>${esc(hp.r)}</b></span>${q.ai&&q.ai.why?`<span class="why">${esc(q.ai.why)}</span>`:''}${q.aiAns?'<span class="why">Answer chosen by Claude because the page had none.</span>':''}</div>`:
+    noAns?`<div class="hook"><span class="lbl">No answer found</span><span class="txt">Tap the correct option to set the answer.</span></div>`:
+    `<div class="hook"><span class="lbl">Your turn</span><span class="txt">Pick ${multi?q.ans.length+' answers':'the answer'}, or reveal it.</span></div>`;
+  let navMid='';
+  if(recall&&R.revealed)navMid=`<button class="btn again" id="bAgain">Again <kbd>1</kbd></button><button class="btn got" id="bGot">${I.check}Got it <kbd>2</kbd></button>`;
+  else if(recall)navMid=`<button class="btn primary" id="bReveal">Reveal answer <kbd>Space</kbd></button>`;
+  else navMid=`${noAns?'':`<button class="btn ghost" id="bFix">${editAns?'Done':'Fix answer'}</button>`}${SAMPLE&&!S.sample?`<button class="btn ai" id="bAi" ${aiBusy?'disabled':''}>${q.ai?'Re-highlight':'Highlight with Claude'}</button>`:''}<button class="btn${q.status==='known'?'':' got'}" id="bKnown">${q.status==='known'?'Still learning':I.check+'I know this'}</button>`;
+  el.innerHTML=`<article class="card">
+    <div class="meta"><span class="qn">Question ${q.num||'?'}</span>${domSelect(q)}${multi&&show?`<span class="chip">Choose ${q.ans.length}</span>`:''}${st}${show?vote:''}${doubt}</div>
+    ${hookHtml}
+    <p class="q">${qMarkup(q,A,show)}</p>
+    <ul class="opts">${opts}</ul>
+    ${show&&q.expl?`<details class="expl"><summary>Explanation</summary><p class="mb-0">${esc(q.expl)}</p></details>`:''}
+    <div class="nav">${pager(pos,v.length)}<div class="mid">${navMid}</div></div>
+  </article>`;
+  bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));
+  bind('bKnown',()=>{q.status=q.status==='known'?'again':'known';save();render()});
+  bind('bFix',()=>{editAns=!editAns;render()});
+  bind('bAi',()=>aiMark([q],true));
+  const dsel=$('domSel');if(dsel)dsel.onchange=()=>{q.domSet=+dsel.value;save();render()};
+}
+
+/* ---------- Claude picks the highlights ---------- */
+let SAMPLE=null,aiBusy=false,aiCtl=null;
+try{window.claude?.use('sample').then(s=>{SAMPLE=s||null;render()},()=>{})}catch(e){}
+function aiPrompt(batch){
+  const data=batch.map(q=>({id:q.id,question:q.text,options:Object.fromEntries(q.opts.map(o=>[o.k,o.t])),answer:q.ans.join('')||null}));
+  return `You help a student memorize the answers to ServiceNow Certified System Administrator (CSA) exam practice questions. For each question below, choose what the student should highlight so the question instantly reminds them of the correct answer.
+
+Rules:
+- "cue": 1-4 short phrases (1-4 words each) copied EXACTLY, same spelling, from the question text. Pick the words that point to the answer: requirement words (LEAST operational overhead, MOST cost-effective, NOT), hard constraints (numbers, time limits) and the scenario detail that rules out the wrong options.
+- "key": 1-4 short phrases (1-3 words each) copied EXACTLY from the correct option text. Pick the words that make the correct option different from the wrong ones. No filler words.
+- "hook": one memorable line under 90 characters in the form "cue → answer", for example "Rarely read + 7 years + LOWEST cost → Glacier Deep Archive".
+- "why": one plain sentence under 160 characters on why the answer is right and why the most tempting wrong option is wrong.
+- "dom": the number (1-6) of the CSA exam domain the question belongs to: ${DOMS.map((d,i)=>`${i+1} = ${d.n} (${d.subs.join(", ")})`).join("; ")}.
+- If "answer" is null, choose the best answer and return its letter(s) in "ans". If an answer is given but you are confident it is wrong, put the letter(s) you believe are right in "doubt". Otherwise leave out "ans" and "doubt".
+
+Reply with only a JSON array, one object per question, in the same order, like:
+[{"id":"n1","cue":["LOWEST possible cost","7 years"],"key":["Glacier Deep Archive"],"hook":"…","why":"…","dom":5}]
+
+Questions:
+${JSON.stringify(data)}`}
+const letters=(v,q)=>[...new Set(String(v||'').toUpperCase().replace(/[^A-H]/g,'').split(''))].filter(k=>q.opts.some(o=>o.k===k)).sort();
+function aiMsg(t){$('aiMsg').textContent=t}
+async function aiMark(list,fresh){
+  if(!SAMPLE||aiBusy||!list.length)return;aiBusy=true;aiCtl=new AbortController();let done=0;render();
+  $('aiStop').hidden=false;
+  const batches=[];for(let i=0;i<list.length;i+=AI_BATCH)batches.push(list.slice(i,i+AI_BATCH));
+  const tier=$('aiDeep').checked?'default':'quick';let next=0,failed=0;const ctl=aiCtl,sig=ctl.signal;
+  aiMsg(`Claude is reading questions… 0/${list.length} done`);
+  const worker=async()=>{while(next<batches.length&&!sig.aborted){const batch=batches[next++];
+      const opts={signal:sig,modelTier:tier};if(fresh)opts.cache=false;
+      let res;try{res=await SAMPLE.json(aiPrompt(batch),opts)}catch(e){if(e&&e.code==='invalid_json'){failed+=batch.length;continue}throw e}
+      for(const r of Array.isArray(res)?res:[]){const q=S.qs.find(x=>x.id===String(r&&r.id));if(!q)continue;
+        const arr=v=>Array.isArray(v)?v.map(String).map(s=>s.trim()).filter(Boolean).slice(0,6):[];
+        if(!q.ans.length){const a=letters(r.ans,q);if(a.length){q.ans=a;q.aiAns=true}}
+        const d=letters(r.doubt,q);
+        q.ai={cue:arr(r.cue),key:arr(r.key),hook:String(r.hook||'').slice(0,140),why:String(r.why||'').slice(0,260),doubt:d.length&&d.join('')!==q.ans.join('')?d:[],dom:(+r.dom>=1&&+r.dom<=6)?+r.dom:0};}
+      done+=batch.length;save();render();aiMsg(`Claude is reading questions… ${done}/${list.length} done`);
+    }};
+  try{
+    await Promise.all([worker(),worker()]);
+    aiMsg(`Claude highlighted ${done} question${done===1?'':'s'}.`+(failed?` ${failed} could not be read; press the button again for those.`:''));
+  }catch(e){ctl.abort();const c=e&&e.code;
+    if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){SAMPLE=null;aiMsg('Claude is not available on this page, so the built-in highlighter is used.')}
+    else if(c==='cancelled')aiMsg(`Stopped. ${done} question${done===1?'':'s'} highlighted so far.`);
+    else if(c==='rate_limited')aiMsg(`Claude's usage limit was reached after ${done} questions. Try the rest later; finished ones are saved.`);
+    else if(c==='session_expired')aiMsg('Your Claude session expired. Sign in again, then press the button.');
+    else aiMsg(`Claude's reply could not be used for one batch (${done} done). Press the button again to continue.`);
+  }finally{aiBusy=false;aiCtl=null;$('aiStop').hidden=true;render()}
+}
+function aiBar(){const left=S.qs.filter(q=>!q.ai).length;const b=$('aiAll');
+  b.hidden=!SAMPLE||S.sample||!S.qs.length;b.disabled=aiBusy||!left;$('aiOpts').hidden=$('aiOpts2').hidden=!SAMPLE;$('aiNone').hidden=!!SAMPLE;
+  $('aiAllTxt').textContent=left?`Highlight ${left} question${left===1?'':'s'} with Claude`:'Claude has highlighted every question';
+  $('aiRow').hidden=b.hidden&&!$('aiMsg').textContent;}
+function bind(id,f){const e=$(id);if(e)e.onclick=f}
+/* ---------- quiz: pick, check, rate ---------- */
+function renderQuiz(v,el){
+  const q=S.qs[S.idx],A=analyze(q),pos=v.indexOf(S.idx)+1,show=R.revealed,multi=q.ans.length>1,hp=hookParts(q,A);
+  const opts=q.opts.map(o=>{const c=q.ans.includes(o.k),pk=R.picked.includes(o.k);let cl='opt';
+    if(show)cl+=c?' correct':(pk?' picked-wrong':' wrong');else cl+=' pickable'+(pk?' selected':'');
+    return `<li class="${cl}" data-k="${o.k}"><span class="k">${o.k}</span><span class="t">${oMarkup(o,A,c,show)}</span></li>`}).join('');
+  const st=(i,t,s)=>{const cur=show?3:(R.picked.length?2:1);return `<div class="${i===cur?'on':i<cur?'done':''}"><span>${i<cur?'✓':i}</span><p class="m-0">${t} <small>${s}</small></p></div>`};
+  const ps=R.picked.slice().sort().join(''),as=q.ans.join('');
+  const res=!R.picked.length?['info','Here is the answer',`The right answer is ${as}.`]:ps===as?['ok','Correct!',`You picked ${as}.`]:['bad','Not quite',`You picked ${ps}. The right answer is ${as}.`];
+  const vote=q.vote&&q.vote.k.join('')!==as?`<span class="vote">Community voted ${q.vote.k.join('')} (${q.vote.p}%)</span>`:'';
+  const doubt=show&&q.ai&&q.ai.doubt&&q.ai.doubt.length?`<span class="vote">Claude thinks the answer may be ${esc(q.ai.doubt.join(''))}</span>`:'';
+  el.innerHTML=`<article class="card">
+    <div class="stepper" aria-label="Quiz steps">${st(1,'Pick','your answer')}${st(2,'Check','right or wrong')}${st(3,'Rate','did you know it?')}</div>
+    <div class="meta"><span class="qn">Question ${q.num||'?'}</span>${domChip(q)}${multi?`<span class="chip">Choose ${q.ans.length}</span>`:''}${q.status==='known'?'<span class="chip known">Known</span>':q.status==='again'?'<span class="chip again">Learning</span>':''}${show?vote+doubt:''}</div>
+    ${show?`<div class="result ${res[0]}"><div><b>${res[1]}</b><span>${res[2]}</span></div></div>`:
+      `<p class="m-0 text-sm font-semibold text-muted">${multi?`Tap the ${q.ans.length} options you think are right. It checks once you've picked ${q.ans.length}.`:'Tap the option you think is right. It checks right away.'}</p>`}
+    <p class="q">${qMarkup(q,A,show)}</p>
+    <ul class="opts">${opts}</ul>
+    ${show?`<div class="hook"><span class="lbl">Remember it like this</span><span class="txt">${hp.l?esc(hp.l)+'<span class="arrow">→</span>':''}<b>${esc(hp.r)}</b></span>${q.ai&&q.ai.why?`<span class="why">${esc(q.ai.why)}</span>`:''}</div>`:''}
+    ${show&&q.expl?`<details class="expl"><summary>Explanation</summary><p class="mb-0">${esc(q.expl)}</p></details>`:''}
+    ${show?`<div class="rate"><p>Be honest: did you know it?</p><div class="rate-btns">
+      <button class="btn again rb" id="bAgain"><span>Again <kbd>1</kbd></span><small>Not yet. Show it again later.</small></button>
+      <button class="btn got rb" id="bGot"><span>Got it <kbd>2</kbd></span><small>I knew it. Mark it known.</small></button></div></div>`:''}
+    <div class="nav">${pager(pos,v.length,true)}<div class="mid">${show?'':`<button class="btn" id="bReveal">I don't know, show me <kbd>Space</kbd></button>`}</div></div>
+  </article>`;
+  bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));
+}
+
+/* ---------- cheat sheet: read, cover & recall, auto-play ---------- */
+const CS={view:'read',order:null,rev:new Set(),res:{},pk:{},choices:true,play:false,pi:0,phase:'cue',speed:4000,timer:null};
+function csOpts(q,A,id,rv,cover){if(!CS.choices||!q.opts.length)return'';const p=id?CS.pk[id]||[]:[];
+  return `<ul class="opts kopts cs-opts">${q.opts.map(o=>{const c=q.ans.includes(o.k),pk=p.includes(o.k);let cl='opt cs-opt';
+    if(rv)cl+=c?' correct':(pk?' picked-wrong':' wrong');else if(cover)cl+=' pickable'+(pk?' selected':'');
+    return `<li class="${cl}"${!rv&&cover?` data-pick="${o.k}"`:''}><span class="k">${o.k}</span><span class="t">${rv?oMarkup(o,A,c,true):esc(o.t)}</span></li>`}).join('')}</ul>`}
+function csPick(i,k){const q=S.qs[i],id=q.id;if(!q.ans.length)return;let p=CS.pk[id]||[];p=p.includes(k)?p.filter(x=>x!==k):[...p,k];CS.pk[id]=p;
+  if(p.length>=q.ans.length){CS.rev.add(id);const ok=p.slice().sort().join('')===q.ans.slice().sort().join('');CS.res[id]=ok?'k':'m';track(q,ok);q.status=ok?'known':'again';save()}render()}
+function csList(v){if(!CS.order)return v;const set=new Set(v),o=CS.order.filter(i=>set.has(i));v.forEach(i=>{if(!o.includes(i))o.push(i)});return o}
+const csSeg=()=>`<div class="seg" role="group" aria-label="Cheat sheet view">${[['read','Read','Read'],['cover','Cover','Cover & recall'],['play','Auto','Auto-play'],['mn','Mnemonics','Mnemonics']].map(([k,a,b])=>`<button data-csv="${k}" aria-pressed="${CS.view===k}"><span class="sm:hidden">${a}</span><span class="hidden sm:inline">${b}</span></button>`).join('')}</div>`;
+function csTools(list){const cover=CS.view==='cover';
+  return `<div class="cs-tools">${csSeg()}
+    <div class="row"><button class="btn sm" id="csCh" aria-pressed="${CS.choices}">${CS.choices?'Hide choices':'Show choices'}</button><button class="btn sm" id="csShuf">${I.shuffle}${CS.order?'Original order':'Shuffle'}</button>${cover?`<button class="btn sm" id="csAll">${CS.rev.size>=list.length?'Cover all':'Reveal all'}</button><button class="btn sm ghost" id="csReset">Start over</button>`:''}</div></div>`}
+function renderList(v,el){
+  const list=csList(v);
+  if(CS.view==='play')return renderPlay(list,el);
+  const cover=CS.view==='cover',vals=list.map(i=>CS.res[S.qs[i].id]),knew=vals.filter(x=>x==='k').length,miss=vals.filter(x=>x==='m').length;
+  const tip=cover?`<div class="cs-tip"><b>How to memorize:</b> read the cue and the choices, then tap the choice you think is right. Or say the answer out loud and tap the card to check it yourself. Missed ones go back into "Not known yet".
+      <div class="mt-2 font-mono text-xs"><span class="okc">${knew} knew</span> · <span class="badc">${miss} missed</span> · ${list.length-knew-miss} left</div></div>`:
+    `<div class="cs-tip">Every memory hook on one page: <b>cue → answer</b>. Skim it top to bottom, then switch to <b>Cover & recall</b> to test yourself or <b>Auto-play</b> for hands-free review. Tap a row to open the full question.</div>`;
+  const rows=list.map(i=>{const q=S.qs[i],A=analyze(q),h=hookParts(q,A),id=q.id,rv=!cover||CS.rev.has(id),r=CS.res[id];
+    const ans=`${q.ans.length?`<span class="ans">${q.ans.join('')}</span>`:'<span class="ans" style="color:var(--bad);background:var(--bad-bg)">?</span>'}<span class="w key">${esc(h.r||'set answer')}</span>`;
+    return `<div class="${cover?'cs-row':'li'}${q.status==='known'?' known':''}${r==='k'?' r-k':r==='m'?' r-m':''}" data-i="${i}" data-id="${esc(id)}" tabindex="0">
+      <span class="n">Q${q.num||'?'}</span>
+      <div class="h"><div class="cs-cue"><span class="chip mr-2 align-middle${q.ans.length>1?' again':''}">Choose ${q.ans.length||1}</span><span class="chip dom mr-2 align-middle">D${domOf(q)}</span>${esc(h.l||q.text.slice(0,70))}</div><div class="cs-ans${rv?'':' covered'}"><span>${ans}</span></div>${csOpts(q,A,id,rv,cover)}
+      ${cover&&rv&&!r?`<div class="cs-judge"><button class="btn sm again" data-judge="m">Missed</button><button class="btn sm got" data-judge="k">${I.check}Knew it</button></div>`:''}
+      ${cover&&r?`<div class="cs-res">${r==='k'?'✓ Knew it':'✗ Missed'}</div>`:''}</div></div>`}).join('');
+  el.innerHTML=`<div class="flex flex-col gap-3">${csTools(list)}${tip}<div class="list">${rows}</div></div>`;
+  csBind(list,el);
+  el.querySelectorAll('.cs-row').forEach(r=>{const tog=()=>{const id=r.dataset.id;if(CS.rev.has(id))CS.rev.delete(id);else CS.rev.add(id);render()};
+    r.onclick=e=>{const pk=e.target.closest('[data-pick]');if(pk)return csPick(+r.dataset.i,pk.dataset.pick);const j=e.target.closest('[data-judge]');if(j){const q=S.qs[+r.dataset.i];CS.res[q.id]=j.dataset.judge;track(q,j.dataset.judge==='k');q.status=j.dataset.judge==='k'?'known':'again';save();render();return}tog()};
+    r.onkeydown=e=>{if(e.key==='Enter'&&e.target===r)tog()}});
+}
+function csBind(list,el){
+  el.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>{CS.view=b.dataset.csv;CS.play=CS.view==='play';CS.phase='cue';clearTimeout(CS.timer);render()});
+  bind('csShuf',()=>{CS.order=CS.order?null:shuffle(list);CS.pi=0;CS.phase='cue';render()});
+  bind('csAll',()=>{if(CS.rev.size>=list.length)CS.rev.clear();else list.forEach(i=>CS.rev.add(S.qs[i].id));render()});
+  bind('csReset',()=>{CS.rev.clear();CS.res={};CS.pk={};render()});bind('csCh',()=>{CS.choices=!CS.choices;render()});
+}
+function renderPlay(list,el){
+  CS.pi=((CS.pi%list.length)+list.length)%list.length;
+  const q=S.qs[list[CS.pi]],A=analyze(q),h=hook(q,A),hp=hookParts(q,A);
+  const cues=(q.ai&&q.ai.cue.length?q.ai.cue:h.cues).slice(0,4),keys=q.ai&&q.ai.key.length?q.ai.key:h.keys;
+  const chips=(a,c)=>a.map(x=>`<span class="kchip ${c}">${esc(x)}</span>`).join('');
+  const on=CS.phase==='ans',dur=on?CS.speed*.75:CS.speed;
+  el.innerHTML=`<div class="flex flex-col gap-3">${csTools(list)}
+    <article class="card kw">
+      <div class="meta"><span class="qn">Question ${q.num||'?'}</span><span class="chip${q.ans.length>1?' again':''}">Choose ${q.ans.length||1}</span><span class="chip">${on?'Answer':'Think of the answer…'}</span></div>
+      <div class="play-bar"><i class="${CS.play?'run':''}" style="animation-duration:${dur}ms;${CS.play?'':'width:'+(on?100:0)+'%'}"></i></div>
+      <div class="kwrow py-2">${chips(cues.length?cues:[q.text.slice(0,80)],'cue')}</div>
+      <div class="kwq">${esc(q.text)}</div>
+      ${csOpts(q,A,null,on,false)}
+      <div class="play-ans${on?' on':''}" aria-hidden="${!on}"><div class="kwrow">${q.ans.length?chips(keys,'key'):''}</div><div class="font-display text-lg font-semibold">${esc(hp.r)}</div></div>
+      <div class="nav"><div class="pager"><button class="btn icon" id="pPrev" aria-label="Previous">${I.left}</button><span class="num">${CS.pi+1} / ${list.length}</span><button class="btn icon" id="pNext" aria-label="Next">${I.right}</button></div>
+        <div class="mid"><button class="btn ${CS.play?'':'primary'}" id="pPlay">${CS.play?I.pause+'Pause':I.play+'Play'} <kbd>Space</kbd></button>
+          <div class="seg" role="group" aria-label="Speed">${[[6500,'Slow'],[4000,'Normal'],[2500,'Fast']].map(([ms,n])=>`<button data-speed="${ms}" aria-pressed="${CS.speed===ms}">${n}</button>`).join('')}</div></div></div>
+    </article></div>`;
+  csBind(list,el);
+  bind('pPrev',()=>playStep(-1));bind('pNext',()=>playStep(1));bind('pPlay',playToggle);
+  el.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{CS.speed=+b.dataset.speed;render()});
+  clearTimeout(CS.timer);
+  if(CS.play)CS.timer=setTimeout(()=>{if(S.mode!=='list'||CS.view!=='play'||!CS.play)return;if(CS.phase==='cue')CS.phase='ans';else{CS.phase='cue';CS.pi++}render()},dur);
+}
+function playStep(d){const ph=CS.phase;if(d>0){if(ph==='cue')CS.phase='ans';else{CS.phase='cue';CS.pi++}}else{if(ph==='ans')CS.phase='cue';else CS.pi--}render()}
+function playToggle(){CS.play=!CS.play;render()}
+
+/* ---------- practice test: one question per page, submit, see the answer, score at the end ---------- */
+function pracPool(src){return S.qs.filter(q=>q.ans.length&&q.opts.length>=2&&(src!=='learning'||q.status!=='known'))}
+function pracStart(ids){S.prac={ids,cur:0,picks:{},sub:{},done:false,start:Date.now()};save();render();scrollTo({top:0})}
+function pracNew(){const st=S.pracSet||{n:60,src:'all'},pool=pracPool(st.src);if(!pool.length){toast('No questions with answers to practice yet.');return}
+  const n=st.n||pool.length;pracStart(st.weight===false?shuffle(pool.map(q=>q.id)).slice(0,n):pickWeighted(pool,n))}
+const pracRight=(P,q)=>(P.picks[q.id]||[]).slice().sort().join('')===q.ans.slice().sort().join('');
+function pracScore(P){let c=0,a=0;for(const id of P.ids){const q=qById(id);if(!q||!P.sub[id])continue;a++;if(pracRight(P,q))c++}return {c,a}}
+function pracQ(){const P=S.prac;return P&&qById(P.ids[P.cur])}
+function pracPick(k){const P=S.prac,q=pracQ();if(!q||P.done||P.sub[q.id]||!q.opts.some(o=>o.k===k))return;
+  let p=P.picks[q.id]||[];
+  if(q.ans.length===1)p=[k];else{p=p.includes(k)?p.filter(x=>x!==k):[...p,k];if(p.length>q.ans.length)p=p.slice(1)}
+  P.picks[q.id]=p;save();render()}
+let autoT=0,autoFor=null;const AUTO_OK=2500,AUTO_BAD=6000;
+function pracSubmit(){const P=S.prac,q=pracQ();if(!q||P.sub[q.id]||(P.picks[q.id]||[]).length!==q.ans.length)return;
+  P.sub[q.id]=1;track(q,pracRight(P,q));
+  if((S.pracSet||{}).auto!==false){const d=pracRight(P,q)?AUTO_OK:AUTO_BAD;autoFor={id:q.id,at:Date.now()+d,dur:d}}if(!pracRight(P,q))q.status='again';save();render()}
+function pracNext(){const P=S.prac;if(!P)return;clearTimeout(autoT);autoFor=null;if(P.cur>=P.ids.length-1)return pracFinish();P.cur++;save();render();scrollTo({top:0})}
+function pracFinish(){const P=S.prac;if(!P||P.done)return;P.done=true;const {c,a}=pracScore(P);
+  S.pracHist=[{d:Date.now(),c,a,n:P.ids.length},...(S.pracHist||[])].slice(0,10);save();render();scrollTo({top:0})}
+function renderPrac(el){
+  const P=S.prac;
+  if(!P){const st=S.pracSet||{n:60,src:'all'},pool=pracPool(st.src).length,count=Math.min(st.n||pool,pool);
+    const hist=(S.pracHist||[]).map(h=>{const p=h.a?Math.round(h.c/h.a*100):0;return `<li><span class="num">${new Date(h.d).toLocaleDateString()}</span> <b class="${p>=70?'okc':'badc'}">${p}%</b> <span class="note">${h.c}/${h.a} correct${h.a<h.n?` · stopped at ${h.a} of ${h.n}`:''}</span></li>`}).join('');
+    el.innerHTML=`<article class="card">
+      <div class="meta"><span class="qn">Set up a practice test</span><span>${pool} questions available</span></div>
+      <ol class="steps">
+        <li><span class="sn">1</span><span>You get one question per page, in random order.</span></li>
+        <li><span class="sn">2</span><span>Select your answer, then press <b>Submit</b>. The label tells you how many to select.</span></li>
+        <li><span class="sn">3</span><span>The correct answer and its memory hook show right away. Press <b>Next</b>.</span></li>
+        <li><span class="sn">4</span><span>After the last question you see your score, every right and wrong answer, and the ones to review.</span></li>
+      </ol>
+      <div class="sec"><h3>How many questions</h3><div class="seg max-w-sm">${[20,40,60,0].map(n=>`<button data-prn="${n}" aria-pressed="${st.n===n}">${n||'All'}</button>`).join('')}</div></div>
+      <div class="sec"><h3>Which questions</h3><div class="seg max-w-sm">${[['all','All questions'],['learning','Not known yet']].map(([k,n])=>`<button data-prs="${k}" aria-pressed="${st.src===k}">${n}</button>`).join('')}</div></div>
+      ${weightToggle('prW',st.weight!==false,count)}
+      <label class="toggle"><input type="checkbox" id="prAuto" ${st.auto!==false?'checked':''}><span><b>Go to the next question automatically</b><span>After you submit, the correct answer shows for ${AUTO_OK/1000} seconds if you were right, or ${AUTO_BAD/1000} seconds if you were wrong, then the next question opens. You can tap <b>Stay here</b> to read longer.</span></span></label>
+      <div class="row"><button class="btn primary px-6 py-3 text-base" id="prGo" ${pool?'':'disabled'}>Start ${count} question${count===1?'':'s'}</button>${S.sample?'<span class="note">You are using the 3 sample questions. Add your exam first.</span>':''}</div>
+      ${hist?`<div class="border-t border-line pt-5"><h2 class="exh">Past practice tests</h2><ul class="exhist">${hist}</ul></div>`:''}
+    </article>`;
+    el.querySelectorAll('[data-prn]').forEach(b=>b.onclick=()=>{S.pracSet={...st,n:+b.dataset.prn};save();render()});
+    el.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{S.pracSet={...st,src:b.dataset.prs};save();render()});
+    const pw=$('prW');if(pw)pw.onchange=()=>{S.pracSet={...(S.pracSet||st),weight:pw.checked};save()};
+    const pa=$('prAuto');if(pa)pa.onchange=()=>{S.pracSet={...(S.pracSet||st),auto:pa.checked};save()};
+    bind('prGo',pracNew);return}
+  if(P.done){const {c,a}=pracScore(P),pct=a?Math.round(c/a*100):0,skip=P.ids.length-a;
+    const missed=P.ids.filter(id=>{const q=qById(id);return q&&P.sub[id]&&!pracRight(P,q)});
+    const tally=P.ids.map((id,j)=>{const q=qById(id),s=q&&P.sub[id]?(pracRight(P,q)?'ok':'bad'):'';return `<i class="${s}" title="Question ${j+1}: ${s==='ok'?'right':s==='bad'?'wrong':'not answered'}"></i>`}).join('');
+    const miss=missed.map(id=>{const q=qById(id),A=analyze(q),hp=hookParts(q,A);
+      const txt=ks=>ks.map(k=>{const o=q.opts.find(o=>o.k===k);return `<b>${k}.</b> `+esc(o?o.t:'')}).join('<br>');
+      return `<li class="exmiss"><div class="note font-bold">Question ${q.num||'?'}</div><div>${esc(q.text)}</div>
+        <div class="badc text-sm"><b>You:</b><br>${txt(P.picks[id]||[])}</div><div class="okc text-sm"><b>Correct:</b><br>${txt(q.ans)}</div>
+        <div class="hook"><span class="txt">${hp.l?esc(hp.l)+'<span class="arrow">→</span>':''}<b>${esc(hp.r)}</b></span></div></li>`}).join('');
+    el.innerHTML=`<article class="card">
+      <div class="exscore"><span class="big ${pct>=70?'okc':'badc'}">${pct}%</span><div><div class="font-display text-xl font-bold">${pct>=85?'Excellent work':pct>=70?'Nice, you would pass':pct>=50?'Getting there':'Keep practicing'}</div>
+        <div class="note"><b class="okc">${c} right</b> · <b class="badc">${a-c} wrong</b>${skip?` · ${skip} not answered`:''} · ${P.ids.length} questions</div></div></div>
+      <div><h2 class="exh">Your tally</h2><div class="tally">${tally}</div></div>
+      ${domBreak(P.ids,q=>P.sub[q.id]?pracRight(P,q):null)}
+      <div class="row"><button class="btn primary" id="prNew">New practice test</button><button class="btn soft" data-report>See my weak spots</button>${missed.length?`<button class="btn" id="prRetry">Retry the ${missed.length} I missed</button><button class="btn" id="prDrill">Drill them as flashcards</button>`:''}</div>
+      ${missed.length?`<div class="border-t border-line pt-5"><h2 class="exh">Questions you missed</h2><ul class="exmisses">${miss}</ul></div>`:'<p class="m-0">You got every answered question right.</p>'}
+    </article>`;
+    bind('prNew',()=>{S.prac=null;save();render()});
+    bind('prRetry',()=>pracStart(shuffle(missed)));
+    bind('prDrill',()=>{S.prac=null;S.mode='kw';S.filter='learning';const v=view();if(v.length)S.idx=v[0];R={picked:[],revealed:false};save();render()});
+    return}
+  const q=pracQ();if(!q){S.prac=null;save();return render()}
+  const p=P.picks[q.id]||[],sub=!!P.sub[q.id],need=q.ans.length,{c,a}=pracScore(P),A=analyze(q),hp=hookParts(q,A),right=sub&&pracRight(P,q),last=P.cur>=P.ids.length-1;
+  const auto=autoFor&&sub&&autoFor.id===q.id&&!autoFor.held?autoFor:null,left=auto?Math.max(0,auto.at-Date.now()):0;
+  const opts=q.opts.map(o=>{const ok=q.ans.includes(o.k),pk=p.includes(o.k);let cl='opt';
+    if(sub)cl+=ok?' correct':(pk?' picked-wrong':' wrong');else cl+=' kopt'+(pk?' selected':'');
+    return `<li class="${cl}" data-pk="${o.k}"><span class="k">${o.k}</span><span class="t">${sub?oMarkup(o,A,ok,true):esc(o.t)}</span></li>`}).join('');
+  el.innerHTML=`<article class="card">
+    <div class="meta"><span class="qn">Question ${P.cur+1} of ${P.ids.length}</span><span class="chip ${need>1?'again':''}">Choose ${need}</span>${sub?domChip(q):''}
+      <span class="ml-auto rounded-full bg-paper px-3 py-1 font-mono text-xs font-semibold text-ink"><span class="okc">${c}</span> / ${a} correct</span></div>
+    <div class="flex h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><i class="block h-full bg-accent transition-all" style="width:${(P.cur+(sub?1:0))/P.ids.length*100}%"></i></div>
+    ${sub?`<div class="result ${right?'ok':'bad'}"><div><b>${right?'Correct!':'Not quite'}</b><span>${right?`The answer is ${q.ans.join(' and ')}.`:`You picked ${p.slice().sort().join(' and ')}. The correct answer is ${q.ans.join(' and ')}.`}</span></div></div>${auto?`<div class="flex items-center gap-3"><div class="play-bar flex-1"><i class="run" style="animation-duration:${auto.dur}ms;animation-delay:-${auto.dur-left}ms"></i></div><span class="note flex-none">${last?'Your score':'Next question'} coming up</span><button class="btn sm flex-none" id="prHold">Stay here</button></div>`:''}`:
+      `<p class="m-0 text-sm font-semibold text-muted">Select ${need>1?`<b class="text-ink">${need} answers</b>`:'<b class="text-ink">one answer</b>'}, then press Submit.${need>1?` <span class="font-mono">${p.length} of ${need} selected</span>`:''}</p>`}
+    <p class="q">${sub?qMarkup(q,A,true):esc(q.text)}</p>
+    <ul class="opts">${opts}</ul>
+    ${sub?`<div class="hook"><span class="lbl">Remember it like this</span><span class="txt">${hp.l?esc(hp.l)+'<span class="arrow">→</span>':''}<b>${esc(hp.r)}</b></span>${q.ai&&q.ai.why?`<span class="why">${esc(q.ai.why)}</span>`:''}</div>`:''}
+    ${sub&&q.expl?`<details class="expl"><summary>Explanation</summary><p class="mb-0">${esc(q.expl)}</p></details>`:''}
+    <div class="nav"><button class="btn ghost" id="prEnd">End test</button>
+      <div class="mid">${sub?`<button class="btn primary" id="prNext">${last?'See my score':'Next question'} <kbd>Enter</kbd></button>`:
+        `<button class="btn primary" id="prSub" ${p.length===need?'':'disabled'}>Submit <kbd>Enter</kbd></button>`}</div></div>
+  </article>`;
+  if(!sub)el.querySelectorAll('[data-pk]').forEach(li=>li.onclick=()=>pracPick(li.dataset.pk));
+  bind('prSub',pracSubmit);bind('prNext',pracNext);
+  bind('prHold',()=>{if(autoFor)autoFor.held=true;clearTimeout(autoT);render()});
+  if(auto)autoT=setTimeout(()=>{if(S.mode==='prac'&&S.prac===P&&pracQ()===q)pracNext()},left);
+  bind('prEnd',e=>{const b=e.currentTarget;if(b.dataset.arm)return pracFinish();b.dataset.arm=1;b.textContent='Press again to end';setTimeout(()=>{if(b.isConnected){b.textContent='End test';delete b.dataset.arm}},3500)});
+}
+
+/* ---------- mnemonics for the CSA lists you must know in order ---------- */
+const MNEM=[
+ {id:'dom',dom:0,title:'The 6 exam domains',phrase:'**P**lease **I**nstall **C**ool **S**elf-service **D**atabases **D**aily',
+  items:[{k:'P',t:'Platform Overview and Navigation',d:'7% of the exam'},{k:'I',t:'Instance Configuration',d:'10% of the exam'},{k:'C',t:'Configuring Applications for Collaboration',d:'20% of the exam'},
+    {k:'S',t:'Self Service & Automation',d:'20% of the exam'},{k:'D',t:'Database Management and Platform Security',d:'30% of the exam, the biggest'},{k:'D',t:'Data Migration and Integration',d:'13% of the exam'}],
+  tip:'Weights in order: 7, 10, 20, 20, 30, 13. Spend the most time on the second D.'},
+ {id:'us',dom:6,title:'Update set life cycle',phrase:'**C**ats **C**an **R**ide **P**urple **C**amels',
+  items:[{k:'C',t:'Capture',d:'Your configuration changes are recorded in the current "In progress" update set.'},{k:'C',t:'Complete',d:'Mark the set Complete on the source instance so it can be moved.'},
+    {k:'R',t:'Retrieve',d:'On the target instance, pull the completed set in (Retrieved Update Sets).'},{k:'P',t:'Preview',d:'Check for conflicts and errors before applying anything.'},{k:'C',t:'Commit',d:'Apply the changes to the target instance.'}],
+  tip:'Update sets carry configuration and customizations, not everyday data such as incident records.'},
+ {id:'br',dom:6,title:'When business rules run',phrase:'A **BAAD** sheep runs on the server',
+  items:[{k:'B',t:'Before',d:'Runs before the record is saved. Change the current record here without calling update().'},{k:'A',t:'After',d:'Runs after the save. Good for updating other, related records.'},
+    {k:'A',t:'Async',d:'Runs after the save in the background, so the user does not wait.'},{k:'D',t:'Display',d:'Runs when a form loads, before it is shown. Pass data to client scripts with g_scratchpad.'}],
+  tip:'Business rules run on the server. UI policies and client scripts run in the browser.'},
+ {id:'cs',dom:6,title:'Client script types',phrase:'**L**ittle **C**ats **S**it **C**omfortably',
+  items:[{k:'L',t:'onLoad',d:'Runs when the form opens.'},{k:'C',t:'onChange',d:'Runs when a field value changes.'},
+    {k:'S',t:'onSubmit',d:'Runs when the form is saved. Returning false stops the save.'},{k:'C',t:'onCellEdit',d:'Runs when a cell is edited in a list.'}],
+  tip:'Client scripts run in the browser and work with the form through g_form.'},
+ {id:'pol',dom:6,title:'UI policy or data policy?',phrase:'**U**I: yo**U** see it. **D**ata: **D**atabase guard.',
+  items:[{k:'U',t:'UI policy',d:'Runs in the browser on forms: makes fields mandatory, read-only or visible.'},{k:'D',t:'Data policy',d:'Enforced on the server for all data entry, including imports and web services.'}],
+  tip:'A data policy can also be applied as a UI policy on forms.'},
+ {id:'imp',dom:5,title:'Importing data, in order',phrase:'**D**ogs **I**n **T**he **C**ar **T**onight',
+  items:[{k:'D',t:'Data source',d:'Where the data comes from: a file (Excel, CSV), JDBC, LDAP or REST.'},{k:'I',t:'Import set',d:'The staging table where rows land first, untouched.'},
+    {k:'T',t:'Transform map',d:'Maps import set fields to fields on the target table.'},{k:'C',t:'Coalesce',d:'The matching field. A match updates the existing record; no match inserts a new one.'},
+    {k:'T',t:'Target table',d:'Where the final records end up, for example User [sys_user].'}],
+  tip:'No coalesce field means every row is inserted, which creates duplicates.'},
+ {id:'acl',dom:5,title:'What one ACL checks',phrase:'**RCS**: all three must pass',
+  items:[{k:'R',t:'Roles',d:'The user must have one of the listed roles.'},{k:'C',t:'Condition',d:'The record must match the condition.'},{k:'S',t:'Script',d:'The script, if there is one, must return true.'}],
+  tip:'If any one of the three fails, that ACL denies access. Editing ACLs needs the elevated security_admin role.'},
+ {id:'crwd',dom:5,title:'ACL operations',phrase:'A **CRWD** (crowd) at the door',
+  items:[{k:'C',t:'Create',d:'Make new records.'},{k:'R',t:'Read',d:'See records or fields.'},{k:'W',t:'Write',d:'Change records. ServiceNow says "write", not "update".'},{k:'D',t:'Delete',d:'Remove records.'}],
+  tip:'Field rules (table.field) are more specific than table rules (table.None).'},
+ {id:'csdm',dom:5,title:'CSDM domains',phrase:'**F**riendly **I**guanas **D**ance **B**adly on **S**unny **S**aturdays',
+  items:[{k:'F',t:'Foundation',d:'Core reference data everything else uses: companies, locations, groups, users, product models.'},
+    {k:'I',t:'Ideation & Strategy',d:'Business capabilities, strategy and ideas for what to build next.'},
+    {k:'D',t:'Design & Planning',d:'Business applications and architecture: the software in your portfolio.'},
+    {k:'B',t:'Build & Integration',d:'How applications are built and released (DevOps and SDLC data).'},
+    {k:'S',t:'Service Delivery',d:'Technical services and application services, and the CIs that run them.'},
+    {k:'S',t:'Service Consumption',d:'Business services and service offerings that people actually use and request.'}],
+  tip:'CSDM = Common Service Data Model. Older material (CSDM 3) calls the last two "Manage Technical Services" and "Sell / Consume".'},
+ {id:'csdmsvc',dom:5,title:'CSDM service types',phrase:'**B**ig **T**eams **A**pply',
+  items:[{k:'B',t:'Business service',d:'Used by business users, for example "Email" or "HR portal".'},
+    {k:'T',t:'Technical service',d:'Used and managed by IT, for example "Database hosting".'},
+    {k:'A',t:'Application service',d:'A deployed, running app stack, for example "Email - Production".'}],
+  tip:'A Business Application is the portfolio entry for the software (Design & Planning). An Application Service is one running deployment of it (Service Delivery).'},
+ {id:'csdmstage',dom:5,title:'CSDM adoption stages',phrase:'Lay a **F**oundation, then **C**rawl, **W**alk, **R**un, **F**ly',
+  items:[{k:'F',t:'Foundation',d:'Get the core data right first: users, groups, locations, companies.'},
+    {k:'C',t:'Crawl',d:'Business applications and application services, linked together.'},
+    {k:'W',t:'Walk',d:'Technical services and technical service offerings.'},
+    {k:'R',t:'Run',d:'Business services and business service offerings.'},
+    {k:'F',t:'Fly',d:'Everything else: business capabilities, information objects, ideation and planning.'}],
+  tip:'Like a baby learning to move: add the next stage only when the data before it can be trusted.'},
+ {id:'citable',dom:5,title:'CMDB class tables',phrase:'**C**ats **H**ate **C**old **S**erver rooms',
+  items:[{k:'C',t:'Configuration Item [cmdb_ci]',d:'The base class every CI table extends.'},
+    {k:'H',t:'Hardware [cmdb_ci_hardware]',d:'Extends cmdb_ci.'},
+    {k:'C',t:'Computer [cmdb_ci_computer]',d:'Extends hardware.'},
+    {k:'S',t:'Server [cmdb_ci_server]',d:'Extends computer, so it inherits every field above it.'}],
+  tip:'Child classes inherit all parent fields. Manage classes in CI Class Manager. Relationships such as "Depends on::Used by" are stored in cmdb_rel_ci.'},
+ {id:'ciin',dom:5,title:'How CIs get into the CMDB',phrase:"**D**on't **I**mport **M**essy **S**tuff",
+  items:[{k:'D',t:'Discovery',d:'Scans the network and finds CIs and their relationships automatically.'},
+    {k:'I',t:'Import sets',d:'Load CIs from spreadsheets or other tools.'},
+    {k:'M',t:'Manual entry',d:'People create or edit CIs by hand on forms.'},
+    {k:'S',t:'Service Graph Connectors',d:'Certified integrations that bring in data from third-party tools.'}],
+  tip:'Automated sources go through the IRE (Identification and Reconciliation Engine) so duplicate CIs are not created.'},
+ {id:'ire',dom:5,title:'IRE: Identification and Reconciliation Engine',phrase:'**I**s it already here? **R**ight to update it?',
+  items:[{k:'I',t:'Identification',d:'Checks whether the CI already exists using identification rules (for example serial number or name). A match updates it instead of making a duplicate.'},
+    {k:'R',t:'Reconciliation',d:'Decides which data source may update which attributes, using reconciliation rules and data precedence.'}],
+  tip:'Identification answers "which CI is this?". Reconciliation answers "who wins when two sources disagree?".'},
+ {id:'health',dom:5,title:'CMDB Health: the 3 Cs',phrase:'The **3 C**s, and Correctness fights **DOS**',
+  items:[{k:'C',t:'Completeness',d:'Required and recommended fields are filled in.'},
+    {k:'C',t:'Correctness',d:'No Duplicate, Orphan or Stale CIs (D-O-S).'},
+    {k:'C',t:'Compliance',d:'CIs match the expected values set in audits and certification policies.'}],
+  tip:'You see the scores on the CMDB Health dashboard.'},
+ {id:'req',dom:4,title:'Service Catalog records',phrase:'A **R**eally **R**ich **C**ake',
+  items:[{k:'R',t:'Request (REQ)',d:'The order itself, like a shopping-cart receipt.'},{k:'R',t:'Requested Item (RITM)',d:'One record for each item ordered.'},{k:'C',t:'Catalog Task (SCTASK)',d:'The work someone does to fulfil the item.'}],
+  tip:'One REQ can hold many RITMs, and each RITM can have many SCTASKs.'},
+ {id:'kb',dom:4,title:'Knowledge article life cycle',phrase:'**D**o **R**eal **P**eople **R**ead?',
+  items:[{k:'D',t:'Draft',d:'The article is being written.'},{k:'R',t:'Review',d:'Waiting for approval, when the knowledge base uses an approval workflow.'},
+    {k:'P',t:'Published',d:'Visible to readers.'},{k:'R',t:'Retired',d:'No longer shown to readers (it passes through Pending retirement first).'}],
+  tip:'Who can read or contribute to a knowledge base is set with user criteria.'}
+];
+const MNS={test:false,rev:new Set(),quiz:null};
+const mnText=p=>esc(p).replace(/\*\*(.+?)\*\*/g,'<span class="w key">$1</span>');
+const mnPlain=p=>p.replace(/\*\*/g,'');
+const mnList=()=>MNEM.filter(m=>!S.dom||!m.dom||m.dom===S.dom);
+const mnView=()=>MNS.quiz?'quiz':MNS.test?'test':'learn';
+function mnQuizNew(){const pool=mnList(),seen=new Set(),qs=[];let guard=0;
+  const total=Math.min(10,pool.reduce((s,m)=>s+m.items.length,0));
+  while(qs.length<total&&guard++<400){const m=pool[Math.floor(Math.random()*pool.length)],i=Math.floor(Math.random()*m.items.length);
+    const type=i<m.items.length-1&&Math.random()<.4?'next':'which',key=m.id+i+type;if(seen.has(key))continue;seen.add(key);
+    const ans=type==='next'?m.items[i+1].t:m.items[i].t,same=m.items.map(x=>x.t).filter(t=>t!==ans);
+    const other=shuffle(MNEM.filter(x=>x!==m).flatMap(x=>x.items.map(y=>y.t))).filter(t=>t!==ans&&!same.includes(t));
+    qs.push({m:m.id,i,type,ans,opts:shuffle([ans,...[...shuffle(same),...other].slice(0,3)])})}
+  MNS.quiz={qs,cur:0,pick:null,score:0,done:false}}
+function renderMn(el){
+  const list=mnList(),v=mnView();
+  const head=`<div class="flex flex-col gap-3"><div class="cs-tools">${csSeg()}<div class="seg" role="group" aria-label="Mnemonics view">${[['learn','Learn them'],['test','Test me'],['quiz','Quick quiz']].map(([k,n])=>`<button data-mnv="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div></div>`;
+  const dnote=S.dom?` Showing D${S.dom} ${DOMS[S.dom-1].s} only.`:'';
+  let body='';
+  if(v==='quiz'){const Q=MNS.quiz;
+    if(Q.done){const pct=Q.qs.length?Math.round(Q.score/Q.qs.length*100):0;
+      body=`<article class="card"><div class="exscore"><span class="big ${pct>=70?'okc':'badc'}">${pct}%</span><div><div class="font-display text-xl font-bold">${Q.score} of ${Q.qs.length} right</div><div class="note">${pct>=90?'You have these down.':pct>=70?'Nearly there. Read the ones you missed once more.':'Go back to Learn them, say each phrase out loud, then try again.'}</div></div></div>
+        <div class="row"><button class="btn primary" id="mnAgain">New quick quiz</button><button class="btn" id="mnBack">Back to mnemonics</button></div></article>`}
+    else{const q=Q.qs[Q.cur],m=MNEM.find(x=>x.id===q.m),it=m.items[q.i],pk=Q.pick;
+      const prompt=q.type==='next'?`In <b>${esc(m.title)}</b>, what comes right after <b>${esc(it.t)}</b>?`:`In <b>${esc(m.title)}</b>, what does letter ${q.i+1}, <b class="w key">${esc(it.k)}</b>, stand for?`;
+      const opts=q.opts.map((o,j)=>{let cl='opt';if(pk!==null)cl+=o===q.ans?' correct':(o===pk?' picked-wrong':' wrong');else cl+=' kopt';
+        return `<li class="${cl}" data-mo="${j}"><span class="k">${'ABCD'[j]}</span><span class="t">${esc(o)}</span></li>`}).join('');
+      body=`<article class="card">
+        <div class="meta"><span class="qn">Mnemonic ${Q.cur+1} of ${Q.qs.length}</span>${m.dom?`<span class="chip dom">D${m.dom} · ${DOMS[m.dom-1].s}</span>`:''}<span class="ml-auto font-mono text-xs"><span class="okc">${Q.score}</span> right</span></div>
+        <div class="mn-phrase text-center">${mnText(m.phrase)}</div>
+        <p class="q m-0">${prompt}</p>
+        <ul class="opts">${opts}</ul>
+        ${pk!==null?`<div class="result ${pk===q.ans?'ok':'bad'}"><div><b>${pk===q.ans?'Correct!':'Not quite'}</b><span>${m.items.map(x=>`${esc(x.k)} = ${esc(x.t)}`).join(' · ')}</span></div></div>`:''}
+        <div class="nav"><span class="num">${Q.cur+1} / ${Q.qs.length}</span><div class="mid">${pk!==null?`<button class="btn primary" id="mnNext">${Q.cur>=Q.qs.length-1?'See my score':'Next'}</button>`:`<span class="note">Tap an answer.</span>`}</div></div>
+      </article>`}}
+  else{
+    const tip=v==='test'?`<div class="cs-tip"><b>Test yourself:</b> the words are hidden. Say the phrase, name what each letter stands for, then tap to check.${dnote}</div>`:
+      `<div class="cs-tip"><b>Short phrases for the CSA lists you must know in order.</b> Read the phrase, then the word each <span class="w key">letter</span> stands for. Say it out loud a few times, then switch to <b>Test me</b>.${dnote}</div>`;
+    const cards=list.map(m=>{const all=m.items.every((_,j)=>MNS.rev.has(m.id+':'+j));
+      return `<article class="mn"><div class="row">${m.dom?`<span class="chip dom">D${m.dom} · ${DOMS[m.dom-1].s}</span>`:'<span class="chip dom">Exam scope</span>'}</div>
+        <h3>${esc(m.title)}</h3><div class="mn-phrase">${mnText(m.phrase)}</div>
+        <ol class="mn-items">${m.items.map((x,j)=>{const cov=v==='test'&&!MNS.rev.has(m.id+':'+j);
+          return `<li class="${v==='test'?'tap':''}" data-mi="${m.id}:${j}"><span class="mk">${esc(x.k)}</span><div>${cov?`<b class="text-accent">Tap to reveal</b><small>What does ${esc(x.k)} stand for?</small>`:`<b>${esc(x.t)}</b><small>${esc(x.d)}</small>`}</div></li>`}).join('')}</ol>
+        ${m.tip?`<p class="note m-0"><b class="text-ink">Exam tip:</b> ${esc(m.tip)}</p>`:''}
+        ${v==='test'?`<div><button class="btn sm" data-mall="${m.id}">${all?'Hide again':'Reveal all'}</button></div>`:''}</article>`}).join('');
+    body=tip+`<div class="grid gap-3 sm:grid-cols-2">${cards}</div>`}
+  el.innerHTML=head+body+'</div>';
+  csBind([],el);
+  el.querySelectorAll('[data-mnv]').forEach(b=>b.onclick=()=>{const k=b.dataset.mnv;MNS.test=k==='test';if(k==='quiz')mnQuizNew();else MNS.quiz=null;render()});
+  el.querySelectorAll('.mn-items li.tap').forEach(li=>li.onclick=()=>{const id=li.dataset.mi;MNS.rev.has(id)?MNS.rev.delete(id):MNS.rev.add(id);render()});
+  el.querySelectorAll('[data-mall]').forEach(b=>b.onclick=()=>{const m=MNEM.find(x=>x.id===b.dataset.mall),keys=m.items.map((_,j)=>m.id+':'+j);
+    if(keys.every(k=>MNS.rev.has(k)))keys.forEach(k=>MNS.rev.delete(k));else keys.forEach(k=>MNS.rev.add(k));render()});
+  el.querySelectorAll('[data-mo]').forEach(li=>li.onclick=()=>{const Q=MNS.quiz;if(!Q||Q.pick!==null)return;const q=Q.qs[Q.cur];Q.pick=q.opts[+li.dataset.mo];if(Q.pick===q.ans)Q.score++;render()});
+  bind('mnNext',()=>{const Q=MNS.quiz;Q.pick=null;if(Q.cur>=Q.qs.length-1)Q.done=true;else Q.cur++;render()});
+  bind('mnAgain',()=>{mnQuizNew();render()});bind('mnBack',()=>{MNS.quiz=null;MNS.test=false;render()});
+}
+
+/* ---------- weak-spot report: per-question history, domains, topics, plan ---------- */
+function track(q,ok){if(!q)return;const h=q.h||(q.h={a:0,w:0});h.a++;if(!ok)h.w++;h.t=Date.now();save()}
+function seedHist(){if(S.histSeeded||S.sample)return;const add=(q,ok)=>{const h=q.h||(q.h={a:0,w:0});h.a++;if(!ok)h.w++};
+  const E=S.exam;if(E&&E.done)E.ids.forEach(id=>{const q=qById(id);if(q)add(q,(E.picks[id]||[]).slice().sort().join('')===q.ans.slice().sort().join(''))});
+  const P=S.prac;if(P)P.ids.forEach(id=>{const q=qById(id);if(q&&P.sub[id])add(q,pracRight(P,q))});
+  S.histSeeded=1;save()}
+const TOPICS=[
+ {n:'Navigation & Next Experience',d:1,re:/\b(next experience|unified navigation|all menu|favorites|history menu|application navigator|filter navigator|banner|polaris)\b/},
+ {n:'Plugins & installing apps',d:2,re:/\b(plugins?|servicenow store|application repository|install\w*|activat\w*)\b/},
+ {n:'Personalizing & branding',d:2,re:/\b(personaliz\w*|themes?|branding|logo|system propert\w*|user preferences?|guided setup)\b/},
+ {n:'User interfaces (portal, workspace, mobile)',d:2,re:/\b(service portal|portal|workspaces?|now mobile|mobile|classic|core ui|ui16)\b/},
+ {n:'Lists, filters & tags',d:3,re:/\b(lists?|filters?|breadcrumbs?|condition builder|tags?|group by)\b/},
+ {n:'Forms, views & templates',d:3,re:/\b(forms?|form layout|form design|form builder|sections?|related lists?|templates?|views?|formatters?|ui actions?|insert and stay|annotations?)\b/},
+ {n:'Tasks, assignment & Visual Task Boards',d:3,re:/\b(tasks?|assign\w*|visual task boards?|vtbs?|lanes?|work notes)\b/},
+ {n:'Dashboards, reports & analytics',d:3,re:/\b(dashboards?|reports?|reporting|analytics|visualizations?|indicators?)\b/},
+ {n:'Notifications & email',d:3,re:/\b(notifications?|emails?|inbound|subscriptions?|digest)\b/},
+ {n:'Knowledge Management',d:4,re:/\b(knowledge|kb|articles?|user criteria)\b/},
+ {n:'Service Catalog & requests',d:4,re:/\b(catalog|record producers?|order guides?|variables?|requested items?|ritm|sctask)\b/},
+ {n:'Workflow Studio & flows',d:4,re:/\b(workflow studio|flow designer|flows?|subflows?|spokes?|integrationhub|approvals?|playbooks?)\b/},
+ {n:'Virtual Agent',d:4,re:/\b(virtual agent|chatbot|conversation\w*|nlu)\b/},
+ {n:'Tables, fields & schema',d:5,re:/\b(tables?|dictionary|schema|extend\w*|reference fields?|parent table|child table|field types?)\b/},
+ {n:'Access control, roles & users',d:5,re:/\b(acls?|access controls?|roles?|security_admin|elevat\w*|impersonat\w*|groups?)\b/},
+ {n:'Importing data & transform maps',d:5,re:/\b(import\w*|transform maps?|coalesce|data sources?|staging)\b/},
+ {n:'CMDB & CSDM',d:5,re:/\b(cmdb|configuration items?|ci|cis|csdm|discovery|identification|reconciliation|service graph)\b/},
+ {n:'Security Center & shared responsibility',d:5,re:/\b(security center|shared responsibility|high security|mfa|multi-?factor|sso|encrypt\w*)\b/},
+ {n:'UI policies & data policies',d:6,re:/\b(ui polic(y|ies)|data polic(y|ies))\b/},
+ {n:'Business rules',d:6,re:/\bbusiness rules?\b/},
+ {n:'Update sets',d:6,re:/\bupdate sets?\b/},
+ {n:'Scripting & client scripts',d:6,re:/\b(scripts?|scripting|glide\w*|g_form|g_scratchpad|script includes?|server[- ]side|client[- ]side|onchange|onload|onsubmit)\b/}
+];
+const qText=q=>(q.text+' '+q.opts.filter(o=>q.ans.includes(o.k)).map(o=>o.t).join(' ')).toLowerCase();
+const sortedJ=a=>(a||[]).slice().sort().join('');
+let REP=null,coachBusy=false,coachMsg='';
+function repData(){
+  const qs=S.qs.filter(q=>q.ans.length),st=q=>q.h&&q.h.a?q.h:null;
+  const doms=DOMS.map((d,i)=>{const list=qs.filter(q=>domOf(q)===i+1);let a=0,w=0;list.forEach(q=>{const h=st(q);if(h){a+=h.a;w+=h.w}});
+    const acc=a>=3?(a-w)/a:null;return {i,d,n:list.length,a,w,acc,gain:acc===null?null:Math.max(0,d.w*(.85-acc))}});
+  const known=doms.filter(x=>x.acc!==null),tw=known.reduce((s,x)=>s+x.d.w,0);
+  const est=tw?Math.round(known.reduce((s,x)=>s+x.d.w*x.acc,0)/tw*100):null;
+  const answers=doms.reduce((s,x)=>s+x.a,0);
+  const allTopics=TOPICS.map(t=>{const list=qs.filter(q=>t.re.test(qText(q)));let a=0,w=0;const missed=[];
+    list.forEach(q=>{const h=st(q);if(h){a+=h.a;w+=h.w;if(h.w)missed.push(q)}});return {...t,n2:list.length,a,w,rate:a?w/a:0,missed}});
+  const topics=allTopics.filter(t=>t.a>=2&&t.w>0).sort((x,y)=>y.w*y.rate-x.w*x.rate).slice(0,6);
+  const worst=qs.filter(q=>st(q)&&q.h.w).sort((x,y)=>(y.h.w-x.h.w)||(y.h.w/y.h.a-x.h.w/x.h.a)).slice(0,8);
+  const sus=qs.filter(q=>(q.vote&&sortedJ(q.vote.k)!==sortedJ(q.ans))||(q.fromVotes&&q.vote&&q.vote.p<70)||(q.ai&&q.ai.doubt&&q.ai.doubt.length));
+  return {doms,est,answers,topics,allTopics,worst,sus}}
+function susWhy(q){if(q.ai&&q.ai.doubt&&q.ai.doubt.length)return `Claude thinks it may be ${q.ai.doubt.join('')}, not ${q.ans.join('')}`;
+  if(q.vote&&sortedJ(q.vote.k)!==sortedJ(q.ans))return `Voters picked ${sortedJ(q.vote.k)} (${q.vote.p}%), the bank says ${q.ans.join('')}`;
+  return `Only ${q.vote.p}% of voters agree on ${q.ans.join('')}`}
+function renderReport(){
+  const D=REP=repData(),el=$('repBody');
+  if(!D.answers){el.innerHTML=`<div class="empty flex flex-col gap-3 py-10"><div class="font-display text-xl font-bold text-ink">No results yet</div><p class="m-0">Take a Practice test or Mock exam, or answer questions in Quiz or Flashcards. Your weak spots show up here as you go.</p><div><button class="btn primary" data-go-prac>Start a practice test</button></div></div>`;return}
+  const mocks=(S.exHist||[]).slice(0,3).map(h=>h.pct+'%').join(', ');
+  const est=D.est;
+  const need=est!==null&&est<70?Math.ceil((70-est)/100*60):0;
+  const ranked=D.doms.slice().sort((x,y)=>(y.gain??-1)-(x.gain??-1)||y.d.w-x.d.w);
+  const domRows=ranked.map(x=>{const p=x.acc===null?null:Math.round(x.acc*100);
+    return `<div class="rp-row"><div class="min-w-0 flex-1"><b>D${x.i+1} ${x.d.s}</b> <small>${x.d.w}% of exam · ${p===null?(x.a?`only ${x.a} answers so far`:'no answers yet'):`${p}% right over ${x.a} answers`}</small>
+      <div class="dbar mt-1.5"><i style="width:${p||0}%;background:var(${p!==null&&p>=70?'--ok':'--bad'})"></i></div></div>
+      ${x.gain>=.5?`<span class="chip again flex-none">+${x.gain.toFixed(1)} pts</span>`:''}<button class="btn sm flex-none" data-study-dom="${x.i+1}">Study</button></div>`}).join('');
+  const topicRows=D.topics.length?D.topics.map((t,j)=>`<div class="rp-row"><div class="min-w-0 flex-1"><b>${esc(t.n)}</b> <small>D${t.d} · wrong ${t.w} of ${t.a} times (${Math.round(t.rate*100)}%)</small></div><button class="btn sm primary flex-none" data-prac-topic="${j}">Practice ${t.missed.length}</button></div>`).join(''):'<p class="note m-0">Not enough answers per topic yet. Keep going and this fills in.</p>';
+  const worstRows=D.worst.map(q=>{const hp=hookParts(q,analyze(q));return `<div class="rp-row items-start"><div class="min-w-0 flex-1"><small>Q${q.num||'?'} · D${domOf(q)} · wrong ${q.h.w} of ${q.h.a}</small><div class="rp-q">${esc(q.text.length>150?q.text.slice(0,150)+'…':q.text)}</div><div class="mt-1 text-sm"><span class="ans">${q.ans.join('')}</span><span class="w key">${esc(hp.r)}</span></div></div><button class="btn sm flex-none" data-open="${S.qs.indexOf(q)}">Open</button></div>`}).join('');
+  const susRows=D.sus.slice(0,10).map(q=>`<div class="rp-row"><div class="min-w-0 flex-1"><b>Q${q.num||'?'}</b> <small>${esc(susWhy(q))}</small><div class="rp-q text-muted">${esc(q.text.length>110?q.text.slice(0,110)+'…':q.text)}</div></div><button class="btn sm flex-none" data-open="${S.qs.indexOf(q)}">Check</button></div>`).join('');
+  const days=[ranked[0],ranked[0],ranked[1],ranked[2]].filter(Boolean);
+  const focusOf=x=>D.allTopics.filter(t=>t.d===x.i+1&&t.w>0).sort((a,b)=>b.w-a.w).slice(0,2).map(t=>t.n);
+  const plan=days.map((x,j)=>{const f=focusOf(x);return `<li><span class="sn">${j+1}</span><span><b>D${x.i+1} ${x.d.s}.</b> ${j===1?'Quiz yesterday\'s set again first, then':'Learn, Flashcards, then'} Quiz on "Not known yet".${f.length?` Focus on ${f.map(esc).join(' and ')}.`:''}</span></li>`}).join('')+`<li><span class="sn">5</span><span><b>Full Mock exam</b>, then open this report again to see what moved.</span></li>`;
+  const C=S.coach;
+  const coachHtml=SAMPLE?`<section class="rp"><h3>Explain my weak topics</h3>
+    ${C&&C.topics&&C.topics.length?`${C.topics.map(t=>`<div class="coach"><b class="block text-ink">${esc(t.topic)}</b><p class="m-0 mt-1">${esc(t.explain)}</p>${t.remember?`<p class="m-0 mt-1.5"><span class="w key">Remember:</span> ${esc(t.remember)}</p>`:''}</div>`).join('')}
+      ${C.tips&&C.tips.length?`<ul class="m-0 flex list-disc flex-col gap-1 pl-5 text-sm">${C.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      <p class="note m-0">Written by Claude on ${new Date(C.d).toLocaleDateString()} from your missed questions. Check anything surprising against the ServiceNow docs.</p>`:
+      '<p class="note m-0">Claude reads the questions you miss most and explains the idea behind each weak topic in plain words.</p>'}
+    <div class="row"><button class="btn ai" id="coachBtn" ${coachBusy?'disabled':''}>${coachBusy?'Claude is reading your results…':C?'Explain again with my latest results':'Explain my weak topics'}</button><span class="note" aria-live="polite">${esc(coachMsg)}</span></div></section>`:'';
+  el.innerHTML=`
+    <section class="rp"><div class="flex flex-wrap items-end gap-x-5 gap-y-3">
+      <div><div class="rp-lbl">Estimated exam score</div><div class="big ${est!==null&&est>=70?'okc':'badc'}">${est===null?'–':est+'%'}</div></div>
+      <div class="min-w-0 flex-1 basis-48"><div class="rp-meter" aria-hidden="true"><i style="width:${est||0}%"></i><b style="left:70%"></b></div>
+        <div class="note mt-1.5">Target is 70% or more (marked). Based on ${D.answers} answers, weighted like the real exam.${mocks?` Recent mock exams: ${mocks}.`:''}</div></div></div>
+      ${need?`<p class="m-0 text-sm"><b>You need about ${need} more right answers out of 60.</b> The domains at the top of the next list are the fastest way to get them.</p>`:est!==null?'<p class="m-0 text-sm"><b>You are at the target.</b> Keep it there with a mock exam every few days.</p>':''}</section>
+    <section class="rp"><h3>Where you can gain the most points</h3>${domRows}</section>
+    <section class="rp"><h3>Topics you get wrong most</h3>${topicRows}</section>
+    ${coachHtml}
+    ${D.worst.length?`<section class="rp"><h3>Questions you miss most</h3>${worstRows}<div><button class="btn" data-prac-worst>Practice these ${D.worst.length}</button></div></section>`:''}
+    ${D.sus.length?`<section class="rp"><h3>Answers to double-check (${D.sus.length})</h3><p class="note m-0">The answer key may be wrong on these, so getting them "wrong" may not be your fault. Check them in the ServiceNow docs, then use <b>Fix answer</b> in Learn if needed.</p>${susRows}${D.sus.length>10?`<p class="note m-0">And ${D.sus.length-10} more.</p>`:''}</section>`:''}
+    <section class="rp"><h3>Your next 5 days</h3><ol class="steps">${plan}</ol></section>`;
+}
+async function coach(){if(!SAMPLE||coachBusy)return;coachBusy=true;coachMsg='';renderReport();const D=repData();
+  const data={estimatedScore:D.est,domains:D.doms.filter(x=>x.acc!==null).map(x=>({domain:x.d.n,weight:x.d.w+'%',accuracy:Math.round(x.acc*100)+'%',answers:x.a})),
+    weakTopics:D.topics.map(t=>({topic:t.n,missRate:Math.round(t.rate*100)+'%',timesWrong:t.w})),
+    missedQuestions:D.worst.slice(0,10).map(q=>({question:q.text.slice(0,400),correctAnswer:q.ans.map(k=>(q.opts.find(o=>o.k===k)||{}).t).join(' + '),timesWrong:q.h.w}))};
+  const prompt=`You are a friendly ServiceNow Certified System Administrator (CSA) exam coach. A student keeps failing practice tests. Their results are below.
+For up to 5 of their weakest topics, explain in 2-3 plain sentences the key idea they are getting wrong, using the missed questions as evidence, and give one short line to remember. Then give 3 short, specific study tips for these results. Be accurate to how ServiceNow works; if unsure, keep it general.
+Reply with only JSON like {"topics":[{"topic":"…","explain":"…","remember":"…"}],"tips":["…","…","…"]}
+
+Results:
+${JSON.stringify(data)}`;
+  try{const res=await SAMPLE.json(prompt,{modelTier:'default',cache:false});
+    S.coach={d:Date.now(),topics:(Array.isArray(res&&res.topics)?res.topics:[]).slice(0,6).map(t=>({topic:String(t&&t.topic||'').slice(0,90),explain:String(t&&t.explain||'').slice(0,700),remember:String(t&&t.remember||'').slice(0,220)})).filter(t=>t.topic&&t.explain),
+      tips:(Array.isArray(res&&res.tips)?res.tips:[]).slice(0,4).map(x=>String(x).slice(0,260))};save()}
+  catch(e){const c=e&&e.code;coachMsg=c==='rate_limited'?"Claude's usage limit was reached. Try again later.":c==='session_expired'?'Your Claude session expired. Sign in again and retry.':['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)?'Claude is not available on this page.':"Claude's reply could not be used. Press the button again."}
+  finally{coachBusy=false;if($('report').open)renderReport()}}
+function openReport(){coachMsg='';renderReport();openDlg('report')}
+function repGo(fn){closeDlg($('report'));R={picked:[],revealed:false};editAns=false;fn();save();render();scrollTo({top:0})}
+
+/* ---------- tutorial ---------- */
+const TOUR=[
+ {t:'Welcome to Highlight Recall',b:`<p class="m-0">You memorize each exam answer by linking a few words in the question (the <span class="w cue">cue</span>) to a few words in the answer (the <span class="w key">answer words</span>). It takes three stages:</p>`,
+  art:`<div class="flow"><div><span class="mi" style="--h:var(--accent)">${sv('<path d="M12 5v14M5 12h14"/>')}</span>1. Add your questions</div><div><span class="mi" style="--h:var(--m-study)">${I.study}</span>2. Learn the hooks</div><div><span class="mi" style="--h:var(--m-recall)">${I.recall}</span>3. Test yourself</div></div>`},
+ {t:'Add your questions',b:`<p class="m-0">On the exam page press <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste it under <b>Add questions</b>. The app finds every question, its options and the answer. Add more pages any time: nothing gets doubled.</p>`,
+  art:`<div class="mock"><div class="font-mono text-xs text-muted">Question #12 Topic 1<br>An administrator needs to import users…<br>A. A coalesce field on the transform map<br>B. A business rule on the User table<br>Suggested Answer: A</div><div class="flex justify-end"><span class="btn primary sm">Add questions</span></div></div>`},
+ {t:'Read the highlight colors',b:`<p class="m-0"><span class="w cue">Pink</span> is the cue in the question. <span class="w key">Yellow</span> is what to remember in the answer. The <b>memory hook</b> joins them as cue → answer.</p><p class="m-0">Tap any word to add your own <span class="w mine">blue</span> mark, or tap a highlight to remove it.</p>`,
+  art:`<div class="mock"><p class="m-0">Import users and <span class="w cue">update existing users</span> <span class="w cue">instead of creating duplicates</span>…</p><div class="opt correct"><span class="k">A</span><span class="t">A <span class="w key">coalesce field</span> on the email address</span></div><div class="hook"><span class="txt">Update existing, no duplicates<span class="arrow">→</span><b>Coalesce field</b></span></div></div>`},
+ {m:'study',t:'Learn: read the answers first',b:`<p class="m-0">Everything is shown: the right option in green, the memory hook on top. Read the hook and the yellow words, then press <b>I know this</b> once it sticks. Start here with new questions.</p>`,
+  art:`<div class="mock"><div class="hook"><span class="lbl">Memory hook</span><span class="txt">Users request items + LEAST development<span class="arrow">→</span><b>Service Catalog item</b></span></div><div class="flex justify-end"><span class="btn got sm">${I.check}I know this</span></div></div>`},
+ {m:'kw',t:'Flashcards: cue to answer',b:`<p class="m-0">You see only the big pink cue words. Think of the answer, then tap the option. If you're right the next card comes up by itself. If you're wrong it stays in practice.</p>`,
+  art:`<div class="mock items-center text-center"><div class="kwrow"><span class="kchip cue">update existing</span><span class="kchip cue">no duplicates</span></div><div class="opt selected w-full text-left"><span class="k">A</span><span class="t">A coalesce field on the transform map</span></div></div>`},
+ {m:'recall',t:'Quiz: test yourself in 3 steps',b:`<ol><li><span class="sn">1</span><span><b>Pick.</b> The answer is hidden. Tap the option you think is right. Not sure? Press <b>I don't know, show me</b>.</span></li>
+   <li><span class="sn">2</span><span><b>Check.</b> The right option turns green, a wrong pick turns red, and the memory hook appears.</span></li>
+   <li><span class="sn">3</span><span><b>Rate.</b> <b>Got it</b> marks the question known. <b>Again</b> keeps it in "Not known yet" so you see it again.</span></li></ol>`,
+  art:`<div class="mock"><div class="stepper"><div class="done"><span>✓</span>Pick</div><div class="done"><span>✓</span>Check</div><div class="on"><span>3</span>Rate</div></div><div class="result bad"><div><b>Not quite</b><span>You picked C. The right answer is B.</span></div></div><div class="rate-btns"><span class="btn again rb"><span>Again</span><small>Show it again</small></span><span class="btn got rb"><span>Got it</span><small>Mark it known</small></span></div></div>`},
+ {m:'list',t:'Cheat sheet: memorize fast',b:`<p class="m-0">All your memory hooks on one page, in three ways:</p><ol><li><span class="sn">1</span><span><b>Read</b> to skim every cue → answer.</span></li><li><span class="sn">2</span><span><b>Cover & recall</b> hides the answers. Tap the choice you think is right, or say it out loud and tap the card to check.</span></li><li><span class="sn">3</span><span><b>Auto-play</b> flashes each cue, pauses so you can think, then shows the answer. Good for hands-free review.</span></li><li><span class="sn">4</span><span><b>Mnemonics</b> gives you short phrases for the CSA lists you must know in order, like "Cats Can Ride Purple Camels" for update sets, with a quick quiz.</span></li></ol>`,
+  art:`<div class="list"><div class="cs-row"><span class="n">Q1</span><div class="h"><div class="cs-cue">Import + update existing, no duplicates</div><div class="cs-ans covered"><span><span class="ans">A</span><span class="w key">Coalesce field</span></span></div></div></div><div class="cs-row r-k"><span class="n">Q3</span><div class="h"><div class="cs-cue">Users request items + LEAST development</div><div class="cs-ans"><span><span class="ans">A</span><span class="w key">Service Catalog item</span></span></div><div class="cs-res">✓ Knew it</div></div></div></div>`},
+ {m:'prac',t:'Practice test: scored, one per page',b:`<ol><li><span class="sn">1</span><span>Pick 20, 40, 60 or all questions.</span></li><li><span class="sn">2</span><span>Select the number of answers the label says, then press <b>Submit</b>.</span></li><li><span class="sn">3</span><span>The correct answer shows right away. Press <b>Next</b>.</span></li><li><span class="sn">4</span><span>At the end you get your score, a tally of every answer, and the ones you missed.</span></li></ol>`,
+  art:`<div class="mock"><div class="flex items-center justify-between"><b>Question 12 of 60</b><span class="chip again">Choose 2</span></div><div class="tally">${Array.from({length:12},(_,i)=>`<i class="${i===4||i===9?'bad':i<11?'ok':''}"></i>`).join('')}</div><div class="result ok"><div><b>Correct!</b><span>The answer is A and D.</span></div></div></div>`},
+ {m:'exam',t:'Mock exam: the real thing',b:`<p class="m-0">Choose how many questions, the minutes and the pass mark. Options are shuffled and there are no hints until you submit. Questions you miss go back into practice, and you can drill them as flashcards.</p>`,
+  art:`<div class="mock"><div class="flex items-center justify-between"><b>Question 7 of 60</b><span class="clock">84:12</span></div><div class="exgrid">${Array.from({length:12},(_,i)=>`<span class="g grid place-items-center${i<6?' done':''}${i===6?' cur':''}${i===3?' flag':''}">${i+1}</span>`).join('')}</div></div>`},
+ {t:'A simple study routine',b:`<ol><li><span class="sn">1</span><span><b>Learn</b> 10 to 20 new questions.</span></li><li><span class="sn">2</span><span>Run the same set as <b>Flashcards</b>.</span></li><li><span class="sn">3</span><span>Switch the filter to <b>Not known yet</b> and take the <b>Quiz</b>.</span></li><li><span class="sn">4</span><span>Before bed, use <b>Cover & recall</b> on the cheat sheet.</span></li><li><span class="sn">5</span><span>Once most are known, sit a <b>Mock exam</b>.</span></li></ol><p class="m-0">Use <b>Exam scope</b> to study one domain at a time. Database & Security is 30% of the exam, so give it the most time.</p><p class="m-0">Open this guide again any time with the <b>?</b> button.</p>`,
+  art:`<div class="flow"><div><span class="mi" style="--h:var(--m-study)">${I.study}</span>Learn</div><div><span class="mi" style="--h:var(--m-recall)">${I.recall}</span>Quiz</div><div><span class="mi" style="--h:var(--m-exam)">${I.exam}</span>Exam</div></div>`}
+];
+const TOUR_AT={study:3,kw:4,recall:5,list:6,prac:7,exam:8};let TI=0;
+function tourShow(i){TI=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[TI];
+  $('tourArt').innerHTML=t.art;$('tourTitle').textContent=t.t;
+  $('tourBody').innerHTML=t.b+(t.m?`<div><button class="btn soft sm" data-go="${t.m}">Open ${MODES[t.m].n} now</button></div>`:'');
+  $('tourStep').textContent=`Step ${TI+1} of ${TOUR.length}`;
+  $('tourDots').innerHTML=TOUR.map((_,j)=>`<button class="${j===TI?'on':''}" data-dot="${j}" aria-label="Step ${j+1}"></button>`).join('');
+  $('tourBack').hidden=!TI;$('tourSkip').hidden=TI===TOUR.length-1;$('tourNext').textContent=TI===TOUR.length-1?'Start studying':'Next'}
+function tourOpen(i){tourShow(i||0);openDlg('tour')}
+function tourDone(){try{localStorage.setItem('highlight-recall-tour','1')}catch(e){}closeDlg($('tour'))}
+function renderKw(v,el){
+  const q=S.qs[S.idx],A=analyze(q),h=hook(q,A),pos=v.indexOf(S.idx)+1;
+  const cues=(q.ai&&q.ai.cue.length?q.ai.cue:h.cues).slice(0,4);
+  const keys=q.ai&&q.ai.key.length?q.ai.key:h.keys;
+  const chips=(a,c)=>a.map(x=>`<span class="kchip ${c}">${esc(x)}</span>`).join('');
+  const show=R.revealed;
+  const opts=q.opts.map(o=>{const c=q.ans.includes(o.k),pk=R.picked.includes(o.k);let cl='opt kopt';
+    if(show)cl+=c?' correct':(pk?' picked-wrong':' wrong');else if(pk)cl+=' selected';
+    return `<li class="${cl}" data-k="${o.k}"><span class="k">${o.k}</span><span class="t">${show?oMarkup(o,A,c,true):esc(o.t)}</span></li>`}).join('');
+  const res=show&&R.picked.length?(R.right?'<span class="chip known">Correct</span>':'<span class="vote">Not quite</span>'):'';
+  el.innerHTML=`<article class="card kw">
+    <div class="meta"><span class="qn">Question ${q.num||'?'}</span>${domChip(q)}${q.ans.length>1?`<span class="chip">Choose ${q.ans.length}</span>`:''}${q.status==='known'?'<span class="chip known">Known</span>':q.status==='again'?'<span class="chip again">Learning</span>':''}${res}</div>
+    <div class="kwrow py-2" aria-label="Cue words">${chips(cues.length?cues:[q.text.slice(0,80)],'cue')}</div>
+    <div class="kwq">${esc(q.text)}</div>
+    ${show&&q.ans.length?`<div class="kwrow" aria-label="Answer words">${chips(keys,'key')}</div>`:''}
+    <ul class="opts kopts">${opts}</ul>
+    ${show&&q.ai&&q.ai.why?`<p class="note m-0">${esc(q.ai.why)}</p>`:''}
+    <div class="nav">${pager(pos,v.length,true)}<div class="mid">${show?
+      (R.picked.length?`<button class="btn primary" id="bCont">Next card <kbd>Space</kbd></button>`:`<button class="btn again" id="bAgain">Again <kbd>1</kbd></button><button class="btn got" id="bGot">${I.check}Got it <kbd>2</kbd></button>`):
+      `<button class="btn" id="bReveal">Show answer <kbd>Space</kbd></button>`}</div></div>
+  </article>`;
+  if(!show)el.querySelectorAll('.kopt').forEach(li=>li.onclick=()=>kwPick(li.dataset.k));
+  bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));
+  bind('bCont',()=>rate(R.right?'known':'again'));
+}
+let kwTimer=null;
+function kwPick(k){const q=S.qs[S.idx];if(!q||R.revealed||!q.ans.length)return;
+  R.picked=R.picked.includes(k)?R.picked.filter(x=>x!==k):[...R.picked,k];
+  if(R.picked.length<q.ans.length){render();return}
+  R.revealed=true;R.right=R.picked.slice().sort().join('')===q.ans.slice().sort().join('');track(q,R.right);
+  q.status=R.right?'known':'again';save();render();
+  if(R.right){const id=q.id;clearTimeout(kwTimer);kwTimer=setTimeout(()=>{const c=S.qs[S.idx];if(S.mode==='kw'&&R.revealed&&R.right&&c&&c.id===id)rate('known')},1000)}}
+/* ---------- exam simulation ---------- */
+const LET='ABCDEFGH';
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const qById=id=>S.qs.find(q=>q.id===id);
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function exPool(){return S.qs.filter(q=>q.ans.length&&q.opts.length>=2)}
+function examStart(){
+  const pool=exPool();if(!pool.length){toast('Add questions with answers first.');return}
+  const n=Math.max(1,Math.min(Math.round(+$('exN').value)||60,pool.length)),min=Math.max(1,Math.round(+$('exMin').value)||90),pass=Math.min(100,Math.max(1,Math.round(+$('exPass').value)||70));
+  const weight=$('exW')?$('exW').checked:true;S.exSet={n,min,pass,weight};
+  const ids=weight?pickWeighted(pool,n):shuffle(pool.map(q=>q.id)).slice(0,n);
+  S.exam={ids,order:Object.fromEntries(ids.map(id=>[id,shuffle(qById(id).opts.map(o=>o.k))])),picks:{},flags:{},cur:0,start:Date.now(),limit:min*60000,pass,done:false};
+  save();render();scrollTo({top:0})}
+function exQ(){const E=S.exam;return qById(E.ids[E.cur])}
+function exPick(pos){const E=S.exam,q=exQ();if(!q||E.done)return;const k=E.order[q.id][pos];if(!k)return;
+  let p=E.picks[q.id]||[];
+  if(q.ans.length===1)p=p[0]===k?[]:[k];
+  else{p=p.includes(k)?p.filter(x=>x!==k):[...p,k];if(p.length>q.ans.length)p=p.slice(1)}
+  E.picks[q.id]=p;save();render()}
+function exGo(j){const E=S.exam;E.cur=Math.max(0,Math.min(E.ids.length-1,j));save();render()}
+function examSubmit(auto){const E=S.exam;if(!E||E.done)return;
+  let score=0;const missed=[];
+  for(const id of E.ids){const q=qById(id);if(!q)continue;const p=(E.picks[id]||[]).slice().sort().join('');
+    const okk=p===q.ans.slice().sort().join('');const h=q.h||(q.h={a:0,w:0});h.a++;if(!okk)h.w++;h.t=Date.now();
+    if(okk)score++;else{missed.push(id);q.status='again'}}
+  const total=E.ids.length,pct=Math.round(score/total*100);
+  E.done=true;E.result={score,total,pct,passed:pct>=E.pass,used:Math.min(Date.now()-E.start,E.limit),missed,auto:!!auto};
+  S.exHist=[{d:Date.now(),score,total,pct,passed:pct>=E.pass},...(S.exHist||[])].slice(0,10);
+  save();render();scrollTo({top:0});if(auto)toast('Time is up. Your exam was submitted.')}
+function renderExam(el){
+  const E=S.exam;
+  if(!E){const st=S.exSet||{n:60,min:90,pass:70},pool=exPool().length;
+    const hist=(S.exHist||[]).map(h=>`<li><span class="num">${new Date(h.d).toLocaleDateString()}</span> <b class="${h.passed?'okc':'badc'}">${h.pct}%</b> <span class="note">${h.score}/${h.total}</span><span class="ml-auto chip ${h.passed?'known':'again'}">${h.passed?'Passed':'Not passed'}</span></li>`).join('');
+    el.innerHTML=`<article class="card">
+      <div class="meta"><span class="qn">Set up your mock exam</span><span>${pool} questions with answers available</span></div>
+      <p class="note m-0">Random questions, shuffled options and a countdown, like the real test. No highlights or hints until you submit. Questions you miss go back into "Not known yet".</p>
+      <div class="exset">
+        <label for="exN">Questions<input class="btn" id="exN" type="number" min="1" max="${pool}" value="${Math.min(st.n,pool||st.n)}"></label>
+        <label for="exMin">Minutes<input class="btn" id="exMin" type="number" min="1" value="${st.min}"></label>
+        <label for="exPass">Pass %<input class="btn" id="exPass" type="number" min="1" max="100" value="${st.pass}"></label>
+      </div>
+      ${weightToggle('exW',st.weight!==false,Math.min(st.n,pool||st.n))}
+      <div class="row"><button class="btn primary px-6 py-3 text-base" id="exGo" ${pool?'':'disabled'}>Start exam</button>${S.sample?'<span class="note">You are using the 3 sample questions. Add your exam first.</span>':''}</div>
+      ${hist?`<div class="border-t border-line pt-5"><h2 class="exh">Past attempts</h2><ul class="exhist">${hist}</ul></div>`:''}
+    </article>`;
+    bind('exGo',examStart);return}
+  if(E.done){const r=E.result;
+    const miss=r.missed.map(id=>{const q=qById(id);if(!q)return'';const A=analyze(q),hp=hookParts(q,A);
+      const txt=ks=>ks.length?ks.map(k=>{const o=q.opts.find(o=>o.k===k);return esc(o?o.t:k)}).join(' + '):'<i>No answer</i>';
+      return `<li class="exmiss"><div class="note font-bold">Question ${q.num||'?'}</div><div>${esc(q.text)}</div>
+        <div class="badc text-sm"><b>You:</b> ${txt(E.picks[id]||[])}</div><div class="okc text-sm"><b>Correct:</b> ${txt(q.ans)}</div>
+        <div class="hook"><span class="txt">${hp.l?esc(hp.l)+'<span class="arrow">→</span>':''}<b>${esc(hp.r)}</b></span></div></li>`}).join('');
+    el.innerHTML=`<article class="card">
+      <div class="exscore"><span class="big ${r.passed?'okc':'badc'}">${r.pct}%</span><div><div class="font-display text-xl font-bold">${r.passed?'Passed':'Not passed yet'}</div>
+        <div class="note">${r.score} of ${r.total} correct · pass mark ${E.pass}% · time used ${fmt(r.used)}</div></div></div>
+      ${domBreak(E.ids,q=>(E.picks[q.id]||[]).slice().sort().join('')===q.ans.slice().sort().join(''))}
+      <div class="row"><button class="btn primary" id="exNew">New exam</button><button class="btn soft" data-report>See my weak spots</button>${r.missed.length?`<button class="btn" id="exDrill">Drill the ${r.missed.length} I missed as flashcards</button>`:''}</div>
+      ${r.missed.length?`<div class="border-t border-line pt-5"><h2 class="exh">Questions you missed</h2><ul class="exmisses">${miss}</ul></div>`:'<p class="m-0">You got every question right.</p>'}
+    </article>`;
+    bind('exNew',()=>{S.exam=null;save();render()});
+    bind('exDrill',()=>{S.exam=null;S.mode='kw';S.filter='learning';const v=view();if(v.length)S.idx=v[0];R={picked:[],revealed:false};save();render()});
+    return}
+  const q=exQ();if(!q){S.exam=null;save();return render()}
+  const p=E.picks[q.id]||[],left=E.start+E.limit-Date.now();
+  const answered=E.ids.filter(id=>(E.picks[id]||[]).length).length,flags=E.ids.filter(id=>E.flags[id]).length;
+  const opts=E.order[q.id].map((k,i)=>{const o=q.opts.find(o=>o.k===k);return `<li class="opt exopt${p.includes(k)?' selected':''}" data-pos="${i}"><span class="k">${LET[i]}</span><span class="t">${esc(o?o.t:'')}</span></li>`}).join('');
+  const grid=E.ids.map((id,j)=>`<button class="g${(E.picks[id]||[]).length?' done':''}${E.flags[id]?' flag':''}${j===E.cur?' cur':''}" data-j="${j}" aria-label="Question ${j+1}">${j+1}</button>`).join('');
+  el.innerHTML=`<article class="card">
+    <div class="meta"><span class="qn">Question ${E.cur+1} of ${E.ids.length}</span><span>${answered} answered${flags?` · ${flags} flagged`:''}</span>
+      <span class="clock num${left<300000?' badc':''}" id="exClock">${fmt(left)}</span></div>
+    <div class="flex h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><i class="block h-full bg-accent" style="width:${answered/E.ids.length*100}%"></i></div>
+    ${q.ans.length>1?`<span class="chip self-start">Choose ${q.ans.length}</span>`:''}
+    <p class="q">${esc(q.text)}</p>
+    <ul class="opts">${opts}</ul>
+    <div class="nav"><div class="pager"><button class="btn icon" id="exPrev" aria-label="Previous question" ${E.cur?'':'disabled'}>${I.left}</button><span class="num">${E.cur+1} / ${E.ids.length}</span><button class="btn icon" id="exNext" aria-label="Next question" ${E.cur<E.ids.length-1?'':'disabled'}>${I.right}</button></div>
+      <div class="mid"><button class="btn${E.flags[q.id]?' again':''}" id="exFlag">${I.flag}${E.flags[q.id]?'Flagged':'Flag for review'} <kbd>F</kbd></button></div></div>
+    <details class="rounded-2xl border border-line px-4 py-3" ${E.ids.length<=40?'open':''}><summary class="cursor-pointer text-sm font-bold">Jump to a question</summary><div class="exgrid mt-3">${grid}</div></details>
+    <div class="row border-t border-line pt-4"><button class="btn primary" id="exSubmit">Submit exam</button><span class="note" id="exWarn">${answered<E.ids.length?`${E.ids.length-answered} not answered yet.`:'All questions answered.'}</span></div>
+  </article>`;
+  el.querySelectorAll('.exopt').forEach(li=>li.onclick=()=>exPick(+li.dataset.pos));
+  el.querySelectorAll('.exgrid .g').forEach(b=>b.onclick=()=>exGo(+b.dataset.j));
+  bind('exPrev',()=>exGo(E.cur-1));bind('exNext',()=>exGo(E.cur+1));
+  bind('exFlag',()=>{E.flags[q.id]=!E.flags[q.id];save();render()});
+  bind('exSubmit',e=>{const b=e?.currentTarget||$('exSubmit');if(b.dataset.arm)return examSubmit(false);
+    b.dataset.arm=1;b.textContent='Press again to submit';$('exWarn').textContent=answered<E.ids.length?`${E.ids.length-answered} unanswered will count as wrong.`:'Ready to submit.'});
+}
+setInterval(()=>{const E=S.exam;if(S.mode!=='exam'||!E||E.done)return;const left=E.start+E.limit-Date.now();
+  if(left<=0)return examSubmit(true);const c=$('exClock');if(c){c.textContent=fmt(left);c.classList.toggle('badc',left<300000)}const f=$('focusClock');if(f&&!f.hidden){f.textContent=fmt(left);f.classList.toggle('badc',left<300000)}},1000);
+function reveal(){if((S.mode!=='recall'&&S.mode!=='kw')||R.revealed)return;R.revealed=true;render()}
+function pick(k){const q=S.qs[S.idx];if(!q||!q.opts.some(o=>o.k===k))return;
+  if(!q.ans.length||editAns){q.ans=q.ans.includes(k)?q.ans.filter(x=>x!==k):[...q.ans,k].sort();delete q.ai;delete q.aiAns;save();render();return}
+  if(S.mode!=='recall'||R.revealed)return;
+  R.picked=R.picked.includes(k)?R.picked.filter(x=>x!==k):[...R.picked,k];
+  if(R.picked.length>=q.ans.length){R.revealed=true;track(q,sortedJ(R.picked)===sortedJ(q.ans))}
+  render()}
+
+/* ---------- events ---------- */
+function openAdd(){openDlg('addPanel');setTimeout(()=>$('paste').focus(),50)}
+$('view').addEventListener('click',e=>{
+  const w=e.target.closest('.w');const q=S.qs[S.idx];
+  const li=e.target.closest('.li');if(li){S.idx=+li.dataset.i;S.mode='study';save();render();scrollTo({top:0});return}
+  if(S.mode==='list'||S.mode==='prac')return;
+  const opt=e.target.closest('.opt.pickable');
+  if(opt){pick(opt.dataset.k);return}
+  if(w&&q&&!(S.mode==='recall'&&!R.revealed&&e.target.closest('.opt'))){
+    const s=w.dataset.s,lit=/\b(key|cue|link|mine)\b/.test(w.className);
+    q.on=q.on.filter(x=>x!==s);q.off=q.off.filter(x=>x!==s);
+    if(lit)q.off.push(s);else q.on.push(s);save();render()}
+});
+$('view').addEventListener('keydown',e=>{const li=e.target.closest('.li');if(li&&e.key==='Enter')li.click()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;R={picked:[],revealed:false};editAns=false;save();render();scrollTo({top:0})});
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.filter;save();render()});
+$('toggleAdd').onclick=openAdd;$('bannerAdd').onclick=openAdd;
+$('setBtn').onclick=()=>openDlg('setPanel');
+$('reportBtn').onclick=openReport;
+document.addEventListener('click',e=>{if(e.target.closest('[data-report]'))openReport()});
+$('repBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(t.id==='coachBtn')return coach();
+  if(d.studyDom)return repGo(()=>{S.dom=+d.studyDom;S.mode='study';S.filter='learning'});
+  if(d.open!==undefined)return repGo(()=>{S.mode='study';S.dom=0;S.filter='all';S.idx=+d.open});
+  if(d.pracTopic!==undefined){const ids=shuffle(REP.topics[+d.pracTopic].missed.map(q=>q.id));return repGo(()=>{S.mode='prac';S.prac={ids,cur:0,picks:{},sub:{},done:false,start:Date.now()}})}
+  if('pracWorst' in d){const ids=shuffle(REP.worst.map(q=>q.id));return repGo(()=>{S.mode='prac';S.prac={ids,cur:0,picks:{},sub:{},done:false,start:Date.now()}})}
+  if('goPrac' in d)return repGo(()=>{S.mode='prac'});
+});
+$('scopeRows').addEventListener('click',e=>{const b=e.target.closest('[data-dom]');if(!b)return;const d=+b.dataset.dom;S.dom=S.dom===d?0:d;R={picked:[],revealed:false};editAns=false;if(S.dom&&(S.mode==='exam'||S.mode==='prac'))S.mode='study';save();render();toast(S.dom?`Studying only D${d} ${DOMS[d-1].s}`:'Showing all domains')});
+$('domChip').onclick=()=>{S.dom=0;save();render()};
+$('focusBtn').onclick=()=>{S.focus=true;save();render()};
+$('focusExit').onclick=e=>{const b=e.currentTarget;
+  if(isTest()){if(!b.dataset.arm){b.dataset.arm=1;toast(S.mode==='exam'?'Tap ✕ again to leave. The exam timer keeps running.':'Tap ✕ again to leave. You can pick up where you stopped.');setTimeout(()=>delete b.dataset.arm,3000);return}
+    delete b.dataset.arm;S.mode='study'}else S.focus=false;
+  R={picked:[],revealed:false};save();render()};
+$('helpBtn').onclick=()=>tourOpen(0);$('bannerTour').onclick=()=>tourOpen(0);
+$('modeHelp').onclick=()=>tourOpen(TOUR_AT[S.mode]||0);
+$('setTour').onclick=()=>{closeDlg($('setPanel'));tourOpen(0)};
+$('tourNext').onclick=()=>TI===TOUR.length-1?tourDone():tourShow(TI+1);
+$('tourBack').onclick=()=>tourShow(TI-1);$('tourSkip').onclick=tourDone;
+$('tour').addEventListener('close',()=>{try{localStorage.setItem('highlight-recall-tour','1')}catch(e){}});
+$('tour').addEventListener('click',e=>{const d=e.target.closest('[data-dot]');if(d)return tourShow(+d.dataset.dot);
+  const g=e.target.closest('[data-go]');if(g){S.mode=g.dataset.go;R={picked:[],revealed:false};editAns=false;save();tourDone();render();scrollTo({top:0})}});
+$('tour').addEventListener('keydown',e=>{if(e.key==='ArrowRight')tourShow(TI+1);else if(e.key==='ArrowLeft')tourShow(TI-1)});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))closeDlg(d)}));
+$('addBtn').onclick=()=>{
+  const raw=$('paste').value.trim();if(!raw){$('addMsg').textContent='The box is empty. Paste the copied exam page first.';return}
+  if(/^[\[{]/.test(raw)){try{const j=JSON.parse(raw);const qs=Array.isArray(j)?j:j.qs;if(!Array.isArray(qs))throw 0;
+      S.qs=qs.map(q=>({on:[],off:[],status:'new',vote:null,expl:'',topic:'',...q}));S.sample=false;S.idx=0;save();render();$('paste').value='';$('addMsg').textContent=`Restored ${qs.length} questions from backup.`;toast(`Restored ${qs.length} questions`);return}
+    catch(e){$('addMsg').textContent='That looks like a backup but could not be read. Copy the whole backup text and try again.';return}}
+  const list=parseText(raw);
+  if(!list.length){$('addMsg').textContent='No questions found. Make sure the copied text includes lines like "Question 1" and options starting with "A." and "B.".';return}
+  if(S.sample){S.qs=[];S.sample=false;S.idx=0}
+  const map=new Map(S.qs.map(q=>[q.id,q]));let added=0,upd=0;
+  for(const q of list){q.id=q.num?'n'+q.num:'h'+hash(q.text);const old=map.get(q.id);
+    if(old){Object.assign(old,{text:q.text,opts:q.opts,ans:q.ans.length?q.ans:old.ans,vote:q.vote,fromVotes:q.fromVotes,expl:q.expl,topic:q.topic||old.topic});delete old.ai;upd++}
+    else{map.set(q.id,{...q,on:[],off:[],status:'new'});added++}}
+  S.qs=[...map.values()].sort((a,b)=>(a.num||1e9)-(b.num||1e9));
+  const noAns=list.filter(q=>!q.ans.length).length;
+  save();render();$('paste').value='';
+  $('addMsg').textContent=`Added ${added} and updated ${upd} questions. You now have ${S.qs.length}.`+(noAns?` ${noAns} had no answer in the text: tap the right option, or let Claude choose.`:'')+(SAMPLE&&!$('aiAuto').checked?' Press "Highlight with Claude" to have Claude mark them.':'');
+  toast(`Added ${added}, updated ${upd}`);
+  if(SAMPLE&&$('aiAuto').checked)aiMark(S.qs.filter(q=>!q.ai),false);
+};
+$('aiAll').onclick=()=>aiMark(S.qs.filter(q=>!q.ai),false);
+$('aiStop').onclick=()=>aiCtl&&aiCtl.abort();
+$('backupBtn').onclick=()=>{const txt=JSON.stringify({qs:S.qs});
+  const fallback=()=>{$('paste').value=txt;$('paste').select();$('addMsg').textContent='Backup text is in the box and selected. Press Ctrl+C to copy it.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{$('addMsg').textContent='Backup copied. Paste it somewhere safe, like a note.'},fallback)}catch(e){fallback()}};
+$('clearBtn').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){S={qs:[],idx:0,mode:S.mode,filter:'all',sample:false};save();render();b.textContent='Remove all';delete b.dataset.arm;$('addMsg').textContent='All questions removed.';return}
+  b.dataset.arm=1;b.textContent='Press again to remove all';setTimeout(()=>{b.textContent='Remove all';delete b.dataset.arm},3500)};
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape'&&S.focus&&!isTest()){S.focus=false;save();render();return}
+  if(e.target.closest('textarea,input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(S.mode==='exam'){const E=S.exam;if(!E||E.done)return;
+    if(e.key==='ArrowRight'){exGo(E.cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){exGo(E.cur-1);e.preventDefault()}
+    else if(/^[a-h]$/i.test(e.key))exPick(LET.indexOf(e.key.toUpperCase()));
+    else if(e.key==='f'||e.key==='F'){const q=exQ();if(q){E.flags[q.id]=!E.flags[q.id];save();render()}}
+    return}
+  if(S.mode==='prac'){const P=S.prac;if(!P||P.done)return;const q=pracQ();if(!q)return;
+    if(/^[a-h]$/i.test(e.key))pracPick(e.key.toUpperCase());
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();P.sub[q.id]?pracNext():pracSubmit()}
+    else if(e.key==='ArrowRight'&&P.sub[q.id]){e.preventDefault();pracNext()}
+    return}
+  if(S.mode==='list'){if(CS.view!=='play')return;
+    if(e.key==='ArrowRight'){playStep(1);e.preventDefault()}else if(e.key==='ArrowLeft'){playStep(-1);e.preventDefault()}else if(e.key===' '){playToggle();e.preventDefault()}
+    return}
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
+  else if(e.key===' '&&S.mode==='kw'){e.preventDefault();if(R.revealed&&R.picked.length)rate(R.right?'known':'again');else reveal()}
+  else if(/^[a-h]$/i.test(e.key)&&S.mode==='kw')kwPick(e.key.toUpperCase());
+  else if(e.key===' '&&S.mode==='recall'){reveal();e.preventDefault()}
+  else if(e.key==='1'&&(S.mode==='recall'||S.mode==='kw')&&R.revealed)rate('again');
+  else if(e.key==='2'&&(S.mode==='recall'||S.mode==='kw')&&R.revealed)rate('known');
+  else if(/^[a-h]$/i.test(e.key)&&S.mode!=='list'&&S.mode!=='kw')pick(e.key.toUpperCase());
+});
+seedHist();render();
+/* homelab: load the site's shared question bank (questions.json) for new visitors, and add new questions for returning ones */
+async function siteSync(){let j;try{const r=await fetch('questions.json',{cache:'no-cache'});if(!r.ok)return;j=await r.json()}catch(e){return}
+  const qs=(Array.isArray(j)?j:j&&j.qs||[]).filter(q=>q&&q.id&&q.text&&Array.isArray(q.opts));if(!qs.length)return;
+  const clean=q=>({on:[],off:[],vote:null,expl:'',topic:'',...q,status:'new',h:undefined});
+  if(S.sample){S={qs:qs.map(clean),idx:0,mode:'study',filter:'all'};save();render();toast(`Loaded ${qs.length} exam questions`);return}
+  const have=new Set(S.qs.map(q=>q.id)),add=qs.filter(q=>!have.has(q.id));
+  if(add.length){S.qs.push(...add.map(clean));save();render();toast(`Added ${add.length} new question${add.length>1?'s':''} from the site`)}}
+siteSync();
+try{if(!localStorage.getItem('highlight-recall-tour'))setTimeout(()=>tourOpen(0),350)}catch(e){}
+</script>
+
+
+
+</body></html>

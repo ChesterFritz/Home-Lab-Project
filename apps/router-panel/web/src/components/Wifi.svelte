@@ -7,6 +7,7 @@
   import Sheet from "./Sheet.svelte";
   import Switch from "./Switch.svelte";
   import Card from "./Card.svelte";
+  import NearbyNetworks from "./NearbyNetworks.svelte";
 
   let form = $state({});        // band -> { channel, width, power }
   let pw = $state({ "2g": "", "5g": "" });
@@ -40,6 +41,7 @@
     confirm = null;
     await load("wifi", true);
     reset();
+    load("neighbours");
   }
 
   function applyRadio(b) {
@@ -123,6 +125,8 @@
     <div class="h-96 rounded-input bg-paper-2" aria-busy="true"></div><div class="h-96 rounded-input bg-paper-2" aria-busy="true"></div>
   {/each}
 </div>
+
+<NearbyNetworks {busy} onswitch={(b, ch) => { form[b].channel = ch; applyRadio(b); }} />
 
 <Sheet open={!!confirm} title={confirm?.title} confirmLabel={confirm?.label} {busy}
        onconfirm={() => run(confirm.run)} oncancel={() => (confirm = null)}>

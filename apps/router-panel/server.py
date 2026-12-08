@@ -50,6 +50,16 @@ DEFAULTS = {
     # Pi Health (the homelab monitor) runs on the same Pi; its read-only API is shown
     # on the Homelab page.
     "homelab_url": "http://127.0.0.1:8090",
+    # Security watch: re-check the router this often (0 turns it off). Each run signs in
+    # for a few seconds, then signs out again if nobody is viewing the panel.
+    "watch_minutes": 15,
+    # Optional push notifications for the watch, e.g. "https://ntfy.sh/your-secret-topic".
+    "ntfy_url": "",
+    # The Pi running AdGuard; devices are expected to ask it for DNS.
+    "adguard_ip": "192.168.18.28",
+    # Internet speed test from the Pi against speed.cloudflare.com, every this many minutes
+    # (0 turns it off). One run moves roughly 100 MB.
+    "speedtest_minutes": 60,
 }
 
 WLAN = {"2g": "InternetGatewayDevice.LANDevice.1.WLANConfiguration.1",
@@ -277,6 +287,13 @@ class Router:
                     self.login()
                 try:
                     text = self._raw(path, "" if post else None)
+                except urllib.error.HTTPError as e:
+                    # A session the router dropped (someone else signed in) answers 403, not
+                    # the login page: sign in again instead of reporting the router as down.
+                    if e.code in (401, 403) and attempt == 0:
+                        self.logged_in = False
+                        continue
+                    raise RouterError(f"Router replied {e.code} {e.reason}")
                 except urllib.error.URLError as e:
                     raise RouterError(f"Router unreachable: {e.reason}")
                 if self._looks_logged_out(text):
@@ -421,8 +438,85 @@ def read_devices():
             "port": port, "online_for": online_for, "radio": radio.get(mac),
             "random_mac": int(mac[1], 16) & 2 == 2,
         }
+    found = vendors(list(devs))
+    for m, d in devs.items():
+        d["vendor"] = found.get(m)
     out = sorted(devs.values(), key=lambda x: (not x["online"], x["connection"], x["name"] or "~", x["ip"]))
     return out
+
+
+# ---------------------------------------------------------------- device makers (OUI)
+#
+# The first half of a MAC address names the maker. The IEEE's public list is fetched once to
+# the state folder and refreshed every 90 days; lookups read it only for prefixes not seen yet.
+# Phones on a private (random) address have no maker, by design.
+
+OUI_URL = "https://standards-oui.ieee.org/oui/oui.csv"
+OUI_PATH = os.path.join(STATE_DIR, "oui.csv")
+OUI_CACHE = {}
+OUI_LOCK = threading.Lock()
+VENDOR_ALIAS = {"hon hai": "Foxconn", "guangdong oppo": "OPPO", "vivo mobile": "vivo",
+                "huawei": "Huawei", "xiaomi": "Xiaomi", "samsung": "Samsung", "apple": "Apple",
+                "espressif": "Espressif", "tp-link": "TP-Link", "realme": "realme",
+                "amazon": "Amazon", "google": "Google", "sony": "Sony", "lg ": "LG", "intel": "Intel",
+                "liteon": "Lite-On", "azurewave": "AzureWave", "murata": "Murata", "valve": "Valve",
+                "nintendo": "Nintendo", "microsoft": "Microsoft", "tuya": "Tuya", "shenzhen bilian": "Bilian",
+                "texas instruments": "Texas Instruments", "raspberry": "Raspberry Pi", "xunlong": "Orange Pi"}
+
+
+def vendor_name(org):
+    org = org.strip()
+    if org.startswith("IEEE Registration") or not org:
+        return None  # a block shared by many small makers
+    org = re.sub(r"^(Hong Kong|Shenzhen|Shanghai|Beijing|Guangzhou|Hangzhou|Qingdao|Chongqing|Xiamen|Suzhou|Dongguan|Zhejiang|Jiangsu|Fujian|Wuhan|Nanjing|Chengdu|Tianjin)\s+", "", org, flags=re.I)
+    low = org.lower()
+    for k, v in VENDOR_ALIAS.items():
+        if low.startswith(k) or f" {k}" in f" {low}":
+            return v
+    name = re.split(r",|\b(?:Inc|Co|Corp|Corporation|Ltd|Limited|LLC|GmbH|S\.?A|AB|AG|Technolog(?:y|ies)|Electronics?|International|Communications?|Industrial|spol)\b",
+                    org, maxsplit=1, flags=re.I)[0].strip(" .,&")
+    name = " ".join(name.split()[:3]) or org
+    return name.title() if name.isupper() and len(name) > 4 else name
+
+
+def fetch_oui():
+    try:
+        if os.path.exists(OUI_PATH) and time.time() - os.path.getmtime(OUI_PATH) < 90 * 86400:
+            return
+        req = urllib.request.Request(OUI_URL, headers={"User-Agent": "router-panel"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read()
+        if b"MA-L" not in data[:200]:
+            raise ValueError("unexpected file")
+        os.makedirs(STATE_DIR, exist_ok=True)
+        with open(OUI_PATH + ".tmp", "wb") as f:
+            f.write(data)
+        os.replace(OUI_PATH + ".tmp", OUI_PATH)
+        with OUI_LOCK:
+            OUI_CACHE.clear()
+        CACHE.drop("devices")
+        print(f"maker list updated ({len(data) // 1024} KB)", flush=True)
+    except Exception as e:
+        print(f"maker list download failed: {e}", flush=True)
+
+
+def vendors(macs):
+    """{mac: maker or None} for real (not private) addresses."""
+    import csv
+    want = {m[:8].replace(":", "").upper() for m in macs if not int(m[1], 16) & 2}
+    with OUI_LOCK:
+        missing = want - set(OUI_CACHE)
+        if missing and os.path.exists(OUI_PATH):
+            try:
+                with open(OUI_PATH, newline="", encoding="utf-8", errors="replace") as f:
+                    for row in csv.reader(f):
+                        if len(row) > 2 and row[1] in missing:
+                            OUI_CACHE[row[1]] = vendor_name(row[2])
+            except OSError:
+                pass
+            for p in missing:
+                OUI_CACHE.setdefault(p, None)  # not listed: don't look again
+        return {m: OUI_CACHE.get(m[:8].replace(":", "").upper()) for m in macs if not int(m[1], 16) & 2}
 
 
 def read_wifi():
@@ -453,6 +547,70 @@ def read_wifi():
             "channel_choices": CHANNELS[band], "power_choices": POWERS,
         }
     return bands
+
+
+# ---------------------------------------------------------------- nearby Wi-Fi networks
+#
+# The router's own "query neighbours" scan (the stock page's Wi-Fi coverage tab): a read, it
+# changes nothing. A channel is crowded by the networks on it and, on 2.4 GHz, by those within
+# four channels either side, weighted by how strong they are here.
+
+NONDFS_5G = [36, 40, 44, 48]
+BLOCKS_5G = [[36, 40, 44, 48], [52, 56, 60, 64], [100, 104, 108, 112], [116, 120, 124, 128], [132, 136, 140]]
+
+
+def read_neighbours():
+    t = ROUTER.get("/html/amp/wlaninfo/getneighbourAPinfo.asp", post=True)
+    out = []
+    for r in parse_objects(t, "stNeighbourAP"):
+        if len(r) < 11:
+            continue
+        ch = as_int(r[4])
+        if not ch:
+            continue
+        out.append({"ssid": r[1], "bssid": r[2].lower(), "channel": ch, "rssi": as_int(r[5]),
+                    "band": "5g" if ch > 14 else "2g", "security": r[9], "standard": r[10]})
+    out.sort(key=lambda n: -(n["rssi"] or -100))
+    return out
+
+
+def _weight(rssi):
+    return max(0, (rssi if rssi is not None else -100) + 95)  # -95 dBm counts as nothing
+
+
+def _pair_40(c):
+    base = c if (c // 4) % 2 == 1 else c - 4  # 36+40, 44+48, 52+56, ...
+    return [base, base + 4]
+
+
+def crowding(nets, band, channel, width_mhz=20):
+    if band == "2g":
+        return sum(_weight(n["rssi"]) * max(0, 1 - abs(n["channel"] - channel) / 5)
+                   for n in nets if n["band"] == "2g")
+    block = next((b for b in BLOCKS_5G if channel in b), [channel]) if width_mhz >= 80 else \
+        [channel] if width_mhz <= 20 else _pair_40(channel)
+    return sum(_weight(n["rssi"]) for n in nets if n["band"] == "5g" and n["channel"] in block)
+
+
+def channel_advice(nets, wifi):
+    out = {}
+    for band, w in wifi.items():
+        cur = w.get("channel_in_use") or w.get("channel")
+        width = 80 if w["width"] in ("3", "4", "6") else 40 if w["width"] in ("0", "2") else 20
+        if band == "5g" and width >= 80:
+            width = 80
+        cands = [1, 6, 11] if band == "2g" else NONDFS_5G if width < 80 else [36, 52, 100, 116, 132]
+        scores = {c: round(crowding(nets, band, c, width), 1) for c in cands}
+        here = round(crowding(nets, band, cur, width), 1) if cur else None
+        best = min(scores, key=lambda c: (scores[c], c != cur, c >= 52, c))
+        same = [n for n in nets if n["band"] == band and
+                (abs(n["channel"] - cur) < 5 if band == "2g" else crowding([n], band, cur, width) > 0)] if cur else []
+        better = here is not None and best != cur and here - scores[best] >= 15
+        out[band] = {"channel": cur, "width_mhz": width, "here": here, "scores": scores,
+                     "overlapping": len(same), "strongest": max((n["rssi"] for n in same), default=None),
+                     "suggest": best if better else None,
+                     "suggest_dfs": bool(better and band == "5g" and best >= 52)}
+    return out
 
 
 def read_network():
@@ -486,6 +644,653 @@ def read_network():
         "admin_default_password": js_var(acct, "IsDefaultPwd") == "1",
         "auto_upgrade": js_var(fw, "AutoUpdateEnable") == "1",
     }
+
+
+# ---------------------------------------------------------------- security checks
+#
+# The list of checks follows Bastion (github.com/0xCodez/bastion, MIT), a desktop app that
+# looks for open doors into a home network. Bastion can only guess from a laptop; this panel
+# is signed in to the router, so it reads the real settings, and it runs on the always-on Pi,
+# so it can keep watching. Every check says what it saw. Nothing changes unless you press a fix.
+
+SEVERITY_WEIGHT = {"critical": 30, "high": 15, "medium": 8, "low": 3, "info": 0}
+
+
+def probe_ports(host, ports, timeout=1.5):
+    """TCP connect to each port in parallel: {port: "open" | "closed" | "filtered"}."""
+    import socket
+    out = {}
+
+    def one(p):
+        s = socket.socket()
+        s.settimeout(timeout)
+        try:
+            r = s.connect_ex((host, p))
+            out[p] = "open" if r == 0 else "closed" if r == 111 else "filtered"
+        except OSError:
+            out[p] = "filtered"
+        finally:
+            s.close()
+    threads = [threading.Thread(target=one, args=(p,)) for p in ports]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return out
+
+
+def read_security_settings():
+    """Router settings the other readers don't cover: TR-069, firewall, DoS, UPnP mappings."""
+    t = ROUTER.get("/html/ssmp/tr069/tr069.asp")
+    c = (parse_objects(t, "stCWMP") or [[]])[0]
+    acs = urlparse(c[5]).hostname if len(c) > 5 and c[5] else ""
+    fw = ROUTER.get("/html/bbsp/firewalllevel/firewalllevel.asp")
+    dos = ROUTER.get("/html/bbsp/Dos/Dos.asp")
+    d = (parse_objects(dos, "stDos") or [[]])[0]
+    names = ["SYN flood", "Ping replies", "ICMP redirect", "Land attack", "Smurf", "WinNuke",
+             "Ping sweep", "Fragment flood"]
+    up = ROUTER.get("/html/bbsp/upnp/upnp.asp")
+    maps = [{"enabled": m[0] == "1", "external": m[3], "internal": m[4], "protocol": m[5],
+             "to": m[6], "name": m[7] if len(m) > 7 else ""}
+            for m in parse_objects(up, "stUpnpPortMapping") if len(m) > 6]
+    return {
+        "tr069": {"enabled": len(c) > 1 and c[1] == "1", "acs_host": acs,
+                  "periodic": len(c) > 2 and c[2] == "1"},
+        "firewall": {"enabled": js_var(fw, "Tr181FltsecEnable") != "0",
+                     "level": js_var(fw, "FltsecLevelx") or js_var(fw, "Tr181FltsecLevelx") or ""},
+        "dos": {n: d[i + 1] == "1" for i, n in enumerate(names) if len(d) > i + 1},
+        "port_scan_block": js_var(dos, "PortScanEnable") == "1",
+        "upnp_mappings": maps,
+    }
+
+
+def private_ip(ip):
+    a = [as_int(x, -1) for x in (ip or "").split(".")]
+    return len(a) == 4 and (a[0] == 10 or (a[0] == 172 and 16 <= a[1] <= 31) or
+                            (a[0] == 192 and a[1] == 168) or (a[0] == 100 and 64 <= a[1] <= 127))
+
+
+def device_label(d):
+    hint = "" if re.match(r"(android-dhcp|MSFT|udhcp)", d.get("hint", "")) else d.get("hint", "")
+    return (d.get("name") or hint).replace("-", " ") or \
+        (f"{d['vendor']} device" if d.get("vendor") else None) or \
+        ("Private device" if d.get("random_mac") else d.get("ip") or d.get("mac"))
+
+
+def check(id, title, status, severity, summary, evidence=(), fix=(), action=None):
+    """status: ok | info | warn | risk. A fix is steps for you; an action is a button here."""
+    return {"id": id, "title": title, "status": status, "severity": severity, "summary": summary,
+            "evidence": list(evidence), "fix": list(fix), "action": action}
+
+
+def build_security():
+    sec = read_security_settings()
+    net = cached_network(force=True)
+    wifi = CACHE.get("wifi", 15, read_wifi)
+    devices = CACHE.get("devices", 8, read_devices)
+    wan = read_wan_cached()
+    host = urlparse(CFG["router_url"]).hostname
+    ports = probe_ports(host, [21, 22, 23, 80, 443, 7547])
+    checks = []
+
+    # 1. Provider remote management (TR-069)
+    tr = sec["tr069"]
+    if not tr["enabled"]:
+        checks.append(check("tr069", "Provider remote management (TR-069)", "ok", "high",
+                            "TR-069 is off, so nobody can reconfigure the router remotely.",
+                            [f"Port 7547 from your network: {ports[7547]}"]))
+    else:
+        ev = [f"Enabled, managed from {tr['acs_host'] or 'an unknown server'}"
+              + (" (a private address inside your ISP's network)" if private_ip(tr["acs_host"]) else ""),
+              f"Port 7547 from your network: {ports[7547]}"]
+        lan_open = ports[7547] == "open"
+        checks.append(check(
+            "tr069", "Provider remote management (TR-069)", "warn" if lan_open else "info",
+            "medium" if lan_open else "info",
+            ("Your ISP manages this router through TR-069. That is normal for an ISP router; "
+             "the risk is that whoever controls the ISP's server controls the router.")
+            + (" Its port also answers on your home network, which it shouldn't." if lan_open else
+               " Its port is closed on your home network."),
+            ev, ["Leave it on: Converge uses it to provision the fiber line, and turning it off can "
+                 "break the connection or be undone at the next update.",
+                 "If you ever need full control, put your own router behind this one."]))
+
+    # 2. UPnP
+    maps = sec["upnp_mappings"]
+    if net["upnp"]:
+        checks.append(check(
+            "upnp", "Automatic port opening (UPnP)", "warn", "medium",
+            "Any program on your network can open ports on the router without asking. "
+            "Malware uses this to let itself in.",
+            [f"UPnP is on, with {len(maps)} port{'s' if len(maps) != 1 else ''} opened by apps right now"]
+            + [f"{m['protocol']} {m['external']} → {m['to']}:{m['internal']} ({m['name'] or 'no name'})" for m in maps],
+            ["Turn UPnP off. Turn it back on only if a game reports strict NAT."],
+            {"label": "Turn UPnP off", "path": "/api/upnp", "body": {"enabled": False}}))
+    else:
+        checks.append(check("upnp", "Automatic port opening (UPnP)", "ok", "medium",
+                            "UPnP is off, so apps can't open ports on their own.", ["UPnP is off"]))
+
+    # 3. Port forwards
+    fwd = [f for f in net["port_forwards"] if f["enabled"]]
+    if fwd:
+        cg = wan.get("cgnat")
+        checks.append(check(
+            "port-forwards", "Port forwards", "info" if cg else "warn", "info" if cg else "medium",
+            ("These ports point at devices in your home. " +
+             ("Your ISP uses CGNAT, so they can't be reached from the internet right now." if cg else
+              "Your router has a public address, so anyone on the internet can reach them.")),
+            [f"{f['name'] or 'Unnamed'}: {f['protocol']} {f['external']} → {f['to']}:{f['internal']}" for f in fwd],
+            [] if cg else ["Remove forwards you no longer use. Keep the devices they point at updated."]))
+    else:
+        checks.append(check("port-forwards", "Port forwards", "ok", "medium",
+                            "No ports are forwarded into your home.", ["None set"]))
+
+    # 4. Remote shells on the router
+    shells = {21: "FTP", 22: "SSH", 23: "Telnet"}
+    open_shells = [n for p, n in shells.items() if ports[p] == "open"]
+    checks.append(check(
+        "router-shells", "Telnet, SSH and FTP on the router", "risk" if open_shells else "ok",
+        "high", (f"{', '.join(open_shells)} answer on the router. Telnet and FTP send passwords "
+                 "in plain text, and none of them is needed day to day." if open_shells else
+                 "None of these answer on your home network."),
+        [f"{n} (port {p}): {ports[p]}" for p, n in shells.items()],
+        ["Huawei routers hide these under Security → ONT Access Control (as superadmin). "
+         "Turn off Telnet, SSH and FTP for LAN and WAN."] if open_shells else []))
+
+    # 5. Admin page encryption
+    if ports[80] == "open" and ports[443] != "open":
+        checks.append(check(
+            "admin-http", "Router admin page encryption", "warn", "low",
+            "The router's admin page only works over plain HTTP, so its password crosses your "
+            "network unencrypted. Someone already on your Wi-Fi could capture it.",
+            [f"Port 80 (HTTP): {ports[80]}", f"Port 443 (HTTPS): {ports[443]}"],
+            ["This firmware has no HTTPS option, so keep the Wi-Fi password private and give "
+             "visitors a guest network if you add one.",
+             "This panel talks to the router over the same HTTP, but only from the Pi's cable."]))
+    else:
+        checks.append(check("admin-http", "Router admin page encryption", "ok", "low",
+                            "The admin page is served over HTTPS.",
+                            [f"Port 80: {ports[80]}", f"Port 443: {ports[443]}"]))
+
+    # 6. Admin password
+    checks.append(check(
+        "admin-password", "Router admin password", "risk" if net["admin_default_password"] else "ok",
+        "critical", "The router still uses its factory password, which is printed online for this model."
+        if net["admin_default_password"] else "The admin password has been changed from the factory one.",
+        ["The router reports a default password" if net["admin_default_password"] else
+         "The router reports a changed password"],
+        ["Change it under Settings → Router admin password."] if net["admin_default_password"] else []))
+
+    bands = [(b, w) for b, w in (("2g", wifi.get("2g")), ("5g", wifi.get("5g"))) if w and w["enabled"]]
+    label = {"2g": "2.4 GHz", "5g": "5 GHz"}
+
+    # 7. WPS
+    wps_on = [b for b, w in bands if w["wps"]]
+    checks.append(check(
+        "wps", "WPS pairing", "risk" if wps_on else "ok", "high",
+        "WPS lets a device join with a push of the button or an 8-digit PIN, and the PIN can be "
+        "guessed in hours." if wps_on else "WPS is off on every band.",
+        [f"{label[b]} “{w['ssid']}”: WPS {'on' if w['wps'] else 'off'}" for b, w in bands],
+        ["Turn WPS off. Join new devices with the Wi-Fi password instead."] if wps_on else [],
+        {"label": "Turn WPS off", "path": "/api/wifi/wps",
+         "body": [{"band": b, "enabled": False} for b in wps_on]} if wps_on else None))
+
+    # 8. Wi-Fi encryption
+    worst, ev = "ok", []
+    for b, w in bands:
+        s = w["security"]
+        st = "risk" if s in ("Open", "WEP") else "warn" if s.startswith("WPA/") else "ok"
+        worst = max(worst, st, key=["ok", "warn", "risk"].index)
+        ev.append(f"{label[b]} “{w['ssid']}”: {s}, protected management frames {'on' if w['pmf'] else 'off'}")
+    checks.append(check(
+        "wifi-security", "Wi-Fi encryption", worst,
+        "critical" if worst == "risk" else "medium",
+        {"ok": "Both networks use WPA2 encryption.",
+         "warn": "A network still allows the old WPA standard alongside WPA2, which weakens it.",
+         "risk": "A network is open or uses WEP, which anyone nearby can break."}[worst],
+        ev, [] if worst == "ok" else ["Set security to WPA2-PSK (AES) on the router's Wi-Fi page."]))
+
+    # 9. Location mapping
+    no_opt = [w["ssid"] for _, w in bands if not w["ssid"].lower().endswith("_nomap")]
+    checks.append(check(
+        "nomap", "Wi-Fi location mapping", "info" if no_opt else "ok", "info",
+        "Phones report the Wi-Fi names they see, so mapping services can place your network on a "
+        "map. Ending a name in _nomap asks Google to leave it out." if no_opt else
+        "Your network names opt out of location maps.",
+        [f"“{s}” has no _nomap ending" for s in no_opt],
+        ["Optional: rename to e.g. “HomeNet_nomap”. Every device will need to rejoin."] if no_opt else []))
+
+    # 10. Firewall and attack filters
+    f = sec["firewall"]
+    dos_on = [n for n, on in sec["dos"].items() if on]
+    checks.append(check(
+        "firewall", "Router firewall", "ok" if f["enabled"] else "risk", "high",
+        "The firewall is on." if f["enabled"] else "The router firewall is off.",
+        [f"Firewall: {'on' if f['enabled'] else 'off'}{', level ' + f['level'] if f['level'] else ''}",
+         f"Attack filters on: {', '.join(dos_on) or 'none'}",
+         f"Port scan blocking: {'on' if sec['port_scan_block'] else 'off'}"],
+        [] if f["enabled"] else ["Turn the firewall on under Security → Firewall Level."]))
+
+    # 11. Firmware updates
+    checks.append(check(
+        "firmware", "Firmware updates", "ok" if net["auto_upgrade"] else "info", "info",
+        "The router installs updates by itself." if net["auto_upgrade"] else
+        "Automatic updates are off; Converge pushes updates through TR-069 instead.",
+        [f"Automatic update: {'on' if net['auto_upgrade'] else 'off'}"]))
+
+    # 12. Devices you haven't marked as known
+    known = WATCH.known_macs()
+    new = [d for d in devices if d["mac"] not in known]
+    checks.append(check(
+        "unknown-devices", "Devices you haven't checked", "warn" if new else "ok", "medium",
+        f"{len(new)} device{'s' if len(new) != 1 else ''} joined since you last reviewed the list. "
+        "Make sure you recognise each one." if new else "Every device has been marked as yours.",
+        [f"{device_label(d)} · {d['ip']} · {d['mac']}{' (private address)' if d['random_mac'] else ''}"
+         f"{'' if d['online'] else ' · offline now'}" for d in new][:20],
+        ["Check each one on the Devices page. Change the Wi-Fi password if one isn't yours."] if new else [],
+        {"label": "These are all mine", "path": "/api/security/known",
+         "body": {"macs": [d["mac"] for d in new]}} if new else None))
+
+    # 13. Devices that skip the ad-blocking DNS
+    pi = CFG["adguard_ip"]
+    if not net["dns"] or net["dns"][0] != pi:
+        checks.append(check(
+            "dns-bypass", "Devices using AdGuard", "warn", "low",
+            "The router doesn't tell devices to use the AdGuard on your Pi, so ads and trackers "
+            "aren't blocked.", [f"DNS handed to devices: {', '.join(net['dns']) or 'the router itself'}"],
+            [f"Set the primary DNS to {pi} under Settings."]))
+    else:
+        try:
+            asked = {ip for ip, _ in adguard_lookups(3600)}
+            skip = [d for d in devices if d["online"] and d["ip"] not in asked and d["ip"] != pi
+                    and d["ip"] != host]
+            ev = [f"{device_label(d)} · {d['ip']}" for d in skip]
+            if len(net["dns"]) > 1:
+                ev.append(f"Backup DNS {net['dns'][1]} is also handed out, and some devices use it")
+            checks.append(check(
+                "dns-bypass", "Devices using AdGuard", "info" if skip else "ok", "low",
+                (f"{len(skip)} online device{'s' if len(skip) != 1 else ''} made no lookups through "
+                 "AdGuard in the last hour. They may be asleep, or they may use their own DNS "
+                 "(smart TVs and Chromecasts often do), which skips ad blocking.") if skip else
+                "Every online device looked something up through AdGuard in the last hour.",
+                ev, ["In AdGuard, add a rule or set the device's DNS by hand if one keeps skipping it."] if skip else []))
+        except RouterError as e:
+            checks.append(check("dns-bypass", "Devices using AdGuard", "info", "info",
+                                "Couldn't read the AdGuard query log.", [str(e)]))
+
+    # One line per check for the compact list.
+    on = lambda b: "on" if b else "off"
+    band_list = lambda bs: " and ".join(label[b] for b in bs)
+    secs = sorted({w["security"] for _, w in bands})
+    shorts = {
+        "tr069": ("On, run by your ISP · port closed here" if ports[7547] != "open" else "On · port open here")
+                 if tr["enabled"] else "Off",
+        "upnp": f"On · {len(maps)} port{'s' if len(maps) != 1 else ''} opened by apps" if net["upnp"] else "Off",
+        "port-forwards": (f"{len(fwd)} forward{'s' if len(fwd) != 1 else ''}"
+                          + (" · unreachable behind CGNAT" if wan.get("cgnat") else " · reachable from the internet"))
+                         if fwd else "None",
+        "router-shells": f"Open: {', '.join(open_shells)}" if open_shells else "All closed",
+        "admin-http": "Plain HTTP only" if ports[80] == "open" and ports[443] != "open" else "HTTPS",
+        "admin-password": "Factory default" if net["admin_default_password"] else "Changed from default",
+        "wps": f"On for {band_list(wps_on)}" if wps_on else "Off",
+        "wifi-security": " / ".join(secs) + (" on both bands" if len(secs) == 1 and len(bands) > 1 else ""),
+        "nomap": f"{len(no_opt)} name{'s' if len(no_opt) != 1 else ''} not opted out" if no_opt else "Opted out",
+        "firewall": f"{on(f['enabled']).capitalize()}{' · ' + f['level'] if f['level'] else ''}",
+        "firmware": "Automatic" if net["auto_upgrade"] else "Manual",
+        "unknown-devices": f"{len(new)} to review" if new else f"All {len(devices)} marked as yours",
+    }
+    for c in checks:
+        c["short"] = shorts.get(c["id"]) or (c["evidence"][0] if c["evidence"] else "")
+    dns_c = next(c for c in checks if c["id"] == "dns-bypass")
+    if dns_c["id"] == "dns-bypass" and dns_c["status"] == "info" and dns_c["severity"] == "low":
+        n_skip = sum(1 for e in dns_c["evidence"] if "·" in e)
+        dns_c["short"] = f"{n_skip} device{'s' if n_skip != 1 else ''} skipped it this hour"
+    elif dns_c["status"] == "ok":
+        dns_c["short"] = "Every online device uses it"
+    elif dns_c["status"] == "warn":
+        dns_c["short"] = "Not handed to devices"
+
+    score = 100
+    for c in checks:
+        w = SEVERITY_WEIGHT.get(c["severity"], 0)
+        score -= w if c["status"] == "risk" else w / 2 if c["status"] == "warn" else 0
+    order = {"risk": 0, "warn": 1, "info": 2, "ok": 3}
+    checks.sort(key=lambda c: (order[c["status"]], -SEVERITY_WEIGHT.get(c["severity"], 0)))
+    return {"time": int(time.time()), "score": max(0, min(100, round(score))), "checks": checks,
+            "devices_seen": len(devices)}
+
+
+# ---------------------------------------------------------------- security watch
+
+def notify(title, detail, priority="default", tags=""):
+    url = CFG.get("ntfy_url")
+    if not url:
+        return
+
+    def send():
+        try:
+            req = urllib.request.Request(url, data=detail.encode(), headers={
+                "Title": f"Home network: {title}".encode("utf-8").decode("latin-1", "ignore"),
+                "Priority": priority, "Tags": tags})
+            urllib.request.urlopen(req, timeout=10).read()
+        except Exception as ex:
+            print(f"ntfy failed: {ex}", flush=True)
+    threading.Thread(target=send, daemon=True).start()
+
+
+class Watch:
+    """Re-runs the security checks on a timer and reports what changed: a new device, or a
+    check that got worse or better. The first run remembers every current device as known."""
+
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        self.known = {}       # mac -> {"name", "first_seen"}
+        self.status = {}      # check id -> last status
+        self.events = deque(maxlen=150)
+        self.last_run = 0
+        self.last_error = ""
+        try:
+            with open(path) as f:
+                d = json.load(f)
+            self.known, self.status = d.get("known", {}), d.get("status", {})
+            self.events.extend(d.get("events", []))
+            self.last_run = d.get("last_run", 0)
+        except (OSError, ValueError):
+            pass
+
+    def known_macs(self):
+        with self.lock:
+            return set(self.known)
+
+    def save(self):
+        try:
+            os.makedirs(STATE_DIR, exist_ok=True)
+            with self.lock:
+                data = {"known": self.known, "status": self.status, "events": list(self.events),
+                        "last_run": self.last_run}
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(data, f)
+            os.replace(tmp, self.path)
+        except OSError as e:
+            print(f"could not save watch state: {e}", flush=True)
+
+    def event(self, kind, title, detail="", notify_=True):
+        e = {"t": int(time.time()), "kind": kind, "title": title, "detail": detail}
+        with self.lock:
+            self.events.appendleft(e)
+        if notify_:
+            notify(title, detail or title, {"new-device": "high", "worse": "high", "better": "low"}.get(kind, "default"),
+                   {"new-device": "bust_in_silhouette", "worse": "warning", "better": "white_check_mark"}.get(kind, ""))
+
+    def mark_known(self, macs):
+        devs = {d["mac"]: d for d in CACHE.get("devices", 8, read_devices)}
+        now = int(time.time())
+        with self.lock:
+            for m in macs:
+                m = str(m).lower()
+                if re.fullmatch(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", m):
+                    self.known.setdefault(m, {"name": device_label(devs.get(m, {"mac": m})), "first_seen": now})
+        self.save()
+
+    def run(self):
+        """One pass. Returns the fresh security report."""
+        first = not self.last_run
+        devices = CACHE.get("devices", 8, read_devices)
+        now = int(time.time())
+        if first:
+            with self.lock:
+                for d in devices:
+                    self.known.setdefault(d["mac"], {"name": device_label(d), "first_seen": now})
+            self.event("start", "Watch started",
+                       f"Remembered {len(devices)} devices as yours. From now on, new ones are reported.", False)
+        report = build_security()
+        if not first:
+            reported = {e.get("mac") for e in self.events if e.get("kind") == "new-device"}
+            for d in devices:
+                if d["mac"] not in self.known and d["mac"] not in reported:
+                    e = {"t": now, "kind": "new-device", "mac": d["mac"],
+                         "title": f"New device: {device_label(d)}",
+                         "detail": f"{d['ip']} · {d['mac']} · {d['connection'].upper()}"
+                                   f"{' · private address' if d['random_mac'] else ''}"}
+                    with self.lock:
+                        self.events.appendleft(e)
+                    notify(e["title"], e["detail"], "high", "bust_in_silhouette")
+        rank = {"ok": 0, "info": 1, "warn": 2, "risk": 3}
+        for c in report["checks"]:
+            if c["id"] == "unknown-devices":
+                continue  # reported per device above
+            before = self.status.get(c["id"])
+            if before and not first and rank[c["status"]] != rank.get(before, 0):
+                worse = rank[c["status"]] > rank.get(before, 0)
+                if worse and c["status"] in ("warn", "risk"):
+                    self.event("worse", f"{c['title']}: needs a look", c["summary"])
+                elif not worse and before in ("warn", "risk"):
+                    self.event("better", f"{c['title']}: fixed", c["summary"])
+            self.status[c["id"]] = c["status"]
+        self.last_run, self.last_error = now, ""
+        self.save()
+        return report
+
+    def snapshot(self):
+        with self.lock:
+            return {"minutes": CFG["watch_minutes"], "last_run": self.last_run,
+                    "last_error": self.last_error, "notifications": bool(CFG.get("ntfy_url")),
+                    "known": len(self.known), "events": list(self.events)[:40]}
+
+
+WATCH = Watch(os.path.join(STATE_DIR, "watch.json"))
+
+
+def security_report(fresh=False):
+    if fresh:
+        CACHE.drop("security")
+    return CACHE.get("security", 300, WATCH.run)
+
+
+def watch_loop():
+    time.sleep(30)  # let the panel settle after a restart
+    while True:
+        mins = CFG.get("watch_minutes") or 0
+        if mins > 0 and time.time() - WATCH.last_run >= mins * 60 - 5:
+            try:
+                CACHE.drop("security")
+                CACHE.get("security", 300, WATCH.run)
+            except Exception as e:  # e.g. someone is signed in to the stock router page
+                WATCH.last_error = str(e)
+                print(f"watch: {e}", flush=True)
+            # Give the router's single admin session back right away if nobody is viewing.
+            if time.time() - LAST_VIEW[0] > 60:
+                ROUTER.logout()
+        time.sleep(60)
+
+
+def mark_known(body):
+    macs = body.get("macs") or []
+    if not isinstance(macs, list) or len(macs) > 200:
+        raise ValueError("macs must be a list")
+    WATCH.mark_known(macs)
+    CACHE.drop("security")
+    return {"ok": True, "note": f"Marked {len(macs)} device{'s' if len(macs) != 1 else ''} as yours."}
+
+
+# ---------------------------------------------------------------- speed tests
+#
+# The Pi measures the internet on a timer against Cloudflare's public speed endpoints, the
+# same ones Bastion and speed.cloudflare.com use. The Pi's own port is 100 Mbps, so download
+# and upload readings top out near 94 Mbps; ping and jitter are not limited by it.
+
+SPEED_HOST = "speed.cloudflare.com"
+SPEED_UA = {"User-Agent": "router-panel-speedtest"}
+
+
+def _speed_conn():
+    import http.client
+    import ssl
+    return http.client.HTTPSConnection(SPEED_HOST, timeout=15, context=ssl.create_default_context())
+
+
+def _latency(n=12):
+    c = _speed_conn()
+    rtts, colo = [], ""
+    try:
+        for i in range(n):
+            t = time.perf_counter()
+            c.request("GET", "/__down?bytes=0", headers=SPEED_UA)
+            r = c.getresponse()
+            r.read()
+            if r.status == 429:
+                raise RouterError("Cloudflare is rate-limiting speed tests right now (HTTP 429)")
+            ms = (time.perf_counter() - t) * 1000
+            m = re.search(r"dur=([\d.]+)", r.getheader("server-timing") or "")
+            ms -= float(m.group(1)) if m else 0  # time spent inside Cloudflare's server
+            ray = re.search(r"-([A-Z]{3})$", r.getheader("cf-ray") or "")
+            colo = colo or (ray.group(1) if ray else "")
+            if i:  # the first request includes the TLS handshake
+                rtts.append(max(0.1, ms))
+    finally:
+        c.close()
+    rtts.sort()
+    diffs = [abs(a - b) for a, b in zip(rtts, rtts[1:])]
+    return rtts[len(rtts) // 2], sum(diffs) / len(diffs) if diffs else 0, colo
+
+
+def _throughput(upload, streams=3, seconds=6):
+    """Bytes moved by `streams` parallel connections in `seconds`, as Mbps."""
+    total = [0]
+    lock = threading.Lock()
+    start = time.perf_counter()
+    deadline = start + seconds
+    body = os.urandom(2_000_000) if upload else None
+    errors = []
+
+    def worker():
+        c = _speed_conn()
+        try:
+            while time.perf_counter() < deadline:
+                if upload:
+                    c.request("POST", "/__up", body=body, headers=dict(SPEED_UA, **{"Content-Type": "application/octet-stream"}))
+                    r = c.getresponse()
+                    r.read()
+                    if r.status != 200:
+                        raise RouterError(f"upload refused (HTTP {r.status})")
+                    with lock:
+                        total[0] += len(body)
+                else:
+                    c.request("GET", "/__down?bytes=10000000", headers=SPEED_UA)
+                    r = c.getresponse()
+                    if r.status != 200:
+                        raise RouterError(f"download refused (HTTP {r.status})")
+                    while time.perf_counter() < deadline:
+                        b = r.read(65536)
+                        if not b:
+                            break
+                        with lock:
+                            total[0] += len(b)
+                    else:
+                        break  # deadline hit mid-download; drop the connection
+        except Exception as e:
+            errors.append(str(e))
+        finally:
+            c.close()
+    threads = [threading.Thread(target=worker, daemon=True) for _ in range(streams)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(seconds + 20)
+    elapsed = max(0.1, min(time.perf_counter(), deadline) - start)
+    if not total[0] and errors:
+        raise RouterError(errors[0])
+    return total[0] * 8 / elapsed / 1e6, total[0]
+
+
+def link_mbps():
+    """Speed of the Pi's wired port (the ceiling for any test run from here)."""
+    try:
+        with open("/proc/net/route") as f:
+            iface = next(l.split()[0] for l in f.readlines()[1:] if l.split()[1] == "00000000")
+        with open(f"/sys/class/net/{iface}/speed") as f:
+            v = int(f.read())
+        return v if v > 0 else None
+    except (OSError, StopIteration, ValueError):
+        return None
+
+
+class Speed:
+    KEEP = 24 * 31 * 2  # a month at the fastest sensible schedule
+
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        self.running = False
+        self.last_error = ""
+        try:
+            with open(path) as f:
+                self.hist = json.load(f)[-self.KEEP:]
+        except (OSError, ValueError):
+            self.hist = []
+
+    def start(self, manual=False):
+        with self.lock:
+            if self.running:
+                return False
+            if manual and self.hist and time.time() - self.hist[-1]["t"] < 120:
+                raise ValueError("A test ran less than 2 minutes ago. Try again shortly.")
+            self.running = True
+        threading.Thread(target=self._run, args=(manual,), daemon=True).start()
+        return True
+
+    def _run(self, manual):
+        try:
+            ping, jitter, colo = _latency()
+            down, db = _throughput(False)
+            up, ub = _throughput(True)
+            row = {"t": int(time.time()), "down": round(down, 1), "up": round(up, 1),
+                   "ping": round(ping, 1), "jitter": round(jitter, 1), "server": colo,
+                   "mb": round((db + ub) / 1e6), "link": link_mbps(), "manual": manual}
+            with self.lock:
+                self.hist.append(row)
+                self.hist = self.hist[-self.KEEP:]
+                self.last_error = ""
+            os.makedirs(STATE_DIR, exist_ok=True)
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(self.hist, f)
+            os.replace(tmp, self.path)
+            print(f"speed test: {row['down']} down / {row['up']} up Mbps, {row['ping']} ms", flush=True)
+        except Exception as e:
+            self.last_error = str(e) if isinstance(e, RouterError) else f"{type(e).__name__}: {e}"
+            print(f"speed test failed: {self.last_error}", flush=True)
+        finally:
+            with self.lock:
+                self.running = False
+                self.last_try = time.time()
+
+    def snapshot(self, days=30):
+        since = time.time() - days * 86400
+        with self.lock:
+            return {"history": [r for r in self.hist if r["t"] >= since], "running": self.running,
+                    "minutes": CFG.get("speedtest_minutes") or 0, "last_error": self.last_error,
+                    "link": link_mbps(), "server_time": int(time.time())}
+
+
+SPEED = Speed(os.path.join(STATE_DIR, "speed.json"))
+
+
+def speed_loop():
+    time.sleep(90)  # not in the same minute as the watch's first run
+    while True:
+        mins = CFG.get("speedtest_minutes") or 0
+        last = max(SPEED.hist[-1]["t"] if SPEED.hist else 0, getattr(SPEED, "last_try", 0))
+        if mins > 0 and time.time() - last >= mins * 60 - 5:
+            SPEED.start()
+        time.sleep(60)
+
+
+def run_speedtest(_body):
+    SPEED.start(manual=True)
+    return {"ok": True, "note": "Speed test started. It takes about 20 seconds."}
 
 
 # ---------------------------------------------------------------- homelab (Pi Health)
@@ -562,7 +1367,8 @@ def app_for(host):
     return None
 
 
-def read_apps(window=3600):
+def adguard_lookups(window=3600):
+    """(ip, host) for each DNS lookup home devices made through AdGuard in the last `window` s."""
     import subprocess
     from datetime import datetime
     try:
@@ -570,23 +1376,29 @@ def read_apps(window=3600):
     except (OSError, subprocess.TimeoutExpired) as e:
         raise RouterError(f"AdGuard query log unreadable ({e})")
     since = time.time() - window
-    count, who = {}, {}
+    out = []
     for line in raw.splitlines()[1:]:  # the first line may be cut in half
         try:
             e = json.loads(line)
         except ValueError:
             continue
         ip = e.get("IP", "")
-        if not ip.startswith("192.168.") or ip == "192.168.18.28":  # home devices only, not the Pi itself
-            continue
-        a = app_for(e.get("QH", ""))
-        if not a:
+        if not ip.startswith("192.168.") or ip == CFG["adguard_ip"]:  # home devices only, not the Pi itself
             continue
         try:
             t = datetime.fromisoformat(e["T"][:26].rstrip("Z") + "+00:00").timestamp()
         except (KeyError, ValueError):
             continue
-        if t < since:
+        if t >= since:
+            out.append((ip, e.get("QH", "")))
+    return out
+
+
+def read_apps(window=3600):
+    count, who = {}, {}
+    for ip, host in adguard_lookups(window):
+        a = app_for(host)
+        if not a:
             continue
         count[a] = count.get(a, 0) + 1
         who.setdefault(a, {}).setdefault(ip, 0)
@@ -855,7 +1667,7 @@ ACTIONS = {
     "/api/wifi/radio": change_radio, "/api/wifi/wps": change_wps,
     "/api/wifi/password": change_wifi_password, "/api/upnp": change_upnp,
     "/api/dns": change_dns, "/api/admin-password": change_admin_password,
-    "/api/reboot": reboot,
+    "/api/reboot": reboot, "/api/security/known": mark_known, "/api/speed/run": run_speedtest,
 }
 
 
@@ -984,6 +1796,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, CACHE.get("hl-" + rng, 5, lambda: homelab(f"/api/history?range={rng}")))
             elif path == "/api/apps":
                 out = CACHE.get("apps", 60, read_apps)
+            elif path == "/api/security":
+                out = dict(security_report(fresh), watch=WATCH.snapshot())
+            elif path == "/api/neighbours":
+                if fresh:
+                    CACHE.drop("neighbours")
+                nets = CACHE.get("neighbours", 300, read_neighbours)
+                out = {"networks": nets, "advice": channel_advice(nets, CACHE.get("wifi", 15, read_wifi)),
+                       "time": int(CACHE.data.get("neighbours", (time.time(),))[0])}
+            elif path == "/api/speed":
+                out = SPEED.snapshot()
             elif path == "/api/traffic":
                 out = {"traffic": TRAFFIC.snapshot()}
             else:
@@ -1033,7 +1855,7 @@ class Handler(BaseHTTPRequestHandler):
         LAST_VIEW[0] = time.time()
         try:
             res = fn(body)
-            CACHE.drop("wifi", "devices")
+            CACHE.drop("wifi", "devices", "security")
             print(f"change {path} -> {res.get('ok')}", flush=True)
             return self._send(200, res)
         except ValueError as e:
@@ -1056,12 +1878,20 @@ def main():
         return
     if "--check" in sys.argv:  # one-shot read test against the router
         for name, fn in [("system", read_system), ("fiber", read_fiber), ("wan", read_wan),
-                         ("wifi", read_wifi), ("devices", read_devices), ("network", read_network)]:
+                         ("wifi", read_wifi), ("devices", read_devices), ("network", read_network),
+                         ("security", build_security)]:
             print(f"== {name}")
             print(json.dumps(fn(), indent=1)[:1500])
         ROUTER.logout()
         return
+    # systemctl stop/restart sends SIGTERM; exit through `finally` so the router session is
+    # released. Otherwise the router keeps it open for a minute or two and refuses the next sign-in.
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     threading.Thread(target=background, daemon=True).start()
+    threading.Thread(target=watch_loop, daemon=True).start()
+    threading.Thread(target=speed_loop, daemon=True).start()
+    threading.Thread(target=fetch_oui, daemon=True).start()
     srv = ThreadingHTTPServer((CFG["bind"], int(CFG["port"])), Handler)
     print(f"Router Panel on http://{CFG['bind']}:{CFG['port']}", flush=True)
     try:
