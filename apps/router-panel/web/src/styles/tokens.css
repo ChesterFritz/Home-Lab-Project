@@ -1,45 +1,69 @@
-/* The Home Network: a front page for the house. Night (dark, the default) and Paper (light).
-   Words and figures in Archivo, the figures condensed; small print in IBM Plex Mono.
-   One red for live things (the ticker tag, the traffic line, focus, the primary action).
-   Bands keep their own colours: 5 GHz teal, 2.4 GHz orange, cable gold. */
+/* Hearth: a warm, friendly home screen for the network. Mac-style structure (sidebar, grouped
+   lists, quiet cards) with soft pastel tiles. Light is cream; dark is a deep forest green, never
+   black. Words in Figtree, headings and big figures in Bricolage Grotesque.
+   Bands keep their own colours: 5 GHz blue, 2.4 GHz amber, cable gold. */
 :root {
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif; --font-body: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Figtree Variable", "Figtree", system-ui, sans-serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
-  --radius-card: 0px; --radius-input: 8px; --radius-pill: 999px;
-  --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 700;
+  --radius-card: 20px; --radius-input: 12px; --radius-pill: 999px;
+  --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 800;
 
-  /* paper */
+  /* cream (light) */
   color-scheme: light;
-  --color-paper: #f1eee6; --color-paper-2: #e9e5db; --color-paper-3: #e1dcd0;
-  --color-canvas: var(--color-paper); --color-surface: #f7f5ef; --color-key-face: #f7f5ef;
-  --color-ink: #121110; --color-ink-2: #34312c; --color-muted: #69645b;
-  --color-rule: #cfc9bc; --color-rule-2: #b9b2a3;
-  --color-accent: #c42d16; --color-accent-2: #e5381f; --color-accent-wash: #f6dcd4; --color-accent-deep: #9a2210; --color-accent-ink: #fbf8f2; --color-focus: #c42d16;
-  --color-error: #c42d16; --color-error-wash: #f6dcd4; --color-error-deep: #8a1d0c; --color-success: #1f7a4a;
-  --color-line-5g: #0f9488; --color-line-2g: #e06d1f; --color-line-lan: #b8901c;
-  --color-down: #e5381f; --color-up: #121110;
-  --color-live: #e5381f; --color-live-ink: #fff8f4;
-  /* the 3D stage sits on the page in both modes */
-  --color-graphite: var(--color-paper); --color-graphite-2: var(--color-rule); --color-graphite-ink: var(--color-ink); --color-graphite-muted: var(--color-muted);
-  --color-down-board: #e5381f; --color-up-board: var(--color-ink);
-  --color-hud: #e1dcd0; --color-hud-on: #f7f5ef; --color-grid-line: #e4e0d6;
-  --shadow-panel: none; --shadow-pop: 0 14px 34px -14px rgb(18 17 16 / 0.3);
+  --color-paper: #f4efe7; --color-paper-2: #efe8dc; --color-paper-3: #e8e0d2;
+  --color-canvas: var(--color-paper); --color-surface: #fffdf8; --color-key-face: #fffdf8;
+  --color-side: #ebe4d8; --color-side-on: #ddd3c2;
+  --color-ink: #22201c; --color-ink-2: #47423a; --color-muted: #7d7568;
+  --color-rule: #ece5d9; --color-rule-2: #d9cfbf;
+  --color-forest: #264233; --color-forest-ink: #eef5ec;
+  --color-accent: #264233; --color-accent-2: #31543f; --color-accent-wash: #d5e6d3; --color-accent-deep: #2f6b45; --color-accent-ink: #eef5ec; --color-focus: #2f6b45;
+  --color-link: #2f6b45;
+  --color-error: #c2462f; --color-error-wash: #f6d9cf; --color-error-deep: #8e2c18; --color-success: #2f7d4b; --color-warn: #c77a12;
+  --color-line-5g: #3a78c2; --color-line-2g: #e08a1e; --color-line-lan: #b8901c;
+  --color-down: #2f6b45; --color-up: #e08a1e;
+  --color-live: #3b9a5e; --color-live-ink: #ffffff;
+  /* pastel tiles: a background and the ink that sits on it */
+  --color-sage: #d5e6d3; --color-sage-ink: #2f6b45;
+  --color-butter: #f5e4a8; --color-butter-ink: #735400;
+  --color-peach: #f6d0bb; --color-peach-ink: #963f17;
+  --color-sky: #d2e3f1; --color-sky-ink: #1f4f78;
+  --color-clay: #e7ddce; --color-clay-ink: #5a5145;
+  /* the 3D stage */
+  --color-graphite: var(--color-surface); --color-graphite-2: var(--color-rule); --color-graphite-ink: var(--color-ink); --color-graphite-muted: var(--color-muted);
+  --color-down-board: #2f6b45; --color-up-board: #e08a1e;
+  --color-hud: var(--color-paper-3); --color-hud-on: var(--color-surface); --color-grid-line: #ece5d9;
+  --shadow-panel: 0 0 0 1px var(--color-rule); --shadow-pop: 0 18px 40px -18px rgb(60 40 10 / 0.35);
 }
 :root[data-mode="dark"] {
+  /* Dark "Hearth", built in OKLCH. One low-chroma green base (hue 162) for every surface, stepped by
+   * lightness so cards lift off the page; mint is kept for live and positive things only; the
+   * pastel tiles share one lightness and chroma and differ only in hue, so they read as a family;
+   * amber and coral sit opposite the green as the attention colours. */
   color-scheme: dark;
-  --color-paper: #0f0f0e; --color-paper-2: #161615; --color-paper-3: #1d1c1a;
-  --color-surface: #141413; --color-key-face: #1d1c1a;
-  --color-ink: #efebe2; --color-ink-2: #cfcac0; --color-muted: #8f8a80;
-  --color-rule: #3a3834; --color-rule-2: #4a4741;
-  --color-accent: #ff5a3c; --color-accent-2: #ff7a5f; --color-accent-wash: #2a1410; --color-accent-deep: #ffb2a1; --color-accent-ink: #160806; --color-focus: #ff5a3c;
-  --color-error: #ff5a3c; --color-error-wash: #2a1410; --color-error-deep: #ffb2a1; --color-success: #4fd08a;
-  --color-line-5g: #19b3a6; --color-line-2g: #ff8a3d; --color-line-lan: #d9b23a;
-  --color-down: #e5381f; --color-up: #efebe2;
-  --color-down-board: #ff5a3c; --color-up-board: var(--color-ink);
-  --color-hud: #1d1c1a; --color-hud-on: #34322e; --color-grid-line: #1a1918;
-  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --color-paper: #0e1a14; --color-paper-2: #13211a; --color-paper-3: #202f27;
+  --color-canvas: var(--color-paper); --color-surface: #16241d; --color-key-face: #202f27;
+  --color-side: #0b1611; --color-side-on: #1c2f26;
+  --color-ink: #edf1ec; --color-ink-2: #ccd3cc; --color-muted: #9da89f;
+  --color-rule: #27362e; --color-rule-2: #35463d;
+  --color-forest: #134b30; --color-forest-ink: #e7f7e9;
+  --color-accent: #8ee0ab; --color-accent-2: #abedc1; --color-accent-wash: #1d3c29; --color-accent-deep: #8ee0ab; --color-accent-ink: #072013; --color-focus: #8ee0ab;
+  --color-link: #8ee0ab;
+  --color-error: #ef816b; --color-error-wash: #462620; --color-error-deep: #fbc1b5; --color-success: #78d694; --color-warn: #f2b95a;
+  --color-line-5g: #79b8ed; --color-line-2g: #f2a359; --color-line-lan: #dcc363;
+  --color-down: #8ee0ab; --color-up: #f2b95a;
+  --color-live: #78d694; --color-live-ink: #072013;
+  --color-sage: #1d3c29; --color-sage-ink: #a8eabe;
+  --color-butter: #413516; --color-butter-ink: #f6dd90;
+  --color-peach: #4b2d1f; --color-peach-ink: #ffc8aa;
+  --color-sky: #1a374b; --color-sky-ink: #addfff;
+  --color-clay: #3c342a; --color-clay-ink: #e1d6c6;
+  --color-down-board: #8ee0ab; --color-up-board: #f2b95a;
+  --color-grid-line: #202f27;
+  --shadow-panel: 0 0 0 1px var(--color-rule), 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-pop: 0 18px 44px -16px rgb(0 0 0 / 0.6);
 }

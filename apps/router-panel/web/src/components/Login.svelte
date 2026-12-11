@@ -23,10 +23,11 @@
 
 <main class="grid min-h-dvh place-items-center px-4 py-10">
   <form class="box w-full max-w-sm overflow-hidden" onsubmit={submit}>
-    <div class="double-rule mx-5 pb-3 pt-5 text-center">
-      <h1 class="cond mx-auto text-5xl">The Home Network</h1>
+    <div class="flex items-center gap-3 px-6 pt-6">
+      <img src="icon.svg" alt="" width="44" height="44" class="size-11 rounded-[14px]" />
+      <h1 class="text-[1.75rem]">Home Network</h1>
     </div>
-    <div class="p-5">
+    <div class="p-6 pt-4">
       {#if setupNeeded}
         <p class="text-sm leading-relaxed text-ink-2">No panel password is set yet. On the Pi, run
           <code class="rounded bg-paper-3 px-1 font-mono text-[13px]">python3 /opt/router-panel/server.py --set-password</code>.</p>

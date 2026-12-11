@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { RefreshCw, Bell, BellOff, ChevronDown } from "@lucide/svelte";
+  import AskClaude from "./AskClaude.svelte";
   import { post } from "../lib/api.js";
   import { app, load, toast } from "../lib/store.svelte.js";
   import { ago } from "../lib/format.js";
@@ -33,6 +34,8 @@
     "new-device": { label: "New device", dot: "bg-line-2g" },
     worse: { label: "Needs a look", dot: "bg-error" },
     better: { label: "Fixed", dot: "bg-success" },
+    opening: { label: "Port opened", dot: "bg-error" },
+    closed: { label: "Port closed", dot: "bg-success" },
     start: { label: "Started", dot: "bg-muted" },
   };
 
@@ -64,8 +67,22 @@
     busy = "";
   }
 
+  let testing = $state(false);
+  async function testPush() {
+    testing = true;
+    try {
+      const r = await post("/api/notify/test");
+      toast(r.note);
+    } catch (e) {
+      toast(e.message, "error");
+    }
+    testing = false;
+  }
+
   const when = (t) => new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const pad = (i) => String(i + 1).padStart(2, "0");
+  // "4m ago" -> ["4m", "ago"]; "just now" -> ["now", "just ran"].
+  const lastRun = (t) => { if (!t) return ["–", ""]; const a = ago(t); return a.endsWith(" ago") ? [a.slice(0, -4), "ago"] : ["now", "just ran"]; };
 </script>
 
 <!-- What was seen, the steps, and the button: shared by the open cards and the expanded rows. -->
@@ -113,11 +130,11 @@
 {/snippet}
 
 <!-- The verdict: score, one sentence, and a strip with one cell per check. -->
-<section class="grid gap-x-10 gap-y-6 border-b border-rule pb-7 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-end" aria-label="Summary">
+<section class={["tile grid gap-x-10 gap-y-6 p-6 sm:p-7 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-end", fix.some((c) => c.status === "risk") ? "tile-peach" : "tile-sage"]} aria-label="Summary">
   <div>
-    <p class="kicker">Security score</p>
-    <p class="fig mt-2 text-[clamp(5rem,13vw,8.5rem)]" aria-label={s ? `${s.score} out of 100` : "Loading"}>
-      {s?.score ?? "–"}<span class="ml-1 text-[0.32em] text-muted">/100</span>
+    <p class="text-[14px] font-semibold">Safety score</p>
+    <p class="fig mt-2 text-[clamp(4.5rem,11vw,7rem)]" aria-label={s ? `${s.score} out of 100` : "Loading"}>
+      {s?.score ?? "–"}<span class="ml-1 text-[0.3em] opacity-70">/100</span>
     </p>
   </div>
   <div class="min-w-0 lg:pb-2">
@@ -136,17 +153,20 @@
     {/if}
   </div>
   <div class="flex flex-col items-start gap-2 lg:items-end lg:pb-2">
-    <button type="button" class="btn" onclick={checkAgain} disabled={checking}>
+    <button type="button" class="btn border-transparent bg-surface" onclick={checkAgain} disabled={checking}>
       <RefreshCw size={16} class={checking ? "animate-spin" : ""} aria-hidden="true" />{checking ? "Checking…" : "Check again"}
     </button>
     <p class="kicker" role="status">{checking ? "Probing the router, about ten seconds" : s ? `Checked ${ago(s.time)} · read only` : ""}</p>
   </div>
 </section>
 
+<AskClaude class="mt-5" />
+
 {#if s}
-  <div class="grid gap-x-12 gap-y-10 pt-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-    <div class="min-w-0">
+  <div class="grid gap-5 pt-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+    <div class="grid min-w-0 gap-5">
       {#if fix.length}
+        <section class="card p-5 sm:p-6">
         <h2 class="text-lg font-bold tracking-tight">Needs your attention</h2>
         <ol class="mt-2">
           {#each fix as c, i (c.id)}
@@ -161,27 +181,28 @@
             </li>
           {/each}
         </ol>
+        </section>
       {/if}
 
       {#if notes.length}
-        <section class={[fix.length && "mt-4 border-t border-ink pt-5"]}>
+        <section class="card px-5 pt-5 pb-2 sm:px-6">
           <h2 class="text-lg font-bold tracking-tight">Worth knowing</h2>
           <ul class="mt-1">{#each notes as c (c.id)}{@render row(c)}{/each}</ul>
         </section>
       {/if}
 
-      <section class="mt-8 border-t border-ink pt-5">
+      <section class="card px-5 pt-5 pb-2 sm:px-6">
         <h2 class="text-lg font-bold tracking-tight">Fine</h2>
         <ul class="mt-1">{#each fine as c (c.id)}{@render row(c)}{/each}</ul>
       </section>
 
-      <p class="mt-8 max-w-[64ch] text-[13px] leading-relaxed text-muted">
+      <p class="max-w-[64ch] px-1 text-[13px] leading-relaxed text-muted">
         Run from the Orange Pi inside your network, so this shows what a device at home can reach. Nothing changes unless you press a button.
         Checks adapted from <a href="https://github.com/0xCodez/bastion" class="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">Bastion</a>.
       </p>
     </div>
 
-    <aside class="min-w-0 lg:border-l lg:border-rule lg:pl-8" aria-labelledby="watch-h">
+    <aside class="card min-w-0 p-5 sm:p-6" aria-labelledby="watch-h">
       <div class="flex items-center justify-between gap-3">
         <h2 id="watch-h" class="text-lg font-bold tracking-tight">Watch</h2>
         <span class="kicker flex items-center gap-1.5" title={w?.notifications ? "Push notifications are on" : "Set ntfy_url in /etc/router-panel.json for push notifications"}>
@@ -189,12 +210,19 @@
         </span>
       </div>
       {#if w?.minutes}
-        <dl class="mt-3 grid grid-cols-3 border-y border-rule">
-          <div class="py-3 pr-2"><dt class="kicker">Every</dt><dd class="mt-1 flex items-baseline gap-1"><span class="fig text-3xl">{w.minutes}</span><span class="text-sm text-muted">min</span></dd></div>
-          <div class="border-l border-rule px-3 py-3"><dt class="kicker">Last run</dt><dd class="mt-2 text-sm font-semibold">{w.last_run ? ago(w.last_run) : "–"}</dd></div>
-          <div class="border-l border-rule py-3 pl-3"><dt class="kicker">Yours</dt><dd class="mt-1 flex items-baseline gap-1"><span class="fig text-3xl">{w.known}</span><span class="text-sm text-muted">devices</span></dd></div>
+        <dl class="mt-3 grid grid-cols-3 divide-x divide-rule rounded-input bg-paper-2 py-3">
+          {#each [["Every", w.minutes, "min"], ["Last run", ...lastRun(w.last_run)], ["Yours", w.known, "devices"]] as [k, v, u]}
+            <div class="min-w-0 px-3">
+              <dt class="kicker">{k}</dt>
+              <dd class="fig mt-1.5 truncate text-[1.75rem]">{v}</dd>
+              <dd class="truncate text-[12.5px] text-muted">{u}</dd>
+            </div>
+          {/each}
         </dl>
-        <p class="mt-3 text-[13px] leading-relaxed text-muted">Logs new devices and any check that gets worse or gets fixed.</p>
+        <p class="mt-3 text-[13px] leading-relaxed text-muted">Logs new devices, ports that open, and any check that gets worse or gets fixed.{w.notifications ? " Each one is pushed to your phone." : ""}</p>
+        {#if w.notifications}
+          <button type="button" class="btn mt-3" onclick={testPush} disabled={testing}><Bell size={16} aria-hidden="true" />{testing ? "Sending…" : "Send a test push"}</button>
+        {/if}
       {:else}
         <p class="mt-3 text-[13px] leading-relaxed text-muted">The watch is off. Set <span class="mono">watch_minutes</span> in /etc/router-panel.json to turn it on.</p>
       {/if}

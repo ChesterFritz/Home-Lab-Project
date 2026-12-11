@@ -40,9 +40,32 @@ laptop and has to guess; this panel is signed in to the router, so it reads the 
 lives on the always-on Pi, so it can keep watching.
 
 It checks TR‑069, UPnP, port forwards, Telnet/SSH/FTP on the router, plain-HTTP admin, the factory
-password, WPS, Wi‑Fi encryption, the firewall, devices you haven't checked, and devices that skip
-AdGuard. **The watch** re-runs them every 15 minutes and logs new devices and any check that gets
-worse or gets fixed, optionally to your phone through [ntfy](https://ntfy.sh).
+password, WPS, Wi‑Fi encryption, the firewall, devices you haven't checked, devices that skip
+AdGuard, whether AdGuard's lookups leave the house encrypted, and whether anything is reachable from
+the internet (the router's address against the public one Cloudflare sees, which exposes CGNAT).
+**The watch** re-runs them every 15 minutes and logs new devices, any port that opens or closes, and
+any check that gets worse or gets fixed, optionally to your phone through [ntfy](https://ntfy.sh).
+
+WPS, UPnP, DNS and radio changes can be **undone** for 30 minutes from the bar at the bottom of the
+page. Passwords can't, because the router won't read them back.
+
+### Ask Claude
+
+The Security page has an **Ask Claude** box. Claude gets a plain-text snapshot of the checks, Wi‑Fi,
+nearby channels, devices, top apps and speed tests (no passwords, MAC addresses or serial number)
+and answers in the page. It can't change anything.
+
+Claude Code doesn't run on the Pi's 32-bit ARM, so answers come from `claude-bridge/bridge.py` on
+any computer signed in to Claude Code with your own plan. The bridge connects **out** to the panel
+and long-polls for questions, so nothing connects in to that computer. Each answer runs
+`claude -p` with no tools, no MCP servers, no settings or hooks, in an empty folder, with nothing saved.
+When the bridge computer is asleep, the box offers **Open in Claude** instead: the question and the
+snapshot are pre-filled in claude.ai.
+
+```sh
+# on the computer signed in to Claude Code (token = claude_bridge_token on the Pi)
+./claude-bridge/install.sh <token>     # installs a systemd user service
+```
 
 <details>
 <summary>How each check is read</summary>
@@ -125,6 +148,7 @@ readers and checks without the web server: `ROUTER_PANEL_CONFIG=cfg.json python3
 | `watch_minutes` | `15` | security watch, `0` = off |
 | `speedtest_minutes` | `60` | speed tests, `0` = off |
 | `ntfy_url` | empty | e.g. `https://ntfy.sh/<secret-topic>` for push alerts |
+| `claude_bridge_token` | empty | shared secret for `claude-bridge/`; empty = claude.ai hand-off only |
 
 State lives in `/var/lib/router-panel/`: `sessions.json` (panel sign-ins), `watch.json` (your
 devices and the watch log), `speed.json` (a month of tests) and `oui.csv` (the maker list).
@@ -142,6 +166,8 @@ The service runs as `fritz` with `ProtectSystem=strict`, `NoNewPrivileges` and a
 | speed.cloudflare.com | each speed test | test traffic only |
 | standards-oui.ieee.org | once, then every 90 days | the public maker list |
 | your ntfy topic | only if `ntfy_url` is set | the watch's event titles and details |
+| 1.1.1.1/cdn-cgi/trace | every 10 minutes while in use | a request that returns your public address |
+| Claude, through the bridge computer | only when you ask | the question and the network snapshot |
 
 Everything else stays on the LAN: the router, Pi Health on the same Pi, and AdGuard's query log
 read through `docker exec`.

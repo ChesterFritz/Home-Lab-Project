@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { ExternalLink } from "@lucide/svelte";
+  import { ExternalLink, Box } from "@lucide/svelte";
   import { get } from "../lib/api.js";
   import { app, poll } from "../lib/store.svelte.js";
   import { bits, bytes, duration, ago } from "../lib/format.js";
@@ -9,6 +9,7 @@
   import Spark from "./Spark.svelte";
   import Pi3D from "./Pi3D.svelte";
   let noPi3d = $state(false);
+  let show3d = $state(false);
 
   const ranges = [["15m", "15 min"], ["1h", "1 hour"], ["6h", "6 hours"], ["24h", "24 hours"]];
   let range = $state("15m");
@@ -75,13 +76,17 @@
   {/if}
 
   <!-- the lead: the board in 3D beside its temperature and load -->
-  <section class="grid border-b border-rule lg:min-h-[28rem] lg:grid-cols-2 lg:items-center" aria-label="Orange Pi right now">
-    <div class="py-6 lg:py-8">
-      <p class="text-lg font-medium sm:text-xl">{info?.hostname ?? "The Orange Pi"} is running at</p>
-      <div class={["fig mt-3 flex items-baseline text-[clamp(7rem,18vw,16rem)]", n?.temp >= 60 && "text-error"]}>
-        {n ? Math.round(n.temp) : "–"}<span class="ml-3 text-[clamp(2rem,4.6vw,4.25rem)] tracking-tight [font-stretch:100%]">°C</span>
+  <section class="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]" aria-label="Orange Pi right now">
+    <div class={["tile flex flex-col p-6", n?.temp >= 60 ? "tile-peach" : "tile-sage"]}>
+      <p class="text-[14px] font-semibold">{info?.hostname ?? "The Orange Pi"} is running at</p>
+      <div class="fig mt-3 flex items-baseline text-[6.5rem]">
+        {n ? Math.round(n.temp) : "–"}<span class="ml-2 text-4xl">°C</span>
       </div>
-      <div class="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 border-t border-rule pt-4 sm:grid-cols-4">
+      <p class="mt-auto pt-4 text-[14px] opacity-85">{n?.temp >= 60 ? "Running hot. Check the fan and airflow." : "A comfortable temperature for the board."}</p>
+      <button type="button" class="chip mt-4 w-max gap-1.5 bg-surface text-ink" aria-pressed={show3d} onclick={() => (show3d = !show3d)}><Box size={15} aria-hidden="true" />{show3d ? "Hide 3D board" : "Show in 3D"}</button>
+    </div>
+    <div class="card min-w-0 p-5 sm:p-6">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
         <Meter label="Processor" value={n ? Math.round(n.cpu) : null} hint={n ? `${n.cpu_mhz} MHz` : ""} />
         <Meter label="Memory" value={n ? Math.round(n.mem) : null} hint={n ? bytes(n.mem_used) : ""} />
         <Meter label="Storage" value={c?.disk ? Math.round(c.disk.pct) : null} hint={c?.disk ? `${bytes(c.disk.total - c.disk.used)} free` : ""} />
@@ -92,7 +97,7 @@
         </div>
       </div>
       {#if n?.cores?.length}
-        <div class="mt-5 flex max-w-xl items-center gap-3">
+        <div class="mt-5 flex items-center gap-3">
           <span class="w-14 shrink-0 text-xs text-muted">Cores</span>
           <div class="grid flex-1 grid-cols-4 gap-2">
             {#each n.cores as v, i}
@@ -103,23 +108,25 @@
           </div>
         </div>
       {/if}
-      <dl class="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-4">
+      <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-4">
         <div><dt class="kicker">Up for</dt><dd class="mono mt-0.5">{duration(c?.uptime)}</dd></div>
         <div><dt class="kicker">Load</dt><dd class="mono mt-0.5">{c?.load?.map((l) => l.toFixed(2)).join(" ") ?? "–"}</dd></div>
         <div><dt class="kicker">Network</dt><dd class="mono mt-0.5 truncate">{n ? `↓${net(n.rx)} ↑${net(n.tx)}` : "–"}</dd></div>
         <div><dt class="kicker">Link</dt><dd class="mono mt-0.5">{c?.link_mbps ? `${c.link_mbps} Mbps` : "–"}</dd></div>
       </dl>
     </div>
-    <div class="relative -mx-4 min-h-[22rem] sm:mx-0 lg:h-full lg:min-h-[28rem]">
+    {#if show3d}
+    <div class="card relative h-[26rem] overflow-hidden lg:col-span-2">
       {#if !noPi3d}
         <Pi3D online={c?.internet?.ok !== false} cpu={n?.cpu} temp={n?.temp} mem={n?.mem} rx={n?.rx} tx={n?.tx} disk={c?.disk?.pct} onfallback={() => (noPi3d = true)} />
       {:else}
         <p class="kicker grid h-full place-items-center">3D needs WebGL, which this browser doesn’t offer.</p>
       {/if}
     </div>
+    {/if}
   </section>
 
-  <div class="grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
+  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
     <Card title="Apps" body="!p-0">
       <ul>
         {#each info?.links ?? [] as l, i}
