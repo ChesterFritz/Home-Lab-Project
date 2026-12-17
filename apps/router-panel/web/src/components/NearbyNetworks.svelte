@@ -35,7 +35,7 @@
 <section class="panel mt-8" aria-labelledby="nb-h">
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-4">
     <div>
-      <h2 id="nb-h" class="text-xl font-bold tracking-tight">Nearby networks</h2>
+      <h2 id="nb-h" class="text-xl font-semibold tracking-tight">Nearby networks</h2>
       <p class="kicker mt-1">Heard by the router{nb?.time ? ` · scanned ${ago(nb.time)}` : ""} · stronger ones count more</p>
     </div>
     <button type="button" class="btn" onclick={rescan} disabled={scanning}>
@@ -53,7 +53,7 @@
         {@const pk = peak(b)}
         {#if a}
           <div class="min-w-0">
-            <p class="flex items-center gap-2.5 font-semibold"><span class={["size-2.5 rounded-full", band[b].bg]} aria-hidden="true"></span>{bandName[b]}<span class="kicker">channel {a.channel}{b === "5g" ? `, ${a.width_mhz} MHz wide` : ""}</span></p>
+            <p class="flex items-center gap-2.5 font-medium"><span class={["size-2.5 rounded-full", band[b].bg]} aria-hidden="true"></span>{bandName[b]}<span class="kicker">channel {a.channel}{b === "5g" ? `, ${a.width_mhz} MHz wide` : ""}</span></p>
             <p class="mt-2 text-[15px] leading-relaxed">
               {#if !a.overlapping}
                 Nobody else is on your channel.
@@ -100,7 +100,7 @@
                     <span class={["block truncate", n.ssid ? "font-medium" : "italic text-muted"]}>{n.ssid || "Hidden name"}</span>
                     <span class="block truncate text-xs text-muted">{n.security}</span>
                   </span>
-                  <span class={["mono text-right", n.channel === a.channel && "font-semibold text-ink"]}>ch {n.channel}</span>
+                  <span class={["mono text-right", n.channel === a.channel && "font-medium text-ink"]}>ch {n.channel}</span>
                   <span class="flex items-center justify-end gap-2" title={`${n.rssi} dBm`}>
                     <span class="mono w-14 text-right text-xs text-muted">{n.rssi} dBm</span>
                     <span class="flex h-3.5 items-end gap-[2px]" aria-hidden="true">

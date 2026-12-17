@@ -6,7 +6,7 @@
 <section class={["panel flex min-w-0 flex-col", cls]}>
   {#if title}
     <header class="flex min-h-12 items-center justify-between gap-3 pt-2">
-      <h2 class="truncate text-lg font-bold tracking-tight">{title}</h2>
+      <h2 class="truncate text-lg font-semibold tracking-tight">{title}</h2>
       {#if action}<div class="flex shrink-0 items-center gap-2">{@render action()}</div>{/if}
     </header>
   {/if}

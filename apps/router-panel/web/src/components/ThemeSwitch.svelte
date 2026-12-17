@@ -11,7 +11,7 @@
 <div class="cells" role="group" aria-label="Appearance">
   {#each modes as m}
     <button type="button" class="cell" aria-pressed={theme.mode === m.id} aria-label={m.label} title={m.label} onclick={() => setTheme(m.id)}>
-      <m.icon size={16} strokeWidth={2} aria-hidden="true" />
+      <m.icon size={16} aria-hidden="true" />
     </button>
   {/each}
 </div>

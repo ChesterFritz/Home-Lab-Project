@@ -1,43 +1,47 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Highlight Recall</title>
+<script>/* look: deck | paper | classic (saved per device) */try{var sk=localStorage.getItem("highlight-recall-skin")||"deck";if(sk!=="classic")document.documentElement.dataset.skin=sk}catch(e){document.documentElement.dataset.skin="deck"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter+Tight:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: soft-lit app shell. Header, mode tiles (bottom tab bar on phones), progress ring panel, then one glass study card (max 860px).
-   Highlighter yellow and cue pink are the only loud colors; each mode gets its own quiet hue for its icon tile. */
+/* Layout: study notebook. Cream ruled paper, ink outlines with flat offset shadows, highlighter yellow for the main action,
+   fountain-pen blue for accents. Header, mode tabs (bottom tab bar on phones), progress panel, then one study card (max 860px). */
 :root{
-  --bg:#f3f4f9; --blob1:#dde3ff; --blob2:#fff1b3; --blob3:#ffdbe9;
-  --paper:#ffffff; --glass:rgba(255,255,255,.74); --ink:#121826; --muted:#5d6678; --line:#e3e6ef;
-  --accent:#3b4ef5; --accent-ink:#ffffff; --soft:#eceefe;
-  --hl-key:#ffe14a; --hl-cue:#ffb8d4; --hl-link:#1f9f6e; --hl-mine:#bcd3ff;
-  --ok:#17845a; --ok-bg:#e1f5ec; --bad:#cc3d33; --bad-bg:#fde8e6; --warn:#9a5a06; --warn-bg:#fdf0d6;
-  --m-study:#3b4ef5; --m-kw:#d93f80; --m-recall:#c27400; --m-list:#11905f; --m-exam:#d9482c; --m-prac:#0b86b5;
-  --shadow:0 1px 2px rgba(18,24,38,.04),0 18px 40px -22px rgba(18,24,38,.30);
-  --backdrop:rgba(12,16,26,.5);
-  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-  --f-body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --bg:#f4eee1; --rule:rgba(70,110,170,.10); --margin:rgba(220,70,70,.22);
+  --paper:#fffcf4; --glass:#fffcf4; --ink:#1b1812; --muted:#6a6252; --line:#e2d9c4; --edge:#1b1812;
+  --accent:#2347b8; --accent-ink:#ffffff; --soft:#e6ebfa;
+  --hl-key:#ffe14a; --hl-cue:#ffb8d4; --hl-link:#1f9f6e; --hl-mine:#bcd3ff; --note:#fff3a8;
+  --ok:#157a51; --ok-bg:#dff1e6; --bad:#c2362c; --bad-bg:#fbe3df; --warn:#94560a; --warn-bg:#fbedd1;
+  --m-study:#2347b8; --m-kw:#c8306f; --m-recall:#b06a00; --m-list:#11805a; --m-exam:#c8411f; --m-prac:#0a7aa5;
+  --shadow:3px 3px 0 var(--edge); --shadow-sm:2px 2px 0 var(--edge);
+  --backdrop:rgba(27,24,18,.45);
+  --f-display:"Fraunces",Georgia,serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0a0e16; --blob1:rgba(90,110,255,.20); --blob2:rgba(255,210,60,.07); --blob3:rgba(255,90,150,.09);
-  --paper:#131925; --glass:rgba(20,26,39,.76); --ink:#e9edf5; --muted:#9aa4b6; --line:#242d3e;
-  --accent:#8b9bff; --accent-ink:#0a0e16; --soft:rgba(139,155,255,.14);
-  --hl-key:rgba(255,220,60,.38); --hl-cue:rgba(255,110,165,.36); --hl-link:#4fd6a0; --hl-mine:rgba(110,155,255,.42);
-  --ok:#53d197; --ok-bg:rgba(83,209,151,.13); --bad:#ff7b70; --bad-bg:rgba(255,123,112,.13); --warn:#f2b45c; --warn-bg:rgba(242,180,92,.13);
-  --m-study:#8b9bff; --m-kw:#ff7fb2; --m-recall:#ffb547; --m-list:#47d19c; --m-exam:#ff8a6b; --m-prac:#4cc3ef;
-  --shadow:0 18px 40px -22px rgba(0,0,0,.8); --backdrop:rgba(0,0,0,.62); color-scheme:dark}}
+  --bg:#16140f; --rule:rgba(140,170,230,.06); --margin:rgba(255,110,110,.16);
+  --paper:#201d16; --glass:#201d16; --ink:#f0e9d6; --muted:#a79e89; --line:#3a3428; --edge:#8a8170;
+  --accent:#93adff; --accent-ink:#16140f; --soft:rgba(147,173,255,.14);
+  --hl-key:rgba(255,220,60,.42); --hl-cue:rgba(255,110,165,.38); --hl-link:#4fd6a0; --hl-mine:rgba(110,155,255,.42); --note:rgba(255,225,74,.14);
+  --ok:#5bd39b; --ok-bg:rgba(91,211,155,.13); --bad:#ff7d71; --bad-bg:rgba(255,125,113,.13); --warn:#f2b45c; --warn-bg:rgba(242,180,92,.13);
+  --m-study:#93adff; --m-kw:#ff82b5; --m-recall:#ffb547; --m-list:#4fd3a0; --m-exam:#ff8d6e; --m-prac:#55c6ef;
+  --shadow:3px 3px 0 #000; --shadow-sm:2px 2px 0 #000;
+  --backdrop:rgba(0,0,0,.62); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0a0e16; --blob1:rgba(90,110,255,.20); --blob2:rgba(255,210,60,.07); --blob3:rgba(255,90,150,.09);
-  --paper:#131925; --glass:rgba(20,26,39,.76); --ink:#e9edf5; --muted:#9aa4b6; --line:#242d3e;
-  --accent:#8b9bff; --accent-ink:#0a0e16; --soft:rgba(139,155,255,.14);
-  --hl-key:rgba(255,220,60,.38); --hl-cue:rgba(255,110,165,.36); --hl-link:#4fd6a0; --hl-mine:rgba(110,155,255,.42);
-  --ok:#53d197; --ok-bg:rgba(83,209,151,.13); --bad:#ff7b70; --bad-bg:rgba(255,123,112,.13); --warn:#f2b45c; --warn-bg:rgba(242,180,92,.13);
-  --m-study:#8b9bff; --m-kw:#ff7fb2; --m-recall:#ffb547; --m-list:#47d19c; --m-exam:#ff8a6b; --m-prac:#4cc3ef;
-  --shadow:0 18px 40px -22px rgba(0,0,0,.8); --backdrop:rgba(0,0,0,.62); color-scheme:dark}
+  --bg:#16140f; --rule:rgba(140,170,230,.06); --margin:rgba(255,110,110,.16);
+  --paper:#201d16; --glass:#201d16; --ink:#f0e9d6; --muted:#a79e89; --line:#3a3428; --edge:#8a8170;
+  --accent:#93adff; --accent-ink:#16140f; --soft:rgba(147,173,255,.14);
+  --hl-key:rgba(255,220,60,.42); --hl-cue:rgba(255,110,165,.38); --hl-link:#4fd6a0; --hl-mine:rgba(110,155,255,.42); --note:rgba(255,225,74,.14);
+  --ok:#5bd39b; --ok-bg:rgba(91,211,155,.13); --bad:#ff7d71; --bad-bg:rgba(255,125,113,.13); --warn:#f2b45c; --warn-bg:rgba(242,180,92,.13);
+  --m-study:#93adff; --m-kw:#ff82b5; --m-recall:#ffb547; --m-list:#4fd3a0; --m-exam:#ff8d6e; --m-prac:#55c6ef;
+  --shadow:3px 3px 0 #000; --shadow-sm:2px 2px 0 #000;
+  --backdrop:rgba(0,0,0,.62); color-scheme:dark}
 body{background-color:var(--bg);color:var(--ink);
-  background-image:radial-gradient(55rem 38rem at 8% -12%,var(--blob1),transparent 62%),radial-gradient(36rem 28rem at 100% 2%,var(--blob2),transparent 62%),radial-gradient(48rem 36rem at 85% 112%,var(--blob3),transparent 62%);
+  background-image:linear-gradient(90deg,transparent 0 calc(max(16px,50vw - 470px) - 1px),var(--margin) 0 calc(max(16px,50vw - 470px) + 1px),transparent 0),
+    repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);
   background-attachment:fixed}
 /* highlighter marks: shape differs per kind, not only colour */
 .w{cursor:pointer;border-radius:.25em .1em .3em .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -67,6 +71,8 @@ tailwind.config={theme:{extend:{
   h1,h2,h3{text-wrap:balance}
   kbd{@apply rounded border border-line px-1 font-mono text-[11px] text-muted;border-bottom-width:2px}
   @media (hover:none){kbd{display:none}}
+  .touch-only{display:none}
+  @media (hover:none) and (pointer:coarse){.kbd-only{display:none!important}.touch-only{display:inline}}
 }
 @layer components{
   .glass{@apply rounded-[28px] border border-line bg-glass backdrop-blur-xl;box-shadow:var(--shadow)}
@@ -110,9 +116,9 @@ tailwind.config={theme:{extend:{
   .tabbar button[aria-pressed="true"]{color:var(--ink)}
   .tabbar button[aria-pressed="true"] .mi{color:var(--h);background:color-mix(in srgb,var(--h) 16%,transparent)}
 
-  .ring{@apply relative h-[72px] w-[72px] flex-none}
-  .ring svg{@apply h-full w-full -rotate-90}
-  .ring .pct{@apply absolute inset-0 grid place-items-center font-display text-lg font-extrabold}
+  .pring{@apply relative h-[72px] w-[72px] flex-none}
+  .pring svg{@apply h-full w-full -rotate-90}
+  .pring .pct{@apply absolute inset-0 grid place-items-center font-display text-lg font-extrabold}
 
   .card{@apply flex min-w-0 flex-col gap-5 rounded-[28px] border border-line bg-glass p-5 backdrop-blur-xl sm:p-7;box-shadow:var(--shadow);animation:pop .25s ease-out}
   .meta{@apply flex flex-wrap items-center gap-2 text-sm text-muted}
@@ -256,6 +262,36 @@ tailwind.config={theme:{extend:{
   .focusbar{@apply sticky z-[15] flex items-center gap-2.5 rounded-full border border-line bg-glass py-1.5 pl-1.5 pr-2 backdrop-blur-xl;top:calc(env(safe-area-inset-top,0px) + 8px);box-shadow:var(--shadow)}
   .focusbar .btn.icon{@apply h-10 w-10 rounded-full}
   .focusbar .clock{@apply text-sm}
+  /* study plan */
+  .plan-set{@apply flex flex-col gap-3}
+  #planDate{@apply rounded-[10px] border-[1.5px] border-line bg-bg px-3 font-mono text-ink;min-height:40px;font-size:16px}
+  .plan-hd{@apply flex items-center gap-3}
+  .plan-cd{@apply grid h-14 w-14 flex-none place-content-center rounded-xl text-center leading-none;background:#ffe14a;color:#1b1500;border:1.5px solid var(--edge);box-shadow:var(--shadow-sm);transform:rotate(-3deg)}
+  .plan-cd b{@apply font-display text-2xl font-extrabold}
+  .plan-cd small{@apply mt-0.5 text-[10px] font-bold uppercase tracking-wider}
+  .lnk{@apply font-bold text-accent underline underline-offset-2}
+  .plan-list{@apply m-0 mt-3 flex list-none flex-col gap-2 p-0}
+  .plan-list li{@apply flex items-center gap-1 rounded-[10px] border-[1.5px] border-line bg-paper pr-2 transition}
+  .plan-list li:hover{border-color:var(--edge)}
+  .plan-list .tick{@apply m-1.5 grid h-8 w-8 flex-none place-items-center rounded-lg text-transparent;border:1.5px solid var(--edge)}
+  .plan-list .tick svg{@apply h-4 w-4}
+  .plan-list li.done .tick{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+  .plan-list li.done .pt b{@apply text-muted line-through}
+  .plan-list .pt{@apply flex min-w-0 flex-1 flex-col gap-0.5 py-2 text-left}
+  .plan-list .pt b{@apply text-sm leading-snug}
+  .plan-list .pt small{@apply text-xs leading-snug text-muted}
+  .plan-list .chev{@apply flex-none text-muted}
+  .plan-list .chev svg{@apply h-4 w-4}
+  .pbar{@apply mt-1 block h-1.5 overflow-hidden rounded-full bg-bg}
+  .ready{@apply mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3}
+  .ready>div{@apply flex items-center gap-2 text-xs font-bold}
+  .ready i{@apply relative block h-2 flex-1 overflow-hidden rounded-full bg-bg}
+  .ready i::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+  .ready b{@apply block h-full rounded-full;background:var(--warn)}
+  .ready .ok b{background:var(--ok)}
+  .ready .num{@apply w-9 px-0 text-right}
+  .pbar i{@apply block h-full bg-ok}
+  #focusBar:not([hidden]) ~ main #exClock{display:none}
   @media (max-width:640px){
     .card{@apply gap-4 rounded-3xl p-4}
     .card>.nav{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:5;margin:0 -16px -16px;padding:12px 16px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:0 0 24px 24px}
@@ -271,6 +307,107 @@ tailwind.config={theme:{extend:{
     .dots{@apply w-full justify-center pb-1}
     .result b{@apply text-lg}
     textarea,input[type=number]{font-size:16px}
+    /* phones: shrink the chrome above the question so the card starts higher */
+    .hdr .btn.icon,.hdr .btn.primary{@apply h-10 min-w-10 rounded-xl px-0}
+    .hdr .btn.primary{@apply w-10}
+    .hdr>div:last-child{@apply gap-1.5}
+    .brand{@apply h-10 w-10 rounded-xl}
+    #prog{@apply gap-x-3.5 gap-y-2.5 rounded-3xl px-3.5 py-3}
+    #prog .pring{@apply h-14 w-14}
+    #prog .pring .pct{@apply text-[15px]}
+    #prog>.min-w-0{flex:1 1 calc(100% - 70px)}
+    .card>.nav{@apply gap-2 py-2.5;background:color-mix(in srgb,var(--paper) 94%,transparent)}
+    #ringTitle{@apply text-base}
+    #prog .pill{@apply w-auto min-w-0 flex-1}
+    #prog .pill button{@apply px-2}
+    #prog #domChip,#prog #missChip{order:9;flex:1 1 100%}
+    #scope{@apply rounded-3xl py-3}
+    .modehd{@apply gap-2.5 pt-0}
+    .modehd .mi.lg{@apply h-10 w-10 rounded-xl}
+    #modeName{@apply text-lg}
+    #modeDesc{@apply text-[13px] leading-snug;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    /* touch targets */
+    .btn{min-height:44px}
+    .btn.sm{min-height:40px}
+    .pill button,.seg button{min-height:36px}
+    .opt{@apply py-3.5}
+    .legend{@apply rounded-3xl}
+    body .toast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto}
+    /* one-row answer bar: [<] actions [>] */
+    .card>.nav{flex-wrap:nowrap;gap:8px}
+    .card>.nav .pager{display:contents}
+    .card>.nav .pager>.btn:last-child{order:2}
+    .card>.nav .mid{order:1;width:auto;flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:8px}
+    .card>.nav .mid>.btn{flex:1 1 auto;min-width:0;padding-inline:10px}
+    .card>.nav .mid:empty{display:none}
+    .card>.nav:has(.mid:empty) .num{flex:1;text-align:center}
+    .card>.nav:has(.mid>.btn+.btn) .num{display:none}
+    .card>.nav .btn.ghost{padding-inline:4px}
+    .dlg-foot .btn.primary{order:-1;flex:1 1 100%}
+    .dlg-foot>.flex-1{display:none}
+    .dlg-foot>.btn:not(.primary){flex:1 1 0}
+    /* bigger tap areas */
+    #scope summary{min-height:40px}
+    .legend summary{min-height:40px;display:flex;align-items:center}
+    .chip.dom{@apply py-1.5}
+    #domSel{min-height:24px}
+    .tour-art{@apply px-4}
+    .flow{@apply gap-1.5}
+  }
+  /* ---- notebook look: overrides the shapes above ---- */
+  .glass,.card,.list,.mn,.cs-tip{border-radius:14px;border:1.5px solid var(--edge);background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow)}
+  .card{animation:pop .2s ease-out}
+  .btn{border-radius:10px;border-width:1.5px;border-color:var(--edge);box-shadow:var(--shadow-sm);transition:transform .12s,box-shadow .12s,background .12s}
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--edge);color:var(--ink);border-color:var(--edge)}
+  .btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--edge)}
+  .btn.primary{background:var(--hl-key);color:#1b1500;border-color:var(--edge);box-shadow:var(--shadow-sm)}
+  .btn.primary:hover{box-shadow:3px 3px 0 var(--edge)}
+  .btn.primary:hover{color:#1b1500;filter:none}
+  :root[data-theme="dark"] .btn.primary{background:#ffe14a}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{background:#ffe14a}}
+  .btn.ghost,.btn.soft,.btn.ai{box-shadow:none;border-color:transparent}
+  .btn.ghost:hover,.btn.soft:hover,.btn.ai:hover{transform:none;box-shadow:none;border-color:transparent}
+  .btn.soft:hover,.btn.ai:hover{color:var(--accent)}
+  .btn.got{background:var(--ok);color:var(--paper);border-color:var(--edge)}
+  .btn.got:hover{color:var(--paper)}
+  .btn.again{color:var(--bad)}
+  .btn.icon{border-radius:10px}
+  .brand{border-radius:10px;border:1.5px solid var(--edge);box-shadow:var(--shadow-sm)}
+  .mi{border-radius:9px}
+  .seg-modes button{border-radius:12px;border:1.5px solid var(--line);background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg-modes button:hover{border-color:var(--edge)}
+  .seg-modes button[aria-pressed="true"]{border-color:var(--edge);box-shadow:var(--shadow);background:color-mix(in srgb,var(--h) 9%,var(--paper))}
+  .seg-modes b,.mn h3,.exh,.rp h3{font-weight:700;letter-spacing:-.01em}
+  .seg,.pill{border-radius:10px;border:1.5px solid var(--edge)}
+  .seg button,.pill button{border-radius:7px}
+  .tabbar{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1.5px solid var(--edge)}
+  .tabbar button[aria-pressed="true"] .mi{border-radius:8px}
+  .hook{border-radius:4px 14px 14px 4px;border:1.5px solid var(--edge);background:var(--note);box-shadow:var(--shadow-sm)}
+  .hook::before{background:repeating-linear-gradient(var(--edge) 0 2px,transparent 2px 6px);width:4px;left:8px;opacity:.35}
+  .hook .txt{font-weight:600}
+  .opt{border-radius:12px;border-width:1.5px}
+  .opt .k{border-radius:8px}
+  .opt.pickable:hover,.exopt:hover,.kopt:hover{border-color:var(--edge);box-shadow:var(--shadow-sm);transform:translate(-1px,-1px)}
+  .opt.selected,.opt.correct,.opt.picked-wrong{box-shadow:var(--shadow-sm)}
+  .opt.selected{border-color:var(--accent)}
+  details.expl,.exmiss,.rp-row,.mn-items li,.stepper div,.exhist li,.mock,.flow div{border-radius:10px}
+  .rate{border-radius:12px;border-color:var(--edge)}
+  .result{border-radius:12px}
+  .chip,.vote{border-radius:6px}
+  .srow{border-radius:10px}
+  .srow.on{border-color:var(--edge)}
+  .card>.nav{border-top:1.5px dashed var(--line)}
+  dialog{border-radius:16px;border:1.5px solid var(--edge);box-shadow:6px 6px 0 var(--edge)}
+  .focusbar{border-radius:12px;border:1.5px solid var(--edge);background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .toast{border-radius:10px;box-shadow:var(--shadow-sm)}
+  textarea{border-radius:10px;border-width:1.5px}
+  .tour-art{background:repeating-linear-gradient(transparent 0 23px,var(--rule) 23px 24px),var(--bg)}
+  .kchip{border-radius:3px}
+  h1,h2,.font-display{font-variation-settings:"SOFT" 50,"WONK" 0}
+  @media (max-width:640px){
+    .glass,.card,.list,.mn{border-radius:12px}
+    .card>.nav{margin:0 -16px -16px;border-radius:0 0 11px 11px;background:var(--paper)}
+    dialog{border-radius:16px 16px 0 0;box-shadow:none}
   }
   @media (hover:none){.btn:hover,.opt.pickable:hover,.kopt:hover,.exopt:hover,.seg-modes button:hover{transform:none}}
   .tally{@apply grid gap-1;grid-template-columns:repeat(auto-fill,minmax(22px,1fr))}
@@ -320,6 +457,7 @@ tailwind.config={theme:{extend:{
   .toggle{@apply flex cursor-pointer items-start gap-3 rounded-2xl border border-line px-4 py-3}
   .toggle input{@apply mt-1 h-4 w-4 flex-none;accent-color:var(--accent)}
   .toggle b{@apply block text-sm}
+  .toggle span span b{display:inline;font-size:inherit}
   .toggle span span{@apply text-sm text-muted}
   textarea{@apply min-h-[160px] w-full resize-y rounded-2xl border border-line bg-bg p-3 font-mono text-xs text-ink focus:border-accent focus:outline-none}
 
@@ -353,11 +491,11 @@ tailwind.config={theme:{extend:{
     <div class="min-w-0 flex-1"><div class="truncate font-display font-bold leading-tight" id="focusTitle"></div><div class="truncate text-xs text-muted" id="focusSub"></div></div>
     <span class="clock ml-0 flex-none" id="focusClock" hidden></span>
   </div>
-  <header class="chrome flex items-center justify-between gap-2 sm:gap-3">
+  <header class="chrome hdr flex items-center justify-between gap-2 sm:gap-3">
     <div class="flex min-w-0 items-center gap-3">
       <span class="brand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12 7l5 5"/><path d="M4 22h16"/></svg></span>
       <div class="min-w-0">
-        <h1 class="m-0 font-display text-xl font-extrabold sm:text-[1.6rem] leading-none tracking-tight">Highlight Recall</h1>
+        <h1 class="m-0 whitespace-nowrap font-display text-[1.15rem] font-extrabold sm:text-[1.6rem] leading-none tracking-tight">Highlight Recall</h1>
         <p class="m-0 mt-1 hidden text-xs font-medium text-muted sm:block">ServiceNow CSA review with highlighter hooks</p>
       </div>
     </div>
@@ -370,8 +508,10 @@ tailwind.config={theme:{extend:{
 
   <nav class="chrome tabs seg-modes hidden md:grid" aria-label="Study mode" id="segTabs"></nav>
 
-  <section class="chrome glass flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-5" aria-label="Progress">
-    <div class="ring" aria-hidden="true">
+  <section class="chrome glass px-4 py-4 sm:px-5" id="plan" aria-label="Study plan" hidden></section>
+
+  <section class="chrome glass flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-5" aria-label="Progress" id="prog">
+    <div class="pring" aria-hidden="true">
       <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/>
         <circle id="ringLearn" cx="32" cy="32" r="26" fill="none" stroke="var(--warn)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
         <circle id="ringKnown" cx="32" cy="32" r="26" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg>
@@ -387,10 +527,11 @@ tailwind.config={theme:{extend:{
     </div>
     <div class="pill" role="group" aria-label="Which questions">
       <button data-filter="all">All</button>
-      <button data-filter="learning">Not known yet <span class="font-mono" id="fLearnN"></span></button>
+      <button data-filter="learning" class="whitespace-nowrap"><span class="hidden sm:inline">Not known yet</span><span class="sm:hidden">To learn</span> <span class="font-mono" id="fLearnN"></span></button>
     </div>
     <button class="btn soft sm" id="domChip" hidden></button>
-    <button class="btn sm" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>My weak spots</button>
+    <button class="btn soft sm" id="missChip" hidden>Only my misses ✕</button>
+    <button class="btn sm" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg><span><span class="hidden sm:inline">My weak</span><span class="sm:hidden">Weak</span> spots</span></button>
     <div class="flex w-full flex-wrap items-center gap-2 border-t border-line pt-3" id="aiRow" hidden>
       <button class="btn ai sm" id="aiAll" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span id="aiAllTxt">Highlight with Claude</span></button>
       <button class="btn ghost sm" id="aiStop" hidden>Stop</button>
@@ -416,13 +557,13 @@ tailwind.config={theme:{extend:{
     <div class="row"><button class="btn" id="bannerTour">Take the tour</button><button class="btn primary" id="bannerAdd">Add your questions</button></div>
   </section>
 
-  <div class="chrome flex items-center gap-3 px-1 pt-1">
+  <div class="chrome modehd flex items-center gap-3 px-1 pt-1">
     <span class="mi lg" id="modeIcon"></span>
     <div class="min-w-0 flex-1">
       <h2 class="m-0 font-display text-xl font-bold leading-tight" id="modeName"></h2>
       <p class="m-0 text-sm text-muted" id="modeDesc"></p>
     </div>
-    <button class="btn sm flex-none" id="focusBtn" title="Hide everything except the question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Focus</button><button class="btn soft sm flex-none" id="modeHelp"><span class="sm:hidden">Help</span><span class="hidden sm:inline">How this works</span></button>
+    <button class="btn sm flex-none" id="focusBtn" title="Hide everything except the question" aria-label="Focus mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="hidden sm:inline">Focus</span></button><button class="btn soft sm flex-none" id="modeHelp"><span class="sm:hidden">Help</span><span class="hidden sm:inline">How this works</span></button>
   </div>
 
   <main id="view"></main>
@@ -446,7 +587,7 @@ tailwind.config={theme:{extend:{
   <div class="dlg-body">
     <ol class="steps">
       <li><span class="sn">1</span><span>Open the exam page in your browser, for example examprepper.co/exam/156/1.</span></li>
-      <li><span class="sn">2</span><span>Reveal the answers if the page hides them, then press <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd>.</span></li>
+      <li><span class="sn">2</span><span>Reveal the answers if the page hides them, then <span class="kbd-only">press <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd></span><span class="touch-only">select all the text and copy it</span>.</span></li>
       <li><span class="sn">3</span><span>Paste below and press Add. You can paste pages 2, 3, 4… one under another and add them all at once. Questions with the same number are updated, not doubled.</span></li>
     </ol>
     <textarea id="paste" placeholder="Question #1 Topic 1&#10;A company needs to…&#10;A. …&#10;B. …&#10;Suggested Answer: B"></textarea>
@@ -464,6 +605,14 @@ tailwind.config={theme:{extend:{
   <div class="dlg-head"><h2 id="setTitle">Settings</h2><button class="btn icon ghost" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dlg-body">
     <div class="sec">
+      <h3>Look</h3>
+      <div class="looks" role="group" aria-label="Look" id="lookSeg">
+        <button data-look="deck"><span class="lk lk-deck" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Deck</b><small>Dark, card tiles</small></button>
+        <button data-look="paper"><span class="lk lk-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Paper</b><small>Light, exam paper</small></button>
+        <button data-look="classic"><span class="lk lk-classic" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Classic</b><small>Notebook</small></button>
+      </div>
+    </div>
+    <div class="sec">
       <h3>Claude highlighting</h3>
       <div class="flex flex-col gap-2">
         <label class="toggle" id="aiOpts"><input type="checkbox" id="aiAuto" checked><span><b>Highlight new questions automatically</b><span>Claude marks cue and answer words as soon as you add questions.</span></span></label>
@@ -471,7 +620,7 @@ tailwind.config={theme:{extend:{
         <p class="note m-0" id="aiNone" hidden>Claude isn't available on this page, so the built-in highlighter picks the words.</p>
       </div>
     </div>
-    <div class="sec">
+    <div class="sec kbd-only">
       <h3>Keyboard shortcuts</h3>
       <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-muted">
         <span><kbd>←</kbd> <kbd>→</kbd> previous / next</span><span><kbd>Space</kbd> reveal / play</span>
@@ -593,14 +742,14 @@ function parseText(raw){
     if(!cur)continue;
     /* examprepper / discussion style: comments start with [-] and carry "Selected Answer: X" votes */
     if(/^\[[-+]\]$/.test(l)){phase='disc';continue}
-    if(phase==='disc'){const sv=l.match(/^selected answers?\s*:\s*([A-H]{1,6})\b/i);
+    if(phase==='disc'){const sv=l.match(/^selected answers?\s*:\s*([A-J]{1,6})\b/i);
       if(sv){const k=[...new Set(sv[1].toUpperCase().split(''))].sort().join('');cur.tally[k]=(cur.tally[k]||0)+1}
       continue}
     if(/^topic\s*\d+$/i.test(l)){cur.topic=l.match(/\d+/)[0];continue}
-    const am=l.match(/^(?:suggested|correct|right)?\s*answers?\s*(?:is)?\s*[:\-–]\s*([A-H](?:\s*[,&\/ ]?\s*[A-H])*)\b/i)||l.match(/^(?:suggested|correct)\s+answers?\s+([A-H](?:\s*[,&\/ ]?\s*[A-H])*)\b/i);
-    if(am){cur.ans=[...new Set(am[1].toUpperCase().replace(/[^A-H]/g,'').split(''))];phase='after';continue}
+    const am=l.match(/^(?:suggested|correct|right)?\s*answers?\s*(?:is)?\s*[:\-–]\s*([A-J](?:\s*[,&\/ ]?\s*[A-J])*)\b/i)||l.match(/^(?:suggested|correct)\s+answers?\s+([A-J](?:\s*[,&\/ ]?\s*[A-J])*)\b/i);
+    if(am){cur.ans=[...new Set(am[1].toUpperCase().replace(/[^A-J]/g,'').split(''))];phase='after';continue}
     if(/^community vote/i.test(l)){phase='vote';continue}
-    const vm=l.match(/^([A-H]{1,6})\s*\((\d{1,3})%\)/);
+    const vm=l.match(/^([A-J]{1,6})\s*\((\d{1,3})%\)/);
     if(vm&&phase!=='q'){if(!cur.vote)cur.vote={k:vm[1].split(''),p:+vm[2]};phase='vote';continue}
     if(phase==='expl'){if(JUNK.test(l)||/^(community|discussion)/i.test(l)){phase='after';continue}cur.expl+=l+' ';continue}
     if(phase==='vote'||phase==='after'){
@@ -608,7 +757,7 @@ function parseText(raw){
       continue}
     if(JUNK.test(l))continue;
     if(pend){let t=l;if(/\s*most voted\s*$/i.test(t)){cur.mv=pend;t=t.replace(/\s*most voted\s*$/i,'')}cur.opts.push({k:pend,t});pend=null;phase='opts';continue}
-    const om=l.match(/^\(?([A-H])[.)]\s*(.*)$/)||l.match(/^([A-H])\s*[-:]\s+(.*)$/);
+    const om=l.match(/^\(?([A-J])[.)]\s*(.*)$/)||l.match(/^([A-J])\s*[-:]\s+(.*)$/);
     const last=cur.opts[cur.opts.length-1];
     if(om&&(phase==='opts'?(!last||om[1]>last.k):om[1]==='A')){
       let t=om[2]||'';
@@ -732,13 +881,95 @@ function scopeRender(){
     return `<button class="srow${S.dom===i+1?' on':''}" data-dom="${i+1}" aria-pressed="${S.dom===i+1}"><span class="sn">${i+1}</span><span class="min-w-0"><b>${d.n}</b><small>${d.subs.join(' · ')}</small></span><span class="sw"><b>${d.w}%</b><small>${x.n} Qs · ${kp}% known</small></span><span class="sbar"><i style="width:${kp}%"></i></span></button>`}).join('');
   const c=$('domChip');c.hidden=!S.dom;if(S.dom)c.textContent=`Only D${S.dom} ${DOMS[S.dom-1].s} ✕`}
 
+/* ---------- study plan ---------- */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pday=x=>{const [y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
+const nextSat=()=>{const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));return ymd(d)};
+let planEdit=false;
+function planState(){
+  const P=S.plan;if(!P||!P.date)return null;
+  const today=ymd(new Date()),left=Math.round((pday(P.date)-pday(today))/864e5);
+  const n=S.qs.length,known=S.qs.filter(q=>q.status==='known').length,miss=S.qs.filter(q=>q.status==='again').length;
+  if(!P.day||P.day.d!==today){P.day={d:today,known};P.done={[today]:(P.done||{})[today]||[]};save()}
+  P.done=P.done||{};
+  const learned=Math.max(0,known-P.day.known),goal=left>=1?Math.ceil((n-P.day.known)/left):0;
+  const rd=domReady(),unk=DOMS.map((d,i)=>({i,u:S.qs.filter(q=>q.status!=='known'&&domOf(q)===i+1).length,g:d.w*Math.max(.01,.8-rd[i].p)})).filter(x=>x.u).sort((a,b)=>b.g-a.g);
+  const mock=(S.exHist||[]).find(h=>ymd(new Date(h.d))===today),ticked=P.done[today]||[],T=[];
+  if(left===0)T.push({id:'sheet',t:'Quick pass: Cheat sheet, Cover',s:'Recall each hook once. No new material today.',go:'sheet'});
+  if(left>=1&&miss)T.push({id:'rev',t:`Review your ${miss} miss${miss>1?'es':''}`,s:'Flashcards with only your misses. Do these first, while they are fresh.',go:'rev'});
+  if(left>=1&&unk.length){const d=unk[0];T.push({id:'new',t:left===1?`Learn the last ${n-known} questions`:`Learn ${goal} new questions`,
+    s:`${Math.min(learned,goal)} of ${goal} done today. Next: D${d.i+1} ${DOMS[d.i].s}, at ${Math.round(rd[d.i].p*100)}% of the 80% goal line.`,go:'new',auto:learned>=goal,pct:goal?Math.min(100,learned/goal*100):100})}
+  if(left>=0&&(left<=1||!unk.length))T.push({id:'mock',t:left===0?'One last mock exam':'Take a timed mock exam',s:mock?`Today: ${mock.pct}%. Aim for 80% or more.`:'60 questions, timed. Aim for 80% or more.',go:'mock',auto:!!mock});
+  if(left>=2&&unk.length)T.push({id:'bed',t:'Quick review before bed',s:'10 minutes of Flashcards on everything not known yet. Sleep locks it in.',go:'learn'});
+  T.forEach(x=>x.done=!!(x.auto||ticked.includes(x.id)));
+  return {P,today,left,n,known,T,next:unk[0],rd};
+}
+function planGo(k){
+  const st=planState();S.focus=false;
+  if(k==='rev'){S.mode='kw';S.filter='missed';S.dom=0}
+  else if(k==='new'){S.mode='kw';S.filter='learning';S.dom=st&&st.next?st.next.i+1:0}
+  else if(k==='learn'){S.mode='kw';S.filter='learning';S.dom=0}
+  else if(k==='mock'){S.mode='exam'}
+  else if(k==='sheet'){S.mode='list';S.filter='all';S.dom=0;CS.view='cover'}
+  const v=view();if(v.length&&!v.includes(S.idx)&&!R.rev&&!R.revealed)S.idx=v[0];
+  R={picked:[],revealed:false};editAns=false;save();render();
+  const h=document.querySelector('.modehd');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
+function planRender(){
+  const el=$('plan');if(!S.qs.length||S.sample){el.hidden=true;return}
+  el.hidden=false;const st=planState();
+  if(!st||planEdit){el.innerHTML=`<div class="plan-set"><div><div class="font-display text-lg font-bold leading-tight">When is your exam?</div>
+    <p class="note m-0 mt-1">You'll get a daily goal, the domain to study next, and a short checklist that changes as the exam gets closer.</p></div>
+    <div class="row"><input type="date" id="planDate" aria-label="Exam date" value="${S.plan&&S.plan.date||nextSat()}"><button class="btn primary sm" id="planSave">${st?'Save':'Make my plan'}</button>
+    ${st?'<button class="btn ghost sm" id="planCancel">Cancel</button><button class="btn ghost sm danger" id="planOff">Remove plan</button>':''}</div></div>`;return}
+  const {left,T,P,rd}=st,when=pday(P.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  const title=left<0?'Your exam date has passed':left===0?'Exam day. You\'ve got this.':left===1?'Exam tomorrow':"Today's plan";
+  const nx=T.find(x=>!x.done),all=T.length&&!nx;
+  el.innerHTML=`<div class="plan-hd">
+    <div class="plan-cd" aria-hidden="true">${left>0?`<b>${left}</b><small>${left===1?'day':'days'}</small>`:`<b>${left===0?'!':'–'}</b><small>${left===0?'today':'past'}</small>`}</div>
+    <div class="min-w-0 flex-1"><div class="font-display text-lg font-bold leading-tight">${title}</div>
+      <div class="note">Exam ${esc(when)} · <button class="lnk" id="planEdit">Change</button>${T.length?` · <button class="lnk" id="planTog">${P.open?'Hide':'Show'} list</button>`:''}</div></div>
+    ${nx?`<button class="btn primary sm flex-none" id="planNext">${I.play}<span class="hidden sm:inline">Study next</span><span class="sm:hidden">Go</span></button>`:''}
+  </div>
+  ${P.open&&T.length?`<ol class="plan-list">${T.map(x=>`<li class="${x.done?'done':''}">
+    <button class="tick" data-tick="${x.id}" aria-pressed="${x.done}" aria-label="${x.done?'Done':'Mark as done'}: ${esc(x.t)}">${I.check}</button>
+    <button class="pt" data-pgo="${x.go}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${x.pct!=null?`<span class="pbar"><i style="width:${x.pct}%"></i></span>`:''}</button>
+    <span class="chev">${I.right}</span></li>`).join('')}</ol>`:''}
+  ${all?`<p class="note mb-0 mt-3">All done for today. Rest up.</p>`:''}
+  ${P.open?`<div class="ready" aria-label="Estimated score by domain, goal 80%">${rd.map(x=>{const p=Math.round(x.p*100);return `<div class="${p>=80?'ok':''}"><span>D${x.i+1}</span><i><b style="width:${p}%"></b></i><span class="num">${p}%</span></div>`}).join('')}</div>
+  <p class="note m-0 mt-1.5 text-xs">Estimated score per domain. Goal: every bar past the 80% line.</p>`:''}`}
+
 /* ---------- navigation ---------- */
-const view=()=>S.qs.map((q,i)=>i).filter(i=>(S.filter==='all'||S.qs[i].status!=='known')&&(!S.dom||domOf(S.qs[i])===S.dom));
+const view=()=>S.qs.map((q,i)=>i).filter(i=>(S.filter==='all'||(S.filter==='missed'?S.qs[i].status==='again':S.qs[i].status!=='known'))&&(!S.dom||domOf(S.qs[i])===S.dom));
 function go(d){const v=view();if(!v.length)return;let p=v.indexOf(S.idx);p=p<0?0:(p+d+v.length)%v.length;S.idx=v[p];R={picked:[],revealed:false};editAns=false;save();render();scrollTo({top:0})}
-function rate(st){const q=S.qs[S.idx];if(!q)return;const i=S.idx;q.status=st;const v=view();
+/* ---------- memory engine (runs quietly) ----------
+   Successive relearning: a question becomes "known" only after 2 correct recalls spaced apart, then is re-tested
+   at growing gaps (3 h, next day, 2 days). Misses come back 3 cards later, then 8 (expanding rehearsal).
+   Every 4th card in Flashcards/Quiz is a due review, picked from the domain furthest below 80% (interleaving). */
+const HOUR=36e5,GAP=[0,0,3*HOUR,20*HOUR,44*HOUR,90*HOUR];
+function mem(q,ok){if(!q)return;const now=Date.now(),m=q.m||(q.m={b:0}),b=m.b||0,n=S.kwN||0;
+  if(!ok){m.b=0;m.n=n+3;m.due=now+15*60e3;m.l=(m.l||0)+1;q.status='again';return}
+  if(b===0){m.b=1;m.n=n+8;m.due=now+30*60e3;if(q.status==='known')q.status='again';return}
+  if(b===1){m.b=2;m.n=null;m.due=now+GAP[2];q.status='known';return}
+  if(now>=m.due-HOUR){m.b=Math.min(5,b+1)}m.n=null;m.due=now+GAP[Math.min(5,m.b)];q.status='known'}
+function memSelf(q,known){if(!q)return;const m=q.m||(q.m={b:0});
+  if(known){m.b=Math.max(m.b||0,2);m.n=null;m.due=Date.now()+GAP[2];q.status='known'}else{m.b=0;m.n=(S.kwN||0)+3;m.due=Date.now();q.status='again'}}
+function pKnow(q){const m=q.m||{},b=m.b||0;if(q.status==='known')return b>=3?.95:.85;if(b===1)return .6;return .3}
+function domReady(){const r=DOMS.map(()=>({s:0,n:0}));S.qs.forEach(q=>{if(!q.ans.length)return;const d=r[domOf(q)-1];d.n++;d.s+=pKnow(q)});
+  return r.map((x,i)=>({i,n:x.n,p:x.n?x.s/x.n:0}))}
+function kwNext(cur){S.kwN=(S.kwN||0)+1;const N=S.kwN,now=Date.now(),idx=S.qs.map((q,i)=>i).filter(i=>i!==cur&&S.qs[i].ans.length);
+  const soon=idx.filter(i=>{const m=S.qs[i].m;return m&&m.n!=null&&m.n<=N}).sort((a,b)=>S.qs[a].m.n-S.qs[b].m.n);
+  if(soon.length)return soon[0];
+  if(N%4===0){const need=domReady().map(x=>(DOMS[x.i].w)*Math.max(0,.8-x.p));
+    const due=idx.filter(i=>{const m=S.qs[i].m;return m&&m.b>=1&&m.due<=now}).sort((a,b)=>need[domOf(S.qs[b])-1]-need[domOf(S.qs[a])-1]||S.qs[a].m.due-S.qs[b].m.due);
+    if(due.length)return due[0]}
+  const v=view(),nx=v.find(j=>j>cur);return nx!==undefined?nx:(v.find(j=>j!==cur)??cur)}
+function rate(st){const q=S.qs[S.idx];if(!q)return;const i=S.idx;
+  const auto=S.mode==='kw'&&R.revealed&&R.picked.length;if(!auto){if(S.mode==='kw'||S.mode==='recall')mem(q,st==='known');else memSelf(q,st==='known')}
+  if(S.mode==='kw'||S.mode==='recall'){const nx=kwNext(i);S.idx=nx;R={picked:[],revealed:false,rev:!view().includes(nx)};save();render();if(!view().length)toast('Everything here is known. Reviews will keep coming back.');return}
+  q.status=st;const v=view();
   const nx=v.find(j=>j>i);S.idx=nx!==undefined?nx:(v[0]!==undefined?v[0]:i);R={picked:[],revealed:false};save();render();
   if(!view().length)toast('You marked every question as known.')}
-const pager=(pos,n,skip)=>`<div class="pager"><button class="btn icon" id="bPrev" aria-label="Previous question">${I.left}</button><span class="num">${pos} / ${n}</span><button class="btn icon" id="bNext" aria-label="${skip?'Skip':'Next question'}">${I.right}</button></div>`;
+const pager=(pos,n,skip)=>`<div class="pager"><button class="btn icon" id="bPrev" aria-label="Previous question">${I.left}</button><span class="num">${pos?`${pos} / ${n}`:'review'}</span><button class="btn icon" id="bNext" aria-label="${skip?'Skip':'Next question'}">${I.right}</button></div>`;
 
 /* ---------- rendering ---------- */
 function render(){
@@ -762,17 +993,17 @@ function render(){
   const C=163.4,pk=n?known/n:0,pl=n?(known+learn)/n:0;
   $('ringKnown').setAttribute('stroke-dashoffset',C*(1-pk));$('ringLearn').setAttribute('stroke-dashoffset',C*(1-pl));
   $('ringPct').textContent=Math.round(pk*100)+'%';
-  $('ringTitle').textContent=!n?'No questions yet':known===n?'Everything known. Try a mock exam.':`${n-known} of ${n} questions still to learn`;
+  $('ringTitle').textContent=!n?'No questions yet':known===n?'Everything known. Try a mock exam.':`${n-known} of ${n} left to learn`;
   if(!(S.mode==='list'&&CS.view==='play'))clearTimeout(CS.timer);
-  aiBar();scopeRender();
+  aiBar();scopeRender();planRender();$('missChip').hidden=S.filter!=='missed';
   if(S.mode==='exam')return renderExam($('view'));
   if(S.mode==='prac')return renderPrac($('view'));
   if(S.mode==='list'&&CS.view==='mn')return renderMn($('view'));
   const v=view(),el=$('view');
   if(!S.qs.length){el.innerHTML='<div class="card empty"><div class="font-display text-xl font-bold text-ink">No questions yet</div><p class="m-0">Copy an exam page and paste it in to get started.</p><button class="btn primary" id="bEmptyAdd">Add questions</button></div>';bind('bEmptyAdd',openAdd);return}
-  if(!v.length){el.innerHTML=`<div class="card empty"><div class="font-display text-xl font-bold text-ink">${S.dom&&S.filter==='all'?'No questions in this domain yet':'All caught up'}</div><p class="m-0">${S.dom?`Nothing to show for D${S.dom} ${DOMS[S.dom-1].s} with this filter.`:'Every question is marked as known.'}</p><button class="btn" id="bShowAll">Show all questions</button></div>`;bind('bShowAll',()=>{S.filter='all';S.dom=0;save();render()});return}
+  if(!v.length&&!R.rev&&!R.revealed){el.innerHTML=`<div class="card empty"><div class="font-display text-xl font-bold text-ink">${S.dom&&S.filter==='all'?'No questions in this domain yet':'All caught up'}</div><p class="m-0">${S.dom?`Nothing to show for D${S.dom} ${DOMS[S.dom-1].s} with this filter.`:'Every question is marked as known.'}</p><button class="btn" id="bShowAll">Show all questions</button></div>`;bind('bShowAll',()=>{S.filter='all';S.dom=0;save();render()});return}
   if(S.mode==='list')return renderList(v,el);
-  if(!v.includes(S.idx))S.idx=v[0];
+  if(!v.includes(S.idx)&&!R.rev&&!R.revealed)S.idx=v[0];
   if(S.mode==='kw')return renderKw(v,el);
   if(S.mode==='recall'&&S.qs[S.idx].ans.length)return renderQuiz(v,el);
   const q=S.qs[S.idx],A=analyze(q),pos=v.indexOf(S.idx)+1;
@@ -807,7 +1038,7 @@ function render(){
     <div class="nav">${pager(pos,v.length)}<div class="mid">${navMid}</div></div>
   </article>`;
   bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));
-  bind('bKnown',()=>{q.status=q.status==='known'?'again':'known';save();render()});
+  bind('bKnown',()=>{memSelf(q,q.status!=='known');save();render()});
   bind('bFix',()=>{editAns=!editAns;render()});
   bind('bAi',()=>aiMark([q],true));
   const dsel=$('domSel');if(dsel)dsel.onchange=()=>{q.domSet=+dsel.value;save();render()};
@@ -833,7 +1064,7 @@ Reply with only a JSON array, one object per question, in the same order, like:
 
 Questions:
 ${JSON.stringify(data)}`}
-const letters=(v,q)=>[...new Set(String(v||'').toUpperCase().replace(/[^A-H]/g,'').split(''))].filter(k=>q.opts.some(o=>o.k===k)).sort();
+const letters=(v,q)=>[...new Set(String(v||'').toUpperCase().replace(/[^A-J]/g,'').split(''))].filter(k=>q.opts.some(o=>o.k===k)).sort();
 function aiMsg(t){$('aiMsg').textContent=t}
 async function aiMark(list,fresh){
   if(!SAMPLE||aiBusy||!list.length)return;aiBusy=true;aiCtl=new AbortController();let done=0;render();
@@ -873,7 +1104,7 @@ function renderQuiz(v,el){
   const opts=q.opts.map(o=>{const c=q.ans.includes(o.k),pk=R.picked.includes(o.k);let cl='opt';
     if(show)cl+=c?' correct':(pk?' picked-wrong':' wrong');else cl+=' pickable'+(pk?' selected':'');
     return `<li class="${cl}" data-k="${o.k}"><span class="k">${o.k}</span><span class="t">${oMarkup(o,A,c,show)}</span></li>`}).join('');
-  const st=(i,t,s)=>{const cur=show?3:(R.picked.length?2:1);return `<div class="${i===cur?'on':i<cur?'done':''}"><span>${i<cur?'✓':i}</span><p class="m-0">${t} <small>${s}</small></p></div>`};
+  const st=(i,t,s)=>{const cur=show?3:(R.picked.length&&R.picked.length===q.ans.length?2:1);return `<div class="${i===cur?'on':i<cur?'done':''}"><span>${i<cur?'✓':i}</span><p class="m-0">${t} <small>${s}</small></p></div>`};
   const ps=R.picked.slice().sort().join(''),as=q.ans.join('');
   const res=!R.picked.length?['info','Here is the answer',`The right answer is ${as}.`]:ps===as?['ok','Correct!',`You picked ${as}.`]:['bad','Not quite',`You picked ${ps}. The right answer is ${as}.`];
   const vote=q.vote&&q.vote.k.join('')!==as?`<span class="vote">Community voted ${q.vote.k.join('')} (${q.vote.p}%)</span>`:'';
@@ -882,7 +1113,7 @@ function renderQuiz(v,el){
     <div class="stepper" aria-label="Quiz steps">${st(1,'Pick','your answer')}${st(2,'Check','right or wrong')}${st(3,'Rate','did you know it?')}</div>
     <div class="meta"><span class="qn">Question ${q.num||'?'}</span>${domChip(q)}${multi?`<span class="chip">Choose ${q.ans.length}</span>`:''}${q.status==='known'?'<span class="chip known">Known</span>':q.status==='again'?'<span class="chip again">Learning</span>':''}${show?vote+doubt:''}</div>
     ${show?`<div class="result ${res[0]}"><div><b>${res[1]}</b><span>${res[2]}</span></div></div>`:
-      `<p class="m-0 text-sm font-semibold text-muted">${multi?`Tap the ${q.ans.length} options you think are right. It checks once you've picked ${q.ans.length}.`:'Tap the option you think is right. It checks right away.'}</p>`}
+      `<p class="m-0 text-sm font-semibold text-muted">${multi?`Tap the ${q.ans.length} options you think are right, then press Submit.`:'Tap the option you think is right, then press Submit.'}</p>`}
     <p class="q">${qMarkup(q,A,show)}</p>
     <ul class="opts">${opts}</ul>
     ${show?`<div class="hook"><span class="lbl">Remember it like this</span><span class="txt">${hp.l?esc(hp.l)+'<span class="arrow">→</span>':''}<b>${esc(hp.r)}</b></span>${q.ai&&q.ai.why?`<span class="why">${esc(q.ai.why)}</span>`:''}</div>`:''}
@@ -890,9 +1121,9 @@ function renderQuiz(v,el){
     ${show?`<div class="rate"><p>Be honest: did you know it?</p><div class="rate-btns">
       <button class="btn again rb" id="bAgain"><span>Again <kbd>1</kbd></span><small>Not yet. Show it again later.</small></button>
       <button class="btn got rb" id="bGot"><span>Got it <kbd>2</kbd></span><small>I knew it. Mark it known.</small></button></div></div>`:''}
-    <div class="nav">${pager(pos,v.length,true)}<div class="mid">${show?'':`<button class="btn" id="bReveal">I don't know, show me <kbd>Space</kbd></button>`}</div></div>
+    <div class="nav">${pager(pos,v.length,true)}<div class="mid">${show?'':`<button class="btn ghost" id="bReveal">Don't know</button><button class="btn primary" id="bSubmit" ${R.picked.length===q.ans.length?'':'disabled'}>${q.ans.length>1&&R.picked.length&&R.picked.length<q.ans.length?`Pick ${q.ans.length-R.picked.length} more`:'Submit <kbd>Enter</kbd>'}</button>`}</div></div>
   </article>`;
-  bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));
+  bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));bind('bSubmit',submitAns);
 }
 
 /* ---------- cheat sheet: read, cover & recall, auto-play ---------- */
@@ -1296,7 +1527,7 @@ function repGo(fn){closeDlg($('report'));R={picked:[],revealed:false};editAns=fa
 const TOUR=[
  {t:'Welcome to Highlight Recall',b:`<p class="m-0">You memorize each exam answer by linking a few words in the question (the <span class="w cue">cue</span>) to a few words in the answer (the <span class="w key">answer words</span>). It takes three stages:</p>`,
   art:`<div class="flow"><div><span class="mi" style="--h:var(--accent)">${sv('<path d="M12 5v14M5 12h14"/>')}</span>1. Add your questions</div><div><span class="mi" style="--h:var(--m-study)">${I.study}</span>2. Learn the hooks</div><div><span class="mi" style="--h:var(--m-recall)">${I.recall}</span>3. Test yourself</div></div>`},
- {t:'Add your questions',b:`<p class="m-0">On the exam page press <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste it under <b>Add questions</b>. The app finds every question, its options and the answer. Add more pages any time: nothing gets doubled.</p>`,
+ {t:'Add your questions',b:`<p class="m-0">On the exam page <span class="kbd-only">press <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>,</span><span class="touch-only">select all and copy,</span> then paste it under <b>Add questions</b>. The app finds every question, its options and the answer. Add more pages any time: nothing gets doubled.</p>`,
   art:`<div class="mock"><div class="font-mono text-xs text-muted">Question #12 Topic 1<br>An administrator needs to import users…<br>A. A coalesce field on the transform map<br>B. A business rule on the User table<br>Suggested Answer: A</div><div class="flex justify-end"><span class="btn primary sm">Add questions</span></div></div>`},
  {t:'Read the highlight colors',b:`<p class="m-0"><span class="w cue">Pink</span> is the cue in the question. <span class="w key">Yellow</span> is what to remember in the answer. The <b>memory hook</b> joins them as cue → answer.</p><p class="m-0">Tap any word to add your own <span class="w mine">blue</span> mark, or tap a highlight to remove it.</p>`,
   art:`<div class="mock"><p class="m-0">Import users and <span class="w cue">update existing users</span> <span class="w cue">instead of creating duplicates</span>…</p><div class="opt correct"><span class="k">A</span><span class="t">A <span class="w key">coalesce field</span> on the email address</span></div><div class="hook"><span class="txt">Update existing, no duplicates<span class="arrow">→</span><b>Coalesce field</b></span></div></div>`},
@@ -1332,7 +1563,8 @@ function renderKw(v,el){
   const keys=q.ai&&q.ai.key.length?q.ai.key:h.keys;
   const chips=(a,c)=>a.map(x=>`<span class="kchip ${c}">${esc(x)}</span>`).join('');
   const show=R.revealed;
-  const opts=q.opts.map(o=>{const c=q.ans.includes(o.k),pk=R.picked.includes(o.k);let cl='opt kopt';
+  if(R.ordId!==q.id){R.ordId=q.id;R.ord=shuffle(q.opts.map(o=>o.k))}
+  const opts=R.ord.map(k=>q.opts.find(o=>o.k===k)).filter(Boolean).map(o=>{const c=q.ans.includes(o.k),pk=R.picked.includes(o.k);let cl='opt kopt';
     if(show)cl+=c?' correct':(pk?' picked-wrong':' wrong');else if(pk)cl+=' selected';
     return `<li class="${cl}" data-k="${o.k}"><span class="k">${o.k}</span><span class="t">${show?oMarkup(o,A,c,true):esc(o.t)}</span></li>`}).join('');
   const res=show&&R.picked.length?(R.right?'<span class="chip known">Correct</span>':'<span class="vote">Not quite</span>'):'';
@@ -1344,22 +1576,23 @@ function renderKw(v,el){
     <ul class="opts kopts">${opts}</ul>
     ${show&&q.ai&&q.ai.why?`<p class="note m-0">${esc(q.ai.why)}</p>`:''}
     <div class="nav">${pager(pos,v.length,true)}<div class="mid">${show?
-      (R.picked.length?`<button class="btn primary" id="bCont">Next card <kbd>Space</kbd></button>`:`<button class="btn again" id="bAgain">Again <kbd>1</kbd></button><button class="btn got" id="bGot">${I.check}Got it <kbd>2</kbd></button>`):
-      `<button class="btn" id="bReveal">Show answer <kbd>Space</kbd></button>`}</div></div>
+      (R.picked.length?`<button class="btn primary" id="bCont">Next card ${I.right}</button>`:`<button class="btn again" id="bAgain">Again <kbd>1</kbd></button><button class="btn got" id="bGot">${I.check}Got it <kbd>2</kbd></button>`):
+      `<button class="btn ghost" id="bReveal">Don't know</button><button class="btn primary" id="bSubmit" ${R.picked.length===q.ans.length?'':'disabled'}>${q.ans.length>1&&R.picked.length&&R.picked.length<q.ans.length?`Pick ${q.ans.length-R.picked.length} more`:'Submit <kbd>Enter</kbd>'}</button>`}</div></div>
   </article>`;
-  if(!show)el.querySelectorAll('.kopt').forEach(li=>li.onclick=()=>kwPick(li.dataset.k));
+  if(!show)el.querySelectorAll('.kopt').forEach(li=>li.onclick=()=>kwPick(li.dataset.k));bind('bSubmit',submitAns);
   bind('bPrev',()=>go(-1));bind('bNext',()=>go(1));bind('bReveal',reveal);bind('bAgain',()=>rate('again'));bind('bGot',()=>rate('known'));
   bind('bCont',()=>rate(R.right?'known':'again'));
 }
 let kwTimer=null;
-function kwPick(k){const q=S.qs[S.idx];if(!q||R.revealed||!q.ans.length)return;
-  R.picked=R.picked.includes(k)?R.picked.filter(x=>x!==k):[...R.picked,k];
-  if(R.picked.length<q.ans.length){render();return}
-  R.revealed=true;R.right=R.picked.slice().sort().join('')===q.ans.slice().sort().join('');track(q,R.right);
-  q.status=R.right?'known':'again';save();render();
-  if(R.right){const id=q.id;clearTimeout(kwTimer);kwTimer=setTimeout(()=>{const c=S.qs[S.idx];if(S.mode==='kw'&&R.revealed&&R.right&&c&&c.id===id)rate('known')},1000)}}
+/* select first, then Submit (Flashcards and Quiz) */
+function selPick(q,k){if(q.ans.length>1){R.picked=R.picked.includes(k)?R.picked.filter(x=>x!==k):[...R.picked,k];if(R.picked.length>q.ans.length)R.picked=R.picked.slice(1)}
+  else R.picked=R.picked[0]===k?[]:[k]}
+function kwPick(k){const q=S.qs[S.idx];if(!q||R.revealed||!q.ans.length||!q.opts.some(o=>o.k===k))return;selPick(q,k);render()}
+function submitAns(){const q=S.qs[S.idx];if(!q||R.revealed||!q.ans.length)return;
+  if(R.picked.length!==q.ans.length){toast(q.ans.length>1?`Pick ${q.ans.length} answers, then Submit.`:'Pick an answer, then Submit.');return}
+  R.revealed=true;R.right=sortedJ(R.picked)===sortedJ(q.ans);track(q,R.right);if(S.mode==='kw')mem(q,R.right);save();render()}
 /* ---------- exam simulation ---------- */
-const LET='ABCDEFGH';
+const LET='ABCDEFGHIJ';
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const qById=id=>S.qs.find(q=>q.id===id);
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -1382,7 +1615,7 @@ function examSubmit(auto){const E=S.exam;if(!E||E.done)return;
   let score=0;const missed=[];
   for(const id of E.ids){const q=qById(id);if(!q)continue;const p=(E.picks[id]||[]).slice().sort().join('');
     const okk=p===q.ans.slice().sort().join('');const h=q.h||(q.h={a:0,w:0});h.a++;if(!okk)h.w++;h.t=Date.now();
-    if(okk)score++;else{missed.push(id);q.status='again'}}
+    const m=q.m||(q.m={b:0});if(okk){score++;if(!m.b){m.b=1;m.due=Date.now()}}else{missed.push(id);q.status='again';m.b=0;m.due=Date.now();m.n=null}}
   const total=E.ids.length,pct=Math.round(score/total*100);
   E.done=true;E.result={score,total,pct,passed:pct>=E.pass,used:Math.min(Date.now()-E.start,E.limit),missed,auto:!!auto};
   S.exHist=[{d:Date.now(),score,total,pct,passed:pct>=E.pass},...(S.exHist||[])].slice(0,10);
@@ -1450,9 +1683,7 @@ function reveal(){if((S.mode!=='recall'&&S.mode!=='kw')||R.revealed)return;R.rev
 function pick(k){const q=S.qs[S.idx];if(!q||!q.opts.some(o=>o.k===k))return;
   if(!q.ans.length||editAns){q.ans=q.ans.includes(k)?q.ans.filter(x=>x!==k):[...q.ans,k].sort();delete q.ai;delete q.aiAns;save();render();return}
   if(S.mode!=='recall'||R.revealed)return;
-  R.picked=R.picked.includes(k)?R.picked.filter(x=>x!==k):[...R.picked,k];
-  if(R.picked.length>=q.ans.length){R.revealed=true;track(q,sortedJ(R.picked)===sortedJ(q.ans))}
-  render()}
+  selPick(q,k);render()}
 
 /* ---------- events ---------- */
 function openAdd(){openDlg('addPanel');setTimeout(()=>$('paste').focus(),50)}
@@ -1471,7 +1702,12 @@ $('view').addEventListener('keydown',e=>{const li=e.target.closest('.li');if(li&
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;R={picked:[],revealed:false};editAns=false;save();render();scrollTo({top:0})});
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.filter;save();render()});
 $('toggleAdd').onclick=openAdd;$('bannerAdd').onclick=openAdd;
-$('setBtn').onclick=()=>openDlg('setPanel');
+$('setBtn').onclick=()=>{lookSync();openDlg('setPanel')};
+const lookNow=()=>document.documentElement.dataset.skin||'classic';
+function lookSync(){document.querySelectorAll('#lookSeg [data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===lookNow()))}
+$('lookSeg').onclick=e=>{const b=e.target.closest('[data-look]');if(!b)return;const k=b.dataset.look;
+  if(k==='classic')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=k;
+  try{localStorage.setItem('highlight-recall-skin',k)}catch(e){}lookSync();render()};
 $('reportBtn').onclick=openReport;
 document.addEventListener('click',e=>{if(e.target.closest('[data-report]'))openReport()});
 $('repBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -1484,6 +1720,17 @@ $('repBody').addEventListener('click',e=>{const t=e.target.closest('button');if(
 });
 $('scopeRows').addEventListener('click',e=>{const b=e.target.closest('[data-dom]');if(!b)return;const d=+b.dataset.dom;S.dom=S.dom===d?0:d;R={picked:[],revealed:false};editAns=false;if(S.dom&&(S.mode==='exam'||S.mode==='prac'))S.mode='study';save();render();toast(S.dom?`Studying only D${d} ${DOMS[d-1].s}`:'Showing all domains')});
 $('domChip').onclick=()=>{S.dom=0;save();render()};
+$('missChip').onclick=()=>{S.filter='learning';save();render()};
+$('plan').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='planSave'){const v=$('planDate').value;if(!v)return toast('Pick your exam date first.');S.plan={...(S.plan||{}),date:v,open:true};planEdit=false;save();render();return}
+  if(t.id==='planCancel'){planEdit=false;render();return}
+  if(t.id==='planOff'){S.plan=null;planEdit=false;save();render();return}
+  if(t.id==='planEdit'){planEdit=true;render();return}
+  if(t.id==='planTog'){S.plan.open=!S.plan.open;save();render();return}
+  if(t.id==='planNext'){const st=planState(),x=st&&st.T.find(y=>!y.done);if(x)planGo(x.go);return}
+  if(t.dataset.tick){const st=planState(),x=st&&st.T.find(y=>y.id===t.dataset.tick);if(!x||x.auto)return;
+    const a=st.P.done[st.today]=st.P.done[st.today]||[],k=a.indexOf(x.id);k<0?a.push(x.id):a.splice(k,1);save();render();return}
+  if(t.dataset.pgo)planGo(t.dataset.pgo)});
 $('focusBtn').onclick=()=>{S.focus=true;save();render()};
 $('focusExit').onclick=e=>{const b=e.currentTarget;
   if(isTest()){if(!b.dataset.arm){b.dataset.arm=1;toast(S.mode==='exam'?'Tap ✕ again to leave. The exam timer keeps running.':'Tap ✕ again to leave. You can pick up where you stopped.');setTimeout(()=>delete b.dataset.arm,3000);return}
@@ -1531,11 +1778,11 @@ document.addEventListener('keydown',e=>{
   if(e.target.closest('textarea,input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(S.mode==='exam'){const E=S.exam;if(!E||E.done)return;
     if(e.key==='ArrowRight'){exGo(E.cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){exGo(E.cur-1);e.preventDefault()}
-    else if(/^[a-h]$/i.test(e.key))exPick(LET.indexOf(e.key.toUpperCase()));
+    else if(/^[a-j]$/i.test(e.key))exPick(LET.indexOf(e.key.toUpperCase()));
     else if(e.key==='f'||e.key==='F'){const q=exQ();if(q){E.flags[q.id]=!E.flags[q.id];save();render()}}
     return}
   if(S.mode==='prac'){const P=S.prac;if(!P||P.done)return;const q=pracQ();if(!q)return;
-    if(/^[a-h]$/i.test(e.key))pracPick(e.key.toUpperCase());
+    if(/^[a-j]$/i.test(e.key))pracPick(e.key.toUpperCase());
     else if(e.key==='Enter'||e.key===' '){e.preventDefault();P.sub[q.id]?pracNext():pracSubmit()}
     else if(e.key==='ArrowRight'&&P.sub[q.id]){e.preventDefault();pracNext()}
     return}
@@ -1543,12 +1790,13 @@ document.addEventListener('keydown',e=>{
     if(e.key==='ArrowRight'){playStep(1);e.preventDefault()}else if(e.key==='ArrowLeft'){playStep(-1);e.preventDefault()}else if(e.key===' '){playToggle();e.preventDefault()}
     return}
   if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
-  else if(e.key===' '&&S.mode==='kw'){e.preventDefault();if(R.revealed&&R.picked.length)rate(R.right?'known':'again');else reveal()}
-  else if(/^[a-h]$/i.test(e.key)&&S.mode==='kw')kwPick(e.key.toUpperCase());
+  else if((e.key==='Enter'||e.key===' ')&&(S.mode==='kw'||S.mode==='recall')&&!R.revealed&&R.picked.length&&!e.target.closest('button,select,textarea,input')){e.preventDefault();submitAns()}
+  else if((e.key===' '||e.key==='Enter')&&S.mode==='kw'&&!e.target.closest('button,select,textarea,input')){e.preventDefault();if(R.revealed&&R.picked.length)rate(R.right?'known':'again');else reveal()}
+  else if(/^[a-j]$/i.test(e.key)&&S.mode==='kw')kwPick(e.key.toUpperCase());
   else if(e.key===' '&&S.mode==='recall'){reveal();e.preventDefault()}
   else if(e.key==='1'&&(S.mode==='recall'||S.mode==='kw')&&R.revealed)rate('again');
   else if(e.key==='2'&&(S.mode==='recall'||S.mode==='kw')&&R.revealed)rate('known');
-  else if(/^[a-h]$/i.test(e.key)&&S.mode!=='list'&&S.mode!=='kw')pick(e.key.toUpperCase());
+  else if(/^[a-j]$/i.test(e.key)&&S.mode!=='list'&&S.mode!=='kw')pick(e.key.toUpperCase());
 });
 seedHist();render();
 /* homelab: load the site's shared question bank (questions.json) for new visitors, and add new questions for returning ones */
@@ -1556,6 +1804,9 @@ async function siteSync(){let j;try{const r=await fetch('questions.json',{cache:
   const qs=(Array.isArray(j)?j:j&&j.qs||[]).filter(q=>q&&q.id&&q.text&&Array.isArray(q.opts));if(!qs.length)return;
   const clean=q=>({on:[],off:[],vote:null,expl:'',topic:'',...q,status:'new',h:undefined});
   if(S.sample){S={qs:qs.map(clean),idx:0,mode:'study',filter:'all'};save();render();toast(`Loaded ${qs.length} exam questions`);return}
+  const byId=new Map(qs.map(q=>[q.id,q]));let fixed=0;
+  for(const q of S.qs){const n=byId.get(q.id);if(n&&(n.fix||0)>(q.fix||0)){Object.assign(q,{text:n.text,opts:n.opts,ans:n.ans,ai:n.ai,fix:n.fix});fixed++}}
+  if(fixed){save();render()}
   const have=new Set(S.qs.map(q=>q.id)),add=qs.filter(q=>!have.has(q.id));
   if(add.length){S.qs.push(...add.map(clean));save();render();toast(`Added ${add.length} new question${add.length>1?'s':''} from the site`)}}
 siteSync();
@@ -1564,4 +1815,188 @@ try{if(!localStorage.getItem('highlight-recall-tour'))setTimeout(()=>tourOpen(0)
 
 
 
+<style id="skins">
+/* Look picker (Settings) */
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.looks button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.looks button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.looks b{font-size:14px;margin-top:6px}.looks small{font-size:11px;color:var(--muted)}
+.lk{position:relative;display:block;width:100%;height:64px;border-radius:9px;overflow:hidden}
+.lk i{position:absolute;display:block}
+.lk-deck{background:#0e1424}.lk-deck i:nth-child(1){left:14%;right:14%;top:10px;bottom:-6px;background:#fff;border-radius:8px;box-shadow:0 5px 0 -2px #8d97b5}
+.lk-deck i:nth-child(2){left:22%;top:20px;width:26%;height:18px;border-radius:4px;background:#fff1ec;border:1.5px solid #ff6b4a}
+.lk-deck i:nth-child(3){right:22%;top:20px;width:26%;height:18px;border-radius:4px;background:#f1f3f9}
+.lk-deck i:nth-child(4){left:22%;right:22%;top:44px;height:8px;border-radius:3px;background:#ff6b4a}
+.lk-paper{background:#fbfaf7;border:1px solid #d9d5cc}.lk-paper i{left:12%;right:12%;height:1px;background:#0a0a0a}
+.lk-paper i:nth-child(1){top:12px;height:10px;width:50%;background:none;border-bottom:2px solid #ff4d00}
+.lk-paper i:nth-child(2){top:30px}.lk-paper i:nth-child(3){top:42px;background:#d9d5cc}.lk-paper i:nth-child(4){top:52px;height:6px;right:40%;background:#0a0a0a}
+.lk-classic{background:repeating-linear-gradient(#f4eee1 0 9px,rgba(70,110,170,.25) 9px 10px)}.lk-classic i:nth-child(1){left:12%;right:12%;top:10px;bottom:10px;background:#fffcf4;border:1.5px solid #1b1812;border-radius:6px;box-shadow:2px 2px 0 #1b1812}
+.lk-classic i:nth-child(2){left:20%;top:18px;width:40%;height:8px;background:#ffe14a}.lk-classic i:nth-child(3){left:20%;top:32px;width:55%;height:4px;background:#1b1812;opacity:.5}.lk-classic i:nth-child(4){left:20%;top:40px;width:45%;height:4px;background:#1b1812;opacity:.3}
+/* Looks. Deck: dark table, one white card stack, answer tiles, floating dock. Paper: editorial exam paper, serif, ruled list, no boxes.
+   Classic = no data-skin (the notebook look above). Switch in Settings > Look. */
+:root:root[data-skin="deck"]{color-scheme:dark;
+--bg:#0e1424;--paper:#182038;--glass:rgba(255,255,255,.05);--ink:#f3f5fb;--muted:#9aa3bd;--line:rgba(255,255,255,.10);--edge:rgba(255,255,255,.16);
+--accent:#ff6b4a;--accent-ink:#fff;--soft:rgba(255,107,74,.16);--note:rgba(255,107,74,.10);
+--hl-key:rgba(255,140,110,.35);--hl-cue:rgba(255,214,102,.30);--hl-mine:rgba(120,150,255,.35);
+--ok:#34d399;--ok-bg:rgba(52,211,153,.12);--bad:#ff6b6b;--bad-bg:rgba(255,107,107,.12);--warn:#f59e0b;--warn-bg:rgba(245,158,11,.14);
+--shadow:none;--shadow-sm:none;
+--f-display:"Space Grotesk",system-ui,sans-serif;--f-body:"Space Grotesk",system-ui,sans-serif;--f-mono:"Space Grotesk",monospace}
+html[data-skin="deck"] :is(.card,dialog,.list,.mn,.cs-tip){--bg:#f3f5fa;--paper:#fff;--glass:#fff;--ink:#141a2e;--muted:#5f6883;--line:#e7eaf3;--edge:#c9d0e4;--soft:#fff1ec;--note:#fff4ee;
+--hl-key:#ffd8cc;--hl-cue:#ffe9a8;--hl-mine:#dbe4ff;--ok:#16a34a;--ok-bg:#e9f9ef;--bad:#e5484d;--bad-bg:#fdeeee;--warn:#b45309;--warn-bg:#fff4e0;color:var(--ink)}
+html[data-skin="deck"] :is(.list,.mn,.cs-tip){background:#fff;border-radius:22px}
+html[data-skin="deck"] dialog{background:#fff;border:0;border-radius:24px 24px 0 0}
+html[data-skin="deck"] #plan .lnk{color:#1a0d08;text-decoration:underline}
+html[data-skin="deck"] #plan .plan-list li{background:rgba(255,255,255,.92);border:0;color:#141a2e;--muted:#5f6883;--edge:#c9d0e4;--ink:#141a2e}
+html[data-skin="deck"] #plan .ready{--bg:rgba(0,0,0,.18);--ink:#1a0d08;--muted:#3a1a10;color:#1a0d08}
+html[data-skin="deck"] #plan .ready b{background:#1a0d08}
+html[data-skin="deck"] body{background:radial-gradient(40rem 26rem at 50% -8rem,#24315a,transparent 70%),#0e1424!important;background-image:radial-gradient(40rem 26rem at 50% -8rem,#24315a,transparent 70%)!important;font-family:var(--f-body)}
+html[data-skin="deck"] h1,html[data-skin="deck"] h2,html[data-skin="deck"] .font-display{font-family:var(--f-display);letter-spacing:-.03em}
+html[data-skin="deck"] .hdr .brand{border-radius:10px;background:#ff6b4a;color:#fff;border:0;box-shadow:none}
+html[data-skin="deck"] .hdr .btn{background:transparent;border:0;box-shadow:none;color:var(--ink)}
+html[data-skin="deck"] .hdr .btn.primary{background:rgba(255,255,255,.1)!important;color:#fff}
+html[data-skin="deck"] :is(.glass,.list,.mn,.focusbar){border:0;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:none;backdrop-filter:none}
+html[data-skin="deck"] #plan{background:#ff6b4a;color:#1a0d08;border-radius:18px;position:relative;overflow:visible}
+html[data-skin="deck"] #plan::before,html[data-skin="deck"] #plan::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#0e1424}
+html[data-skin="deck"] #plan::before{left:-9px}
+html[data-skin="deck"] #plan::after{right:-9px}
+html[data-skin="deck"] #plan .note{color:#3a1a10}
+html[data-skin="deck"] #plan .plan-cd{background:#1a0d08;color:#fff;border:0;box-shadow:none;transform:none;border-radius:12px}
+html[data-skin="deck"] #plan .btn.primary{background:#1a0d08!important;color:#fff;border:0;box-shadow:none}
+html[data-skin="deck"] #plan input{background:rgba(255,255,255,.35);border:0;color:#1a0d08;border-radius:10px}
+html[data-skin="deck"] #prog{background:transparent;padding:0 4px}
+html[data-skin="deck"] #prog .pring{display:none}
+html[data-skin="deck"] #prog #ringTitle{font-size:13px;color:var(--muted);font-weight:500}
+html[data-skin="deck"] #prog #stat{gap:6px;margin-top:8px}
+html[data-skin="deck"] #prog #stat>span{flex:1;flex-direction:column;align-items:flex-start;gap:0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+html[data-skin="deck"] #prog #stat>span i{display:none}
+html[data-skin="deck"] #prog #stat b{font-size:24px;font-family:var(--f-display);letter-spacing:-.02em;color:#fff}
+html[data-skin="deck"] .pill{border:0;background:rgba(255,255,255,.06);border-radius:999px}
+html[data-skin="deck"] .pill button[aria-pressed="true"]{background:#fff;color:#0e1424}
+html[data-skin="deck"] .btn{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none}
+html[data-skin="deck"] .btn:hover{transform:none;box-shadow:none;color:var(--ink);border-color:var(--line)}
+html[data-skin="deck"] .btn.primary,html[data-skin="deck"] .btn.primary:hover{background:#ff6b4a!important;color:#fff;border:0;box-shadow:0 10px 24px -10px #ff6b4a}
+html[data-skin="deck"] .btn.primary:disabled{background:rgba(255,255,255,.12)!important;color:var(--muted);box-shadow:none;opacity:1}
+html[data-skin="deck"] #scope{background:transparent;padding-inline:4px}
+html[data-skin="deck"] .modehd .mi.lg{border-radius:12px}
+html[data-skin="deck"] .card{background:#fff;color:#141a2e;border:0;border-radius:28px;position:relative;margin-bottom:22px;
+box-shadow:0 12px 0 -5px #c9d0e4,0 24px 0 -10px #8d97b5,0 30px 50px -10px rgba(0,0,0,.6)}
+html[data-skin="deck"] .card .meta .qn{font-size:13px;font-weight:600;color:#ff6b4a;text-transform:uppercase;letter-spacing:.12em}
+html[data-skin="deck"] .card .chip,html[data-skin="deck"] .card .vote{border-radius:999px;border:0;background:#f1f3f9;color:#5f6883}
+html[data-skin="deck"] .card .chip.known{background:#e9f9ef;color:#16a34a}
+html[data-skin="deck"] .kchip{font-family:var(--f-display);border-radius:10px;letter-spacing:-.02em}
+html[data-skin="deck"] .kchip.cue{background:transparent;color:#141a2e;padding:0 .2em;font-size:clamp(1.6rem,7vw,2.2rem);line-height:1.1}
+html[data-skin="deck"] .kwrow[aria-label="Cue words"]{gap:2px 10px}
+html[data-skin="deck"] .kwrow[aria-label="Cue words"] .kchip+.kchip::before{content:"· ";color:#ff6b4a}
+html[data-skin="deck"] .kwq{color:#5f6883;font-size:13px}
+html[data-skin="deck"] .kw .kopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html[data-skin="deck"] .kw .kopt{flex-direction:column;align-items:flex-start;gap:10px;min-height:104px;border-radius:18px;border:2px solid #e7eaf3;background:#f7f8fc;padding:12px;font-size:14px;line-height:1.3}
+html[data-skin="deck"] .kopt .k{height:26px;width:26px;border-radius:8px;border:0;background:#fff;color:#141a2e;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+html[data-skin="deck"] .kopt .t{padding:0}
+html[data-skin="deck"] .kopt.selected{border-color:#ff6b4a;background:#fff1ec;box-shadow:none;transform:translateY(-2px)}
+html[data-skin="deck"] .kopt.selected .k{background:#ff6b4a;color:#fff}
+html[data-skin="deck"] .kopt.correct{border-color:#16a34a;background:#e9f9ef}
+html[data-skin="deck"] .kopt.correct .k{background:#16a34a;color:#fff}
+html[data-skin="deck"] .kopt.picked-wrong{border-color:#e5484d;background:#fdeeee}
+html[data-skin="deck"] .kopt.wrong{opacity:.4}
+html[data-skin="deck"] .card .note{color:#5f6883}
+html[data-skin="deck"] .card .btn{background:#f1f3f9;color:#141a2e;border:0}
+html[data-skin="deck"] .card .btn.ghost{background:transparent}
+html[data-skin="deck"] .card>.nav{background:#fff;border-top:1px solid #e7eaf3;border-radius:0 0 28px 28px}
+html[data-skin="deck"] .card .num{color:#5f6883}
+html[data-skin="deck"] .tabbar{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:auto;gap:2px;padding:6px;border:0;border-radius:999px;background:rgba(20,26,46,.92);backdrop-filter:blur(16px);box-shadow:0 16px 40px -10px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08)}
+html[data-skin="deck"] .tabbar button{flex:none;padding:0}
+html[data-skin="deck"] .tabbar button>span:last-child{display:none}
+html[data-skin="deck"] .tabbar .mi{height:46px;width:46px;border-radius:50%;color:#9aa3bd}
+html[data-skin="deck"] .tabbar button[aria-pressed="true"] .mi{background:#fff;color:#0e1424}
+html[data-skin="deck"] .hook{border:0;border-radius:16px;background:#fff4ee;box-shadow:none}
+html[data-skin="deck"] .hook::before{background:#ff6b4a;width:4px;opacity:1}
+html[data-skin="deck"] #prog>.min-w-0{flex:1 1 100%}
+html[data-skin="deck"] #prog .pill{flex:1 1 auto;width:auto}
+html[data-skin="deck"] #prog #reportBtn{flex:none}
+:root:root[data-skin="paper"]{color-scheme:light;
+--bg:#fbfaf7;--paper:#fbfaf7;--glass:#fbfaf7;--ink:#0a0a0a;--muted:#6b6862;--line:#d9d5cc;--edge:#0a0a0a;
+--accent:#ff4d00;--accent-ink:#fff;--soft:#f1eee7;--note:#f1eee7;
+--hl-key:#ffd9c7;--hl-cue:transparent;--hl-mine:#e7e3da;
+--ok:#0f7a3d;--ok-bg:transparent;--bad:#d9281e;--bad-bg:transparent;--warn:#b26200;--warn-bg:transparent;
+--shadow:none;--shadow-sm:none;
+--f-display:"Newsreader",Georgia,serif;--f-body:"Inter Tight",system-ui,sans-serif;--f-mono:"Inter Tight",system-ui,sans-serif}
+html[data-skin="paper"] body{background:#fbfaf7!important;background-image:none!important;font-family:var(--f-body)}
+html[data-skin="paper"] h1,html[data-skin="paper"] h2,html[data-skin="paper"] .font-display{font-family:var(--f-display);font-weight:500!important;letter-spacing:-.02em}
+html[data-skin="paper"] .hdr{flex-wrap:wrap;border-bottom:3px double #0a0a0a;padding-bottom:10px}
+html[data-skin="paper"] .hdr .brand{display:none}
+html[data-skin="paper"] .hdr h1{font-size:30px!important;font-style:italic}
+html[data-skin="paper"] .hdr .btn{border:0;background:transparent;box-shadow:none;border-radius:0;color:#0a0a0a}
+html[data-skin="paper"] .hdr .btn.primary{background:#0a0a0a!important;color:#fbfaf7;border-radius:50%}
+html[data-skin="paper"] :is(.glass,.list,.mn,.focusbar){border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;padding-left:0;padding-right:0}
+html[data-skin="paper"] :is(#plan,#prog,#scope){border-bottom:1px solid #0a0a0a}
+html[data-skin="paper"] #plan .plan-cd{background:transparent;border:0;box-shadow:none;transform:none;width:auto;height:auto;color:#ff4d00}
+html[data-skin="paper"] #plan .plan-cd b{font-family:var(--f-display);font-size:56px;font-weight:400}
+html[data-skin="paper"] #plan .font-display{font-size:24px!important}
+html[data-skin="paper"] #plan input{border:0;border-bottom:1px solid #0a0a0a;border-radius:0;background:transparent}
+html[data-skin="paper"] #prog{align-items:flex-end}
+html[data-skin="paper"] #prog .pring svg{display:none}
+html[data-skin="paper"] #prog .pring{width:auto;height:auto}
+html[data-skin="paper"] #prog .pring .pct{position:static;font-family:var(--f-display);font-size:64px;font-weight:400;line-height:.9;letter-spacing:-.04em}
+html[data-skin="paper"] #prog #ringTitle{font-family:var(--f-body);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+html[data-skin="paper"] #prog #stat>span{border-left:1px solid var(--line);padding-left:8px}
+html[data-skin="paper"] #prog #stat i{display:none}
+html[data-skin="paper"] .btn{border-radius:0;border:1px solid #0a0a0a;background:transparent;color:#0a0a0a;box-shadow:none;font-weight:600}
+html[data-skin="paper"] .btn:hover{transform:none;box-shadow:none}
+html[data-skin="paper"] .btn.primary,html[data-skin="paper"] .btn.primary:hover{background:#0a0a0a!important;color:#fbfaf7;border-color:#0a0a0a;box-shadow:none}
+html[data-skin="paper"] .btn.primary:disabled{background:transparent!important;color:var(--muted);border-color:var(--line);opacity:1}
+html[data-skin="paper"] .btn.ghost{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+html[data-skin="paper"] .pill{border:1px solid #0a0a0a;border-radius:0;background:transparent;padding:0}
+html[data-skin="paper"] .pill button{border-radius:0}
+html[data-skin="paper"] .pill button[aria-pressed="true"]{background:#0a0a0a;color:#fbfaf7}
+html[data-skin="paper"] .modehd .mi{display:none}
+html[data-skin="paper"] .modehd #modeName{font-size:13px!important;font-family:var(--f-body);font-weight:700!important;text-transform:uppercase;letter-spacing:.14em}
+html[data-skin="paper"] .modehd .btn{border:0;text-decoration:underline}
+html[data-skin="paper"] .card{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0;text-align:left;align-items:stretch;animation:none}
+html[data-skin="paper"] .card .meta{align-items:baseline;border-bottom:1px solid #0a0a0a;padding-bottom:8px}
+html[data-skin="paper"] .card .meta .qn{font-family:var(--f-display);font-size:34px;font-weight:400;font-style:italic;color:#0a0a0a;letter-spacing:-.02em}
+html[data-skin="paper"] .card .chip,html[data-skin="paper"] .card .vote{border-radius:0;border:0;background:transparent;padding:0;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--muted)}
+html[data-skin="paper"] .card .chip.known{color:#0f7a3d}
+html[data-skin="paper"] .kwrow{justify-content:flex-start}
+html[data-skin="paper"] .kwrow[aria-label="Cue words"]{gap:0 .4em}
+html[data-skin="paper"] .kchip{font-family:var(--f-display);font-weight:400;font-style:italic;background:transparent!important;padding:0;border-radius:0;font-size:clamp(1.8rem,8vw,2.6rem);line-height:1.05;letter-spacing:-.02em}
+html[data-skin="paper"] .kchip.cue{text-decoration:underline;text-decoration-color:#ff4d00;text-decoration-thickness:3px;text-underline-offset:6px}
+html[data-skin="paper"] .kwrow[aria-label="Cue words"] .kchip:not(:last-child)::after{content:" /";color:var(--line);font-style:normal}
+html[data-skin="paper"] .kwq{text-align:left;font-family:var(--f-display);font-size:17px;line-height:1.5;color:#2b2925;max-width:none}
+html[data-skin="paper"] .kwrow[aria-label="Answer words"] .kchip{font-size:22px;color:#0f7a3d;text-decoration:none}
+html[data-skin="paper"] .opts{gap:0;border-top:1px solid #0a0a0a}
+html[data-skin="paper"] .opt{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 4px;gap:14px;align-items:center;box-shadow:none;font-size:16px;transform:none!important;position:relative}
+html[data-skin="paper"] .opt .k{height:26px;width:26px;border-radius:50%;border:1.5px solid #0a0a0a;background:transparent;font-size:11px;font-weight:600;color:#0a0a0a}
+html[data-skin="paper"] .opt .t{padding:0}
+html[data-skin="paper"] .opt.selected{background:transparent;box-shadow:none;font-weight:600}
+html[data-skin="paper"] .opt.selected::before{content:"";position:absolute;left:-16px;top:0;bottom:0;width:4px;background:#ff4d00}
+html[data-skin="paper"] .opt.selected .k{background:#0a0a0a;color:#fbfaf7;border-color:#0a0a0a}
+html[data-skin="paper"] .opt.correct{background:transparent;color:#0f7a3d;font-weight:600}
+html[data-skin="paper"] .opt.correct .k{background:#0f7a3d;border-color:#0f7a3d;color:#fff}
+html[data-skin="paper"] .opt.correct::after{content:"✓";margin-left:auto;font-size:18px}
+html[data-skin="paper"] .opt.picked-wrong{background:transparent;color:#d9281e;text-decoration:line-through}
+html[data-skin="paper"] .opt.picked-wrong .k{background:#d9281e;border-color:#d9281e;color:#fff}
+html[data-skin="paper"] .opt.wrong{opacity:.4}
+html[data-skin="paper"] .card>.note{font-family:var(--f-display);font-style:italic;font-size:16px;color:#2b2925;border-left:2px solid #ff4d00;padding-left:12px}
+html[data-skin="paper"] .card>.nav{border-top:0;background:var(--bg);padding-top:10px}
+html[data-skin="paper"] .card>.nav .btn.primary{flex:1 1 auto}
+html[data-skin="paper"] .card>.nav kbd{display:none}
+html[data-skin="paper"] .tabbar{background:#fbfaf7;border-top:1px solid #0a0a0a;padding-top:4px;gap:0}
+html[data-skin="paper"] .tabbar .mi{display:none}
+html[data-skin="paper"] .tabbar button{border-radius:0;padding:12px 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);position:relative}
+html[data-skin="paper"] .tabbar button[aria-pressed="true"]{color:#0a0a0a}
+html[data-skin="paper"] .tabbar button[aria-pressed="true"]::before{content:"";position:absolute;top:-5px;left:20%;right:20%;height:3px;background:#ff4d00}
+html[data-skin="paper"] .hook{border:0;border-radius:0;background:transparent;border-left:3px solid #ff4d00;box-shadow:none}
+html[data-skin="paper"] .hook::before{display:none}
+html[data-skin="paper"] .hook .txt{font-family:var(--f-display);font-style:italic;font-weight:400}
+html[data-skin="paper"] .card .w.key{background:#ffd9c7}
+html[data-skin="paper"] :is(#prog,#scope,#plan){border-radius:0}
+html[data-skin="paper"] #prog>.min-w-0{flex:1 1 calc(100% - 140px)}
+html[data-skin="paper"] #prog .pill{flex:1 1 auto;width:auto}
+html[data-skin="paper"] #prog #reportBtn{flex:none}
+
+html[data-skin="paper"] :is(.toggle,.plan-list li,.stepper div,.exmiss,.rp-row,.srow,.result,.rate,details.expl,.exhist li,textarea,input,.exgrid .g,.cs-tip,.list){border-radius:0}
+html[data-skin="paper"] .plan-list li{border-width:0 0 1px;background:transparent}
+html[data-skin="paper"] .plan-list .tick{border-radius:50%}
+html[data-skin="paper"] dialog{border-radius:0;border:0;border-top:3px double #0a0a0a;box-shadow:none}
+</style>
 </body></html>

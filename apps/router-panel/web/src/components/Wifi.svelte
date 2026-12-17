@@ -105,8 +105,8 @@
 
       <div class="mt-6 flex items-center justify-between gap-4 border-t border-rule pt-4">
         <div class="min-w-0">
-          <div class="text-sm font-semibold">WPS button pairing</div>
-          <div class="text-[13px] text-muted">Lets devices join by pressing the router’s button. Safer off.</div>
+          <div class="text-sm font-medium">WPS button pairing</div>
+          <div class="text-[12px] text-muted">Lets devices join by pressing the router’s button. Safer off.</div>
         </div>
         <Switch checked={w.wps} label={`WPS on ${bandName[b]}`} disabled={busy}
                 onchange={(v) => run(() => post("/api/wifi/wps", { band: b, enabled: v }))} />

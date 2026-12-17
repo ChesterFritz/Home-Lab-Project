@@ -10,6 +10,7 @@
   let dns = $state(["", ""]);
   let busy = $state(false);
   let rebootOpen = $state(false);
+  let dnsOpen = $state(false);
   let pw = $state({ old: "", new: "", again: "" });
 
   onMount(async () => {
@@ -25,6 +26,14 @@
   const n = $derived(app.network);
   const dnsDirty = $derived(n && dns.filter(Boolean).join(",") !== (n.dns ?? []).join(","));
   const piHole = $derived(n?.dns?.[0] === "192.168.18.28");
+
+  // A bad DNS entry breaks lookups for every device, so check the addresses before saving.
+  const isIPv4 = (v) => /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(v);
+  const dnsBad = $derived(dns.map((v) => v.trim() !== "" && !isIPv4(v.trim())));
+  const dnsNew = $derived(dns.map((v) => v.trim()).filter(Boolean));
+  // No fallback: the backup is empty or the same machine as the primary.
+  const noFallback = $derived(dnsNew.length > 0 && (dnsNew.length < 2 || dnsNew[0] === dnsNew[1]));
+  const dnsOk = $derived(dnsNew.length > 0 && !dnsBad.some(Boolean));
 
   async function act(path, body, after) {
     busy = true;
@@ -51,22 +60,28 @@
 
 <div class="grid gap-5 lg:grid-cols-2 lg:gap-6">
   <Card title="DNS for your devices">
-    <p class="text-[13px] leading-relaxed text-muted">
+    <p class="text-[14px] leading-relaxed text-muted">
       {piHole ? "Devices ask your Orange Pi (AdGuard) first, so ads are blocked network‑wide." : "The servers your devices use to look up websites."}
     </p>
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
       <label class="block"><span class="label">Primary</span>
-        <input class="field tnum" name="dns-primary" inputmode="decimal" bind:value={dns[0]} placeholder="192.168.18.28" /></label>
+        <input class="field tnum" name="dns-primary" inputmode="decimal" bind:value={dns[0]} placeholder="192.168.18.28"
+               aria-invalid={dnsBad[0]} aria-describedby={dnsBad[0] ? "dns-primary-err" : undefined} />
+        {#if dnsBad[0]}<span id="dns-primary-err" class="mt-1.5 block text-[14px] text-error">Use an address like 192.168.18.28.</span>{/if}</label>
       <label class="block"><span class="label">Backup</span>
-        <input class="field tnum" name="dns-backup" inputmode="decimal" bind:value={dns[1]} placeholder="Optional" /></label>
+        <input class="field tnum" name="dns-backup" inputmode="decimal" bind:value={dns[1]} placeholder="Optional"
+               aria-invalid={dnsBad[1]} aria-describedby={dnsBad[1] ? "dns-backup-err" : undefined} />
+        {#if dnsBad[1]}<span id="dns-backup-err" class="mt-1.5 block text-[14px] text-error">Use an address like 1.1.1.1, or leave it empty.</span>{/if}</label>
     </div>
-    {#if piHole && n?.dns?.[1]}
-      <p class="mt-3 text-[13px] leading-relaxed text-muted">Devices sometimes use the backup ({n.dns[1]}) even when the Pi is fine, which skips ad blocking for those lookups.</p>
+    {#if noFallback}
+      <p class="mt-3 text-[14px] leading-relaxed text-warn-deep">No fallback: if {dnsNew[0] === "192.168.18.28" ? "the Pi" : dnsNew[0]} stops, no device can look up websites. A public backup such as 1.1.1.1 keeps the internet working, without ad blocking.</p>
+    {:else if piHole && n?.dns?.[1] && n.dns[1] !== n.dns[0]}
+      <p class="mt-3 text-[14px] leading-relaxed text-muted">Devices sometimes use the backup ({n.dns[1]}) even when the Pi is fine, which skips ad blocking for those lookups.</p>
     {/if}
     <div class="mt-4 flex justify-end gap-2">
       {#if dnsDirty}<button type="button" class="btn" onclick={resetDns}><Undo2 size={16} aria-hidden="true" />Undo</button>{/if}
-      <button type="button" class="btn btn-primary" disabled={!dnsDirty || busy}
-              onclick={() => act("/api/dns", { servers: dns.filter(Boolean) })}>Save DNS</button>
+      <button type="button" class="btn btn-primary" disabled={!dnsDirty || !dnsOk || busy}
+              onclick={() => (dnsOpen = true)}>Save DNS</button>
     </div>
   </Card>
 
@@ -74,8 +89,8 @@
     {#snippet action()}
       <Switch checked={!!n?.upnp} label="UPnP" disabled={!n || busy} onchange={(v) => act("/api/upnp", { enabled: v })} />
     {/snippet}
-    <p class="text-[13px] leading-relaxed text-muted">UPnP lets games and apps open ports on their own. Off is safer; turn it on only if a game reports strict NAT.</p>
-    <h3 class="mt-5 border-t border-rule pt-4 text-sm font-semibold">Port forwards</h3>
+    <p class="text-[14px] leading-relaxed text-muted">UPnP lets games and apps open ports on their own. Off is safer; turn it on only if a game reports strict NAT.</p>
+    <h3 class="mt-5 border-t border-rule pt-4 text-sm font-medium">Port forwards</h3>
     <ul class="mt-1">
       {#each n?.port_forwards ?? [] as f}
         <li class="flex min-h-10 items-center justify-between gap-3 text-sm">
@@ -86,7 +101,7 @@
         <li class="flex min-h-10 items-center text-sm text-muted">None</li>
       {/each}
     </ul>
-    <p class="mt-2 text-[13px] leading-relaxed text-muted">Your ISP uses CGNAT, so these can’t be reached from the internet. Tailscale is the way in from outside.</p>
+    <p class="mt-2 text-[14px] leading-relaxed text-muted">Your ISP uses CGNAT, so these can’t be reached from the internet. Tailscale is the way in from outside.</p>
   </Card>
 
   <Card title="Home network">
@@ -101,7 +116,7 @@
   </Card>
 
   <Card title="Router admin password">
-    <p class="text-[13px] leading-relaxed text-muted">For the superadmin account. This panel saves the new one so it can keep signing in.</p>
+    <p class="text-[14px] leading-relaxed text-muted">For the superadmin account. This panel saves the new one so it can keep signing in.</p>
     <form class="mt-4 grid gap-3" onsubmit={(e) => { e.preventDefault(); act("/api/admin-password", { old: pw.old, new: pw.new }, (r) => { if (r.ok) pw = { old: "", new: "", again: "" }; }); }}>
       <label class="block"><span class="label">Current password</span>
         <input class="field" name="current-password" type="password" autocomplete="current-password" bind:value={pw.old} /></label>
@@ -111,7 +126,7 @@
         <label class="block"><span class="label">New password again</span>
           <input class="field" name="new-password-again" type="password" autocomplete="new-password" aria-invalid={!!pw.again && pw.new !== pw.again} bind:value={pw.again} /></label>
       </div>
-      <p id="pw-help" class={["text-[13px]", pw.again && pw.new !== pw.again ? "text-error" : "text-muted"]}>
+      <p id="pw-help" class={["text-[12px]", pw.again && pw.new !== pw.again ? "text-error" : "text-muted"]}>
         {pw.again && pw.new !== pw.again ? "The new passwords don’t match." : "At least 8 characters, with letters and numbers."}
       </p>
       <div class="flex justify-end"><button type="submit" class="btn" disabled={!pwOk || busy}>Change password</button></div>
@@ -123,11 +138,17 @@
   <div class="flex min-w-0 items-center gap-2.5">
     <div class="min-w-0">
       <h2 class="text-lg">Restart router</h2>
-      <p class="text-[13px] text-muted">Fixes most odd behaviour. Internet and Wi‑Fi drop for 2 to 3 minutes.</p>
+      <p class="text-[12px] text-muted">Fixes most odd behaviour. Internet and Wi‑Fi drop for 2 to 3 minutes.</p>
     </div>
   </div>
   <button type="button" class="btn btn-danger" onclick={() => (rebootOpen = true)} disabled={busy}><Power size={16} aria-hidden="true" />Restart</button>
 </section>
+
+<Sheet bind:open={dnsOpen} title="Change DNS for every device?" confirmLabel="Save DNS" {busy}
+       onconfirm={async () => { await act("/api/dns", { servers: dnsNew }); dnsOpen = false; }}>
+  Every device on the network will look up websites through {dnsNew.join(" then ")}. Devices pick this up as they reconnect, so a wrong address can leave some of them without internet until you change it back.
+  {#if noFallback}<br /><br />There’s no fallback, so if that server stops, lookups stop too.{/if}
+</Sheet>
 
 <Sheet bind:open={rebootOpen} title="Restart the router?" confirmLabel="Restart now" danger {busy}
        onconfirm={async () => { await act("/api/reboot", {}); rebootOpen = false; }}>

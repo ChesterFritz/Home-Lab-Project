@@ -67,7 +67,7 @@
     <div role="alert" class="border border-rule bg-error-wash text-error-deep">
       {#each h.alerts as a}
         <div class="flex items-baseline gap-3 border-b border-ink px-4 py-3 text-sm last:border-b-0">
-          <span class="font-semibold">{sevWord[a.severity] ?? "Alert"}</span>
+          <span class="font-medium">{sevWord[a.severity] ?? "Alert"}</span>
           <span class="font-medium">{a.title}</span>
           {#if a.detail}<span class="ml-auto text-right">{a.detail}</span>{/if}
         </div>
@@ -78,12 +78,12 @@
   <!-- the lead: the board in 3D beside its temperature and load -->
   <section class="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]" aria-label="Orange Pi right now">
     <div class={["tile flex flex-col p-6", n?.temp >= 60 ? "tile-peach" : "tile-sage"]}>
-      <p class="text-[14px] font-semibold">{info?.hostname ?? "The Orange Pi"} is running at</p>
+      <p class="text-[14px] font-medium">{info?.hostname ?? "The Orange Pi"} is running at</p>
       <div class="fig mt-3 flex items-baseline text-[6.5rem]">
         {n ? Math.round(n.temp) : "–"}<span class="ml-2 text-4xl">°C</span>
       </div>
-      <p class="mt-auto pt-4 text-[14px] opacity-85">{n?.temp >= 60 ? "Running hot. Check the fan and airflow." : "A comfortable temperature for the board."}</p>
-      <button type="button" class="chip mt-4 w-max gap-1.5 bg-surface text-ink" aria-pressed={show3d} onclick={() => (show3d = !show3d)}><Box size={15} aria-hidden="true" />{show3d ? "Hide 3D board" : "Show in 3D"}</button>
+      <p class="mt-auto pt-4 text-[14px]">{n?.temp >= 60 ? "Running hot. Check the fan and airflow." : "A comfortable temperature for the board."}</p>
+      <button type="button" class="chip mt-4 w-max gap-1.5 bg-surface text-ink" aria-pressed={show3d} onclick={() => (show3d = !show3d)}><Box size={16} aria-hidden="true" />{show3d ? "Hide 3D board" : "Show in 3D"}</button>
     </div>
     <div class="card min-w-0 p-5 sm:p-6">
       <div class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
@@ -135,15 +135,15 @@
             <a href={l.url.replace("{host}", host)} target="_blank" rel="noopener"
                class="group flex min-h-16 items-center gap-3 py-2 text-ink no-underline">
               <span class="min-w-0 flex-1">
-                <span class="block truncate font-semibold underline-offset-4 group-hover:underline">{l.name}</span>
+                <span class="block truncate font-medium underline-offset-4 group-hover:underline">{l.name}</span>
                 <span class="block truncate text-xs text-muted">{l.desc}</span>
               </span>
               {#if s?.up === true}
-                <span class="text-sm font-semibold">{s.ms} ms</span>
+                <span class="text-sm font-medium">{s.ms} ms</span>
               {:else if s?.up === false}
                 <span class="text-sm font-medium text-error">Down</span>
               {/if}
-              <ExternalLink size={15} class="shrink-0 text-muted" aria-label="Opens in a new tab" />
+              <ExternalLink size={16} class="shrink-0 text-muted" aria-label="Opens in a new tab" />
             </a>
           </li>
         {/each}
@@ -156,7 +156,7 @@
           {@const ok = ct.state === "running" && ct.health !== "unhealthy"}
           <li class={["flex min-h-14 items-center gap-3 border-b border-rule last:border-b-0", !ok && "bg-error-wash text-error-deep"]}>
             <div class="min-w-0 flex-1">
-              <div class="truncate font-semibold">{ct.name}</div>
+              <div class="truncate font-medium">{ct.name}</div>
               <div class={["truncate text-xs", ok && "text-muted"]}>{ct.status}</div>
             </div>
             <span class="text-sm font-medium">{ok ? (ct.health === "healthy" ? "Healthy" : "Running") : ct.state === "running" ? "Unhealthy" : "Stopped"}</span>
@@ -171,7 +171,7 @@
         {#each checkRows as r}
           <div class={["flex min-h-12 items-center justify-between gap-3 border-b border-rule last:border-b-0", !r.ok && "bg-error-wash text-error-deep"]}>
             <dt class="text-sm font-medium">{r.label}</dt>
-            <dd class={["truncate text-right text-sm", r.ok ? "text-muted" : "font-semibold"]}>{r.text}</dd>
+            <dd class={["truncate text-right text-sm", r.ok ? "text-muted" : "font-medium"]}>{r.text}</dd>
           </div>
         {/each}
       </dl>
@@ -191,7 +191,7 @@
         <figure class="min-w-0">
           <figcaption class="flex items-baseline justify-between gap-2">
             <span class="text-sm font-medium text-muted">{ch.label}</span>
-            <span class="text-sm font-semibold">{ch.now}</span>
+            <span class="text-sm font-medium">{ch.now}</span>
           </figcaption>
           <div class="mt-2 overflow-hidden rounded-input border border-rule bg-paper-2 pt-2">
             <Spark values={ch.values} max={ch.max} height={64} label={`${ch.label} over the last ${range}`} />
@@ -208,7 +208,7 @@
         {#each (h.events ?? []).slice(0, 6) as e}
           <li class="flex min-h-14 items-start gap-3 border-b border-rule py-2.5 last:border-b-0">
             <div class="min-w-0 flex-1">
-              <div class="truncate text-sm font-semibold">{e.title}</div>
+              <div class="truncate text-sm font-medium">{e.title}</div>
               {#if e.detail}<div class="truncate text-xs text-muted">{e.detail}</div>{/if}
             </div>
             <time class="shrink-0 text-xs text-muted" datetime={new Date(e.t * 1000).toISOString()}>{ago(e.t)}</time>

@@ -61,7 +61,7 @@
 
 <section class={["card p-5 sm:p-6", cls]} aria-labelledby="ask-h">
   <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-    <h2 id="ask-h" class="text-lg font-bold tracking-tight">Ask Claude</h2>
+    <h2 id="ask-h" class="text-lg font-semibold tracking-tight">Ask Claude</h2>
     <p class="kicker flex items-center gap-1.5" role="status">
       <span class={["size-2 rounded-full", status?.online ? "bg-success" : "bg-muted"]} aria-hidden="true"></span>
       {#if !status}Checking…
@@ -76,9 +76,9 @@
     <ol class="mt-5 grid gap-6">
       {#each thread as t, i}
         <li class="grid gap-2">
-          <p class="font-semibold">{t.q}</p>
+          <p class="font-medium">{t.q}</p>
           {#if t.a}
-            <div class="max-w-[72ch] whitespace-pre-line rounded-input bg-paper-2 px-4 py-3 text-[15px] leading-relaxed text-ink-2">{#each t.a.split(/\*\*(.+?)\*\*/) as part, j}{#if j % 2}<strong class="font-semibold text-ink">{part}</strong>{:else}{part}{/if}{/each}</div>
+            <div class="max-w-[72ch] whitespace-pre-line rounded-input bg-paper-2 px-4 py-3 text-[15px] leading-relaxed text-ink-2">{#each t.a.split(/\*\*(.+?)\*\*/) as part, j}{#if j % 2}<strong class="font-medium text-ink">{part}</strong>{:else}{part}{/if}{/each}</div>
             <p class="kicker">Answered by {t.via || "Claude"}</p>
           {:else if t.handoff}
             <div class="max-w-[64ch] rounded-input bg-paper-2 px-4 py-3 text-sm leading-relaxed">
@@ -91,7 +91,7 @@
           {:else if t.note}
             <p class="text-sm text-error">{t.note}</p>
           {:else if asking && i === thread.length - 1}
-            <p class="kicker flex items-center gap-2" role="status"><RefreshCw size={14} class="animate-spin" aria-hidden="true" />Claude is reading your network…</p>
+            <p class="kicker flex items-center gap-2" role="status"><RefreshCw size={16} class="animate-spin" aria-hidden="true" />Claude is reading your network…</p>
           {/if}
         </li>
       {/each}
@@ -108,8 +108,8 @@
   </form>
   {#if !thread.length}
     <div class="mt-3 flex flex-wrap gap-2">
-      {#each SUGGEST as s, i}
-        <button type="button" class={["chip", ["tile-sage","tile-butter","tile-sky","tile-peach"][i % 4]]} onclick={() => ask(s)} disabled={asking}>{s}</button>
+      {#each SUGGEST as s}
+        <button type="button" class="chip" onclick={() => ask(s)} disabled={asking}>{s}</button>
       {/each}
     </div>
   {/if}

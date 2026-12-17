@@ -1,7 +1,8 @@
 /* Hearth: a warm, friendly home screen for the network. Mac-style structure (sidebar, grouped
    lists, quiet cards) with soft pastel tiles. Light is cream; dark is a deep forest green, never
    black. Words in Figtree, headings and big figures in Bricolage Grotesque.
-   Bands keep their own colours: 5 GHz blue, 2.4 GHz amber, cable gold. */
+   Bands keep their own colours: 5 GHz blue, 2.4 GHz amber, cable gold. Status has its own scale,
+   never a band colour: warn (amber, "check") and error (coral, "fix"); warn-deep is warn as text. */
 :root {
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
@@ -11,19 +12,19 @@
   --font-body: "Figtree Variable", "Figtree", system-ui, sans-serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
   --radius-card: 20px; --radius-input: 12px; --radius-pill: 999px;
-  --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 800;
+  --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 600;
 
   /* cream (light) */
   color-scheme: light;
   --color-paper: #f4efe7; --color-paper-2: #efe8dc; --color-paper-3: #e8e0d2;
   --color-canvas: var(--color-paper); --color-surface: #fffdf8; --color-key-face: #fffdf8;
   --color-side: #ebe4d8; --color-side-on: #ddd3c2;
-  --color-ink: #22201c; --color-ink-2: #47423a; --color-muted: #7d7568;
+  --color-ink: #22201c; --color-ink-2: #47423a; --color-muted: #625b50;
   --color-rule: #ece5d9; --color-rule-2: #d9cfbf;
   --color-forest: #264233; --color-forest-ink: #eef5ec;
   --color-accent: #264233; --color-accent-2: #31543f; --color-accent-wash: #d5e6d3; --color-accent-deep: #2f6b45; --color-accent-ink: #eef5ec; --color-focus: #2f6b45;
   --color-link: #2f6b45;
-  --color-error: #c2462f; --color-error-wash: #f6d9cf; --color-error-deep: #8e2c18; --color-success: #2f7d4b; --color-warn: #c77a12;
+  --color-error: #c2462f; --color-error-wash: #f6d9cf; --color-error-deep: #8e2c18; --color-success: #2f7d4b; --color-warn: #b06a0a; --color-warn-deep: #8a5200;
   --color-line-5g: #3a78c2; --color-line-2g: #e08a1e; --color-line-lan: #b8901c;
   --color-down: #2f6b45; --color-up: #e08a1e;
   --color-live: #3b9a5e; --color-live-ink: #ffffff;
@@ -45,15 +46,15 @@
    * pastel tiles share one lightness and chroma and differ only in hue, so they read as a family;
    * amber and coral sit opposite the green as the attention colours. */
   color-scheme: dark;
-  --color-paper: #0e1a14; --color-paper-2: #13211a; --color-paper-3: #202f27;
-  --color-canvas: var(--color-paper); --color-surface: #16241d; --color-key-face: #202f27;
-  --color-side: #0b1611; --color-side-on: #1c2f26;
+  --color-paper: #111a15; --color-paper-2: #16201b; --color-paper-3: #232e29;
+  --color-canvas: var(--color-paper); --color-surface: #19231e; --color-key-face: #232e29;
+  --color-side: #0d1511; --color-side-on: #202e27;
   --color-ink: #edf1ec; --color-ink-2: #ccd3cc; --color-muted: #9da89f;
-  --color-rule: #27362e; --color-rule-2: #35463d;
+  --color-rule: #2a342f; --color-rule-2: #39443e;
   --color-forest: #134b30; --color-forest-ink: #e7f7e9;
   --color-accent: #8ee0ab; --color-accent-2: #abedc1; --color-accent-wash: #1d3c29; --color-accent-deep: #8ee0ab; --color-accent-ink: #072013; --color-focus: #8ee0ab;
   --color-link: #8ee0ab;
-  --color-error: #ef816b; --color-error-wash: #462620; --color-error-deep: #fbc1b5; --color-success: #78d694; --color-warn: #f2b95a;
+  --color-error: #ef816b; --color-error-wash: #462620; --color-error-deep: #fbc1b5; --color-success: #78d694; --color-warn: #f2b95a; --color-warn-deep: #f2b95a;
   --color-line-5g: #79b8ed; --color-line-2g: #f2a359; --color-line-lan: #dcc363;
   --color-down: #8ee0ab; --color-up: #f2b95a;
   --color-live: #78d694; --color-live-ink: #072013;
@@ -63,7 +64,7 @@
   --color-sky: #1a374b; --color-sky-ink: #addfff;
   --color-clay: #3c342a; --color-clay-ink: #e1d6c6;
   --color-down-board: #8ee0ab; --color-up-board: #f2b95a;
-  --color-grid-line: #202f27;
+  --color-grid-line: #232e29;
   --shadow-panel: 0 0 0 1px var(--color-rule), 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
   --shadow-pop: 0 18px 44px -16px rgb(0 0 0 / 0.6);
 }

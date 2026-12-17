@@ -18,7 +18,7 @@ export function setTheme(mode) {
 export function apply() {
   const dark = theme.mode === "dark" || (theme.mode === "system" && media.matches);
   document.documentElement.dataset.mode = dark ? "dark" : "light";
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0e1a14" : "#f4efe7"));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#111a15" : "#f4efe7"));
 }
 
 media.addEventListener("change", apply);

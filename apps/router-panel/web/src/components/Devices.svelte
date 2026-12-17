@@ -31,7 +31,7 @@
   <dl class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
     <div class="flex items-baseline gap-2"><dt class="sr-only">Connected</dt><dd class="fig text-3xl">{online.length}</dd><span class="text-muted">connected</span></div>
     {#each counts as [b, n]}
-      <div class="flex items-center gap-2"><dt>{@render line(b)}</dt><dd class="font-semibold">{n}</dd></div>
+      <div class="flex items-center gap-2"><dt>{@render line(b)}</dt><dd class="font-medium">{n}</dd></div>
     {/each}
   </dl>
   <button type="button" class="btn" onclick={refresh} disabled={refreshing}>
@@ -55,7 +55,7 @@
         {@const s = signal(d.radio?.rssi)}
         <tr class="border-b border-rule last:border-b-0">
           <td class="px-0 py-3">
-            <div class="truncate font-semibold">{deviceName(d)}</div>
+            <div class="truncate font-medium">{deviceName(d)}</div>
             {#if maker(d)}<div class="mt-0.5 truncate text-xs text-muted">{maker(d)}</div>{/if}
             <div class="mt-0.5 flex items-center gap-3 text-xs text-muted md:hidden">
               <span class="sm:hidden">{@render line(d.connection, d.port)}</span><span class="truncate">{d.ip}</span>

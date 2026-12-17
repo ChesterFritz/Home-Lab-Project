@@ -79,7 +79,7 @@
       </div>
       {#if sliders.length}
         <details class="group relative" bind:open={adjust}>
-          <summary class="hud-btn hud list-none [&::-webkit-details-marker]:hidden" aria-label={`Adjust the ${name}`}><SlidersHorizontal size={15} aria-hidden="true" />Adjust</summary>
+          <summary class="hud-btn hud list-none [&::-webkit-details-marker]:hidden" aria-label={`Adjust the ${name}`}><SlidersHorizontal size={16} aria-hidden="true" />Adjust</summary>
           <div class="box absolute bottom-full right-0 z-10 mb-2 grid w-72 gap-1 p-3 text-muted shadow-pop">
             {#each sliders as sl}
               <label class="flex items-center gap-3 text-sm">
@@ -90,7 +90,7 @@
               </label>
             {/each}
             <button type="button" onclick={() => set({ ...defaults })} disabled={!api} class="hud-btn justify-self-end">
-              <RotateCcw size={15} aria-hidden="true" />Reset
+              <RotateCcw size={16} aria-hidden="true" />Reset
             </button>
           </div>
         </details>

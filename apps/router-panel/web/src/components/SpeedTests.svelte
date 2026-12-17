@@ -108,7 +108,7 @@
 <section class="card mt-5 p-5 sm:p-6" aria-labelledby="speed-h">
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
     <div>
-      <h2 id="speed-h" class="text-xl font-bold">Internet speed</h2>
+      <h2 id="speed-h" class="text-xl font-semibold">Internet speed</h2>
       <p class="kicker mt-1">
         {sp?.minutes ? `Measured from the Orange Pi every ${sp.minutes % 60 ? `${sp.minutes} min` : sp.minutes === 60 ? 'hour' : `${sp.minutes / 60} hours`}` : "Scheduled tests are off"}{last?.server ? ` · Cloudflare ${last.server}` : ""}{last ? ` · last ${ago(last.t)}` : ""}
       </p>
@@ -129,7 +129,7 @@
     <div class="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-12">
       <!-- the latest result -->
       <div class="lg:col-span-4">
-        <dl class="grid grid-cols-2 overflow-hidden rounded-input bg-sky text-sky-ink [--color-muted:color-mix(in_oklab,var(--color-sky-ink)_72%,transparent)] [--color-rule:color-mix(in_oklab,var(--color-sky-ink)_16%,transparent)]">
+        <dl class="grid grid-cols-2 overflow-hidden rounded-input bg-paper-2">
           {#each figures as f, i}
             <div class={["min-w-0 px-4 py-4", i % 2 && "border-l border-rule", i >= 2 && "border-t border-rule"]}>
               <dt class="kicker flex items-center gap-2">
@@ -195,7 +195,7 @@
     <!-- by hour of day -->
     <div class="mt-8 border-t border-rule pt-5">
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 class="font-semibold">Download by hour of day <span class="font-normal text-muted">· last 7 days</span></h3>
+        <h3 class="font-medium">Download by hour of day <span class="font-normal text-muted">· last 7 days</span></h3>
         <p class="text-sm text-muted">
           {#if slow && fast && fast.down - slow.down > 3}
             Slowest around <b class="text-ink">{hh(slow.h)}</b> ({fmtN(slow.down)} Mbps), fastest around <b class="text-ink">{hh(fast.h)}</b> ({fmtN(fast.down)})

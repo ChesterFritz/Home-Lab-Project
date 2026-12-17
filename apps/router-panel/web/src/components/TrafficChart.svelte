@@ -150,8 +150,8 @@
         <div class="pointer-events-none absolute top-0 z-10 rounded-input border border-rule bg-surface px-3 py-2 text-xs shadow-pop"
              style:left={`${Math.min(Math.max(x(hover.t) - 70, 0), w - 140)}px`}>
           <div class="text-muted">{time(hover.t)}</div>
-          <div class="tnum mt-1 flex items-center gap-1.5 font-semibold"><i class="size-2.5 rounded-full bg-down"></i>↓ {fmt(hover.down)}</div>
-          <div class="tnum flex items-center gap-1.5 font-semibold"><i class="size-2.5 rounded-full bg-up"></i>↑ {fmt(hover.up)}</div>
+          <div class="tnum mt-1 flex items-center gap-1.5 font-medium"><i class="size-2.5 rounded-full bg-down"></i>↓ {fmt(hover.down)}</div>
+          <div class="tnum flex items-center gap-1.5 font-medium"><i class="size-2.5 rounded-full bg-up"></i>↑ {fmt(hover.up)}</div>
         </div>
       {/if}
     {/if}
