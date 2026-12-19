@@ -159,7 +159,7 @@
           </div>
         </div>
         <div class="relative mt-3" bind:clientWidth={w}>
-          <svg width={w} height={H} class="block overflow-visible" role="img"
+          <svg width={w} height={H} class="wipe-in block overflow-visible" role="img"
                aria-label={`Download and upload over the last ${range === 1 ? "24 hours" : `${range} days`}, ${rows.length} tests`}
                onpointermove={onMove} onpointerleave={() => (hover = null)}>
             {#each ticks as v}

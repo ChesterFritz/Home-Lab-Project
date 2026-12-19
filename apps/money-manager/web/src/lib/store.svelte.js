@@ -159,5 +159,73 @@ export function setSkin(skin) {
   }
   if (skin === "anime") app.animeUnlocked = true;
   syncAnime();
+  syncLook();
 }
 syncAnime();
+
+// ---------------------------------------------------------------- looks
+// "simple" is the Bento wallet (for everyone); "console" is a dark ops dashboard and
+// "topology" a clean network-map dashboard, both drawing the month as a network diagram.
+// <html data-look> drives the CSS; index.html sets it early. The anime style wins over a look.
+export const LOOKS = [
+  ["simple", "Simple", "Friendly cards and colours"],
+  ["console", "Console", "Dark ops dashboard, money as a network"],
+  ["topology", "Topology", "Clean map view, money as a network"],
+];
+export const look = $state({
+  name: (() => {
+    try {
+      const v = localStorage.getItem("pitaka-look");
+      return LOOKS.some((l) => l[0] === v) ? v : "simple";
+    } catch {
+      return "simple";
+    }
+  })(),
+});
+export function syncLook() {
+  if (look.name !== "simple" && app.skin !== "anime") root.dataset.look = look.name;
+  else delete root.dataset.look;
+}
+export function setLook(name) {
+  look.name = name;
+  try {
+    name === "simple" ? localStorage.removeItem("pitaka-look") : localStorage.setItem("pitaka-look", name);
+  } catch {
+    /* private mode */
+  }
+  if (name !== "simple" && app.skin === "anime") setSkin("glass");
+  syncLook();
+}
+/** The look as the page actually shows it (anime overrides it). */
+export const activeLook = () => (app.skin === "anime" ? "simple" : look.name);
+syncLook();
+
+// ---------------------------------------------------------------- loans & credit
+// Which expense categories are debt payments. Guessed from the name until the user picks.
+const LOAN_WORDS = /loan|credit|\bcc\b|atome|bill ?ease|pay ?later|ggives|gloan|sloan|home credit|tala|cashalo|juanhand|billease|installment|hulog|utang/i;
+export const loans = $state({
+  picked: (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("pitaka-loans") || "null");
+      return Array.isArray(v) ? v : null;
+    } catch {
+      return null;
+    }
+  })(),
+});
+export const isLoan = (cat) => (loans.picked ? loans.picked.includes(cat.name) : LOAN_WORDS.test(cat.name));
+export function setLoan(name, on, allNames) {
+  const cur = loans.picked ?? allNames.filter((n) => LOAN_WORDS.test(n));
+  loans.picked = on ? [...new Set([...cur, name])] : cur.filter((n) => n !== name);
+  try {
+    localStorage.setItem("pitaka-loans", JSON.stringify(loans.picked));
+  } catch {
+    /* private mode */
+  }
+}
+export function resetLoans() {
+  loans.picked = null;
+  try {
+    localStorage.removeItem("pitaka-loans");
+  } catch {}
+}

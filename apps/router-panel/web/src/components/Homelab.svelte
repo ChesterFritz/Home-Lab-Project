@@ -102,7 +102,7 @@
           <div class="grid flex-1 grid-cols-4 gap-2">
             {#each n.cores as v, i}
               <div class="h-1.5 overflow-hidden rounded-full bg-paper-3" title={`Core ${i + 1}: ${v}%`}>
-                <div class="h-full origin-left rounded-full bg-accent" style:transform={`scaleX(${v / 100})`}></div>
+                <div class="grow-x h-full origin-left rounded-full bg-accent" style:transform={`scaleX(${v / 100})`}></div>
               </div>
             {/each}
           </div>

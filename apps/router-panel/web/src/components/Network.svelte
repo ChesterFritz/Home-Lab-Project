@@ -6,6 +6,7 @@
   import Sheet from "./Sheet.svelte";
   import Switch from "./Switch.svelte";
   import Card from "./Card.svelte";
+  import { season, setSeason, setSnow, christmasOn, greeting } from "../lib/season.svelte.js";
 
   let dns = $state(["", ""]);
   let busy = $state(false);
@@ -113,6 +114,22 @@
         {@render row(r.ip === "192.168.18.28" ? "Kept for Orange Pi" : "Reserved", r.ip)}
       {/each}
     </dl>
+  </Card>
+
+  <Card title="Seasonal look">
+    <p class="text-[14px] leading-relaxed text-muted">Christmas turns on by itself on 1 December and off after the 31st: snow, lights and festive colours. Saved on this device.</p>
+    <div class="mt-4 flex min-h-12 items-center justify-between gap-4">
+      <span class="text-[14px]">Christmas{#if christmasOn()}<span class="ml-2 text-muted">· {greeting()}</span>{/if}</span>
+      <div class="cells" role="group" aria-label="Christmas look">
+        {#each [["auto", "Auto"], ["on", "On"], ["off", "Off"]] as [id, label]}
+          <button type="button" class="cell" aria-pressed={season.mode === id} onclick={() => setSeason(id)}>{label}</button>
+        {/each}
+      </div>
+    </div>
+    <div class="flex min-h-12 items-center justify-between gap-4 border-t border-rule">
+      <span class="text-[14px]">Falling snow</span>
+      <Switch checked={season.snow} label="Falling snow" disabled={!christmasOn()} onchange={setSnow} />
+    </div>
   </Card>
 
   <Card title="Router admin password">

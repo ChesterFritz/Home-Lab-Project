@@ -108,7 +108,7 @@
     {#if pts.length < 2}
       <div class="grid place-items-center text-sm text-muted" style:height={`${H}px`}>Collecting traffic, give it a few seconds…</div>
     {:else}
-      <svg width={w} height={H} class="block touch-none overflow-visible" role="img"
+      <svg width={w} height={H} class="wipe-in block touch-none overflow-visible" role="img"
            aria-label={`Download over the last ${mins} minutes, peak ${peak.value} ${peak.unit}`}
            onpointermove={move} onpointerleave={() => (hover = null)} onpointerdown={move}>
         <defs>

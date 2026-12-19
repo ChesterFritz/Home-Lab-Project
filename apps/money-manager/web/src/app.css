@@ -1,91 +1,135 @@
-/* Pitaka v4, "glass": desktop first, then iPad, then iPhone. Frosted panels float over an
-   ambient color field that shifts with the time of day. Type is Apple's system face (SF Pro,
-   which carries ₱ and tabular figures) on Apple devices; Inter is the look-alike elsewhere. */
-@import "@fontsource-variable/inter";
+/* Pitaka v5, "Bento wallet": a warm paper book of money. Cream (light) or deep forest green
+   (dark, never black); pine for the hero and actions; pastel tiles for categories.
+   Bricolage Grotesque for headings and figures, Figtree for words. Mobile first in spirit:
+   the iPhone layout is the hero card, a 2×2 of category tiles, then the latest entries. */
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/inter/wght.css"; /* Topology look */
+@import "@fontsource-variable/jetbrains-mono/wght.css"; /* Console look */
 @import "@fontsource/mochiy-pop-one/400.css"; /* manga sound effects (katakana); loads only the glyphs used */
 @import "@fontsource/bangers/400.css"; /* manga lettering */
 @import "@fontsource/cinzel/700.css"; /* chuunibyou titles */
 @import "tailwindcss";
 
-/* Data colors validated (dataviz validator, all pairs) against the light and dark glass
-   surfaces; every check passes. in = blue, out = orange, transfer = green. */
+/* in = pine green, out = amber, transfer = sky. Text on every surface is ≥ 4.5:1. */
 :root {
   color-scheme: light;
-  --bg: #e9edf5;
-  --card: #f7f8fb; /* solid stand-in for glass (chart rings, sheet fallback) */
-  --glass: rgb(255 255 255 / 0.56);
-  --glass-strong: rgb(255 255 255 / 0.86);
-  --glass-edge: rgb(255 255 255 / 0.85);
-  --glass-shade: 0 1px 1px rgb(20 24 40 / 0.04), 0 12px 40px -12px rgb(20 24 40 / 0.18);
-  --sheen: rgb(255 255 255 / 0.55);
-  --inset: rgb(16 19 28 / 0.055);
-  --ink: #10131c;
-  --ink-2: #474e60;
-  --muted: #687084;
-  --line: rgb(16 19 28 / 0.08);
-  --line-strong: rgb(16 19 28 / 0.16);
-  --in: #2d6fe0;
-  --out: #dc671c;
-  --xfer: #14a37f;
-  --primary: #10131c;
-  --on-primary: #ffffff;
-  --danger: #c62f3b;
-  --focus: #2d6fe0;
-  --scrim: rgb(16 19 28 / 0.3);
+  --bg: #f4efe7;
+  --side: #ebe4d8;
+  --side-on: #ddd3c2;
+  --card: #fffdf8;
+  --glass: #fffdf8;
+  --glass-strong: rgb(255 253 248 / 0.92);
+  --glass-edge: #ece5d9;
+  --glass-shade: 0 0 0 1px #ece5d9;
+  --pop: 0 18px 40px -18px rgb(60 40 10 / 0.35);
+  --sheen: rgb(60 40 10 / 0.04);
+  --inset: #efe8dc;
+  --ink: #22201c;
+  --ink-2: #47423a;
+  --muted: #625b50;
+  --line: #ece5d9;
+  --line-strong: #d9cfbf;
+  --in: #2f7d4b;
+  --out: #d0741f;
+  --xfer: #3a78c2;
+  --primary: #264233;
+  --on-primary: #eef5ec;
+  --hero: #264233;
+  --hero-ink: #eef5ec;
+  --hero-soft: #d5e6d3;
+  --hero-warm: #f2b95a;
+  --danger: #c2462f;
+  --focus: #2f6b45;
+  --scrim: rgb(34 32 28 / 0.32);
+  --t-peach: #f6d0bb; --t-peach-ink: #963f17;
+  --t-butter: #f5e4a8; --t-butter-ink: #735400;
+  --t-sky: #d2e3f1; --t-sky-ink: #1f4f78;
+  --t-lilac: #e4dbf3; --t-lilac-ink: #4c3a7a;
+  --t-sage: #d5e6d3; --t-sage-ink: #2f6b45;
+  --t-clay: #e7ddce; --t-clay-ink: #5a5145;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #090b12;
-    --card: #1c1e28;
-    --glass: rgb(30 32 44 / 0.5);
-    --glass-strong: rgb(34 36 50 / 0.88);
-    --glass-edge: rgb(255 255 255 / 0.13);
-    --glass-shade: 0 1px 1px rgb(0 0 0 / 0.2), 0 16px 44px -14px rgb(0 0 0 / 0.6);
-    --sheen: rgb(255 255 255 / 0.07);
-    --inset: rgb(255 255 255 / 0.06);
-    --ink: #f2f4f8;
-    --ink-2: #b6bbc9;
-    --muted: #8c92a4;
-    --line: rgb(255 255 255 / 0.08);
-    --line-strong: rgb(255 255 255 / 0.16);
-    --in: #4a86ea;
-    --out: #d9762f;
-    --xfer: #21a585;
-    --primary: #f2f4f8;
-    --on-primary: #0b0d14;
-    --danger: #ff7d86;
-    --focus: #7fb0ff;
-    --scrim: rgb(0 0 0 / 0.5);
+    --bg: #111a15;
+    --side: #0d1511;
+    --side-on: #202e27;
+    --card: #19231e;
+    --glass: #19231e;
+    --glass-strong: rgb(25 35 30 / 0.92);
+    --glass-edge: #2a342f;
+    --glass-shade: 0 0 0 1px #2a342f, 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
+    --pop: 0 18px 44px -16px rgb(0 0 0 / 0.6);
+    --sheen: rgb(190 255 215 / 0.05);
+    --inset: #232e29;
+    --ink: #edf1ec;
+    --ink-2: #ccd3cc;
+    --muted: #9da89f;
+    --line: #2a342f;
+    --line-strong: #39443e;
+    --in: #78d694;
+    --out: #f2a359;
+    --xfer: #79b8ed;
+    --primary: #8ee0ab;
+    --on-primary: #072013;
+    --hero: #134b30;
+    --hero-ink: #e7f7e9;
+    --hero-soft: #8ee0ab;
+    --hero-warm: #f2b95a;
+    --danger: #ef816b;
+    --focus: #8ee0ab;
+    --scrim: rgb(0 0 0 / 0.55);
+    --t-peach: #4b2d1f; --t-peach-ink: #ffc8aa;
+    --t-butter: #413516; --t-butter-ink: #f6dd90;
+    --t-sky: #1a374b; --t-sky-ink: #addfff;
+    --t-lilac: #33284a; --t-lilac-ink: #d9c8ff;
+    --t-sage: #1d3c29; --t-sage-ink: #a8eabe;
+    --t-clay: #3c342a; --t-clay-ink: #e1d6c6;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #090b12;
-  --card: #1c1e28;
-  --glass: rgb(30 32 44 / 0.5);
-  --glass-strong: rgb(34 36 50 / 0.88);
-  --glass-edge: rgb(255 255 255 / 0.13);
-  --glass-shade: 0 1px 1px rgb(0 0 0 / 0.2), 0 16px 44px -14px rgb(0 0 0 / 0.6);
-    --sheen: rgb(255 255 255 / 0.07);
-  --inset: rgb(255 255 255 / 0.06);
-  --ink: #f2f4f8;
-  --ink-2: #b6bbc9;
-  --muted: #8c92a4;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --in: #4a86ea;
-  --out: #d9762f;
-  --xfer: #21a585;
-  --primary: #f2f4f8;
-  --on-primary: #0b0d14;
-  --danger: #ff7d86;
-  --focus: #7fb0ff;
-  --scrim: rgb(0 0 0 / 0.5);
+  --bg: #111a15;
+  --side: #0d1511;
+  --side-on: #202e27;
+  --card: #19231e;
+  --glass: #19231e;
+  --glass-strong: rgb(25 35 30 / 0.92);
+  --glass-edge: #2a342f;
+  --glass-shade: 0 0 0 1px #2a342f, 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
+  --pop: 0 18px 44px -16px rgb(0 0 0 / 0.6);
+  --sheen: rgb(190 255 215 / 0.05);
+  --inset: #232e29;
+  --ink: #edf1ec;
+  --ink-2: #ccd3cc;
+  --muted: #9da89f;
+  --line: #2a342f;
+  --line-strong: #39443e;
+  --in: #78d694;
+  --out: #f2a359;
+  --xfer: #79b8ed;
+  --primary: #8ee0ab;
+  --on-primary: #072013;
+  --hero: #134b30;
+  --hero-ink: #e7f7e9;
+  --hero-soft: #8ee0ab;
+  --hero-warm: #f2b95a;
+  --danger: #ef816b;
+  --focus: #8ee0ab;
+  --scrim: rgb(0 0 0 / 0.55);
+  --t-peach: #4b2d1f; --t-peach-ink: #ffc8aa;
+  --t-butter: #413516; --t-butter-ink: #f6dd90;
+  --t-sky: #1a374b; --t-sky-ink: #addfff;
+  --t-lilac: #33284a; --t-lilac-ink: #d9c8ff;
+  --t-sage: #1d3c29; --t-sage-ink: #a8eabe;
+  --t-clay: #3c342a; --t-clay-ink: #e1d6c6;
 }
 
 @theme inline {
   --color-paper: var(--bg);
+  --color-side: var(--side);
+  --color-side-on: var(--side-on);
   --color-card: var(--card);
   --color-inset: var(--inset);
   --color-ink: var(--ink);
@@ -98,8 +142,11 @@
   --color-xfer: var(--xfer);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
+  --color-hero: var(--hero);
+  --color-hero-ink: var(--hero-ink);
   --color-danger: var(--danger);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -115,7 +162,7 @@
   }
   body {
     margin: 0;
-    background: transparent; /* the ambient field sits behind; an opaque body would hide it */
+    background: transparent;
     min-height: 100dvh;
   }
   svg text,
@@ -125,25 +172,27 @@
   button {
     font-family: inherit;
   }
-  /* iOS zooms into inputs under 16px. */
   input,
   select,
   textarea {
-    font-size: 16px;
+    font-size: 16px; /* iOS zooms into inputs under 16px */
   }
   .num,
   .display {
     font-variant-numeric: tabular-nums;
   }
   .display {
+    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.05;
+    letter-spacing: -0.035em;
+    line-height: 1;
   }
   .title {
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
+  ::selection { background: color-mix(in oklab, var(--primary) 22%, transparent); }
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -152,50 +201,99 @@
 }
 
 @layer components {
-  /* The glass: translucent fill, heavy blur with boosted saturation so the color field glows
-     through, a bright top edge (specular), and a soft drop. */
-  .glass,
+  /* A card: a quiet paper surface with a hairline. (Class names kept from the glass days so the
+     anime style still finds them.) */
   .panel {
-    background: var(--glass);
-    backdrop-filter: blur(28px) saturate(1.8);
-    -webkit-backdrop-filter: blur(28px) saturate(1.8);
-    box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--line), var(--glass-shade);
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: var(--glass-shade);
   }
-  .panel {
-    border-radius: 24px;
+  .glass {
+    background: var(--card);
+    box-shadow: var(--glass-shade);
   }
-  /* Pointer sheen on the glass (Mac): App sets --mx/--my as the mouse moves over a panel. */
+  /* The floating bars (phone tab bar, sheets) keep a little frost so content shows through. */
+  .glass-strong {
+    background: var(--glass-strong);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: var(--glass-shade), var(--pop);
+  }
+  /* Pointer light on cards (Mac): App sets --mx/--my as the mouse moves. */
   @media (hover: hover) and (pointer: fine) {
-    .panel,
-    .glass {
-      background-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), var(--sheen), transparent 65%);
+    .panel {
+      background-image: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), var(--sheen), transparent 65%);
     }
   }
   .lift {
-    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
   }
   @media (hover: hover) {
     .lift:hover {
       transform: translateY(-4px);
-      box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--line), 0 22px 50px -18px rgb(20 24 40 / 0.35);
+      box-shadow: var(--glass-shade), var(--pop);
     }
   }
-  .glass-strong {
-    background: var(--glass-strong);
-    backdrop-filter: blur(36px) saturate(1.8);
-    -webkit-backdrop-filter: blur(36px) saturate(1.8);
-    box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--line), var(--glass-shade);
+  /* Pastel tiles: pick one with tile-peach, tile-butter… Ink always comes from the pair. */
+  .tile {
+    border-radius: 22px;
+    background: var(--tile, var(--inset));
+    color: var(--tile-ink, var(--ink));
+    --muted: var(--tile-ink);
+    --ink-2: var(--tile-ink);
+  }
+  .tile-peach { --tile: var(--t-peach); --tile-ink: var(--t-peach-ink); }
+  .tile-butter { --tile: var(--t-butter); --tile-ink: var(--t-butter-ink); }
+  .tile-sky { --tile: var(--t-sky); --tile-ink: var(--t-sky-ink); }
+  .tile-lilac { --tile: var(--t-lilac); --tile-ink: var(--t-lilac-ink); }
+  .tile-sage { --tile: var(--t-sage); --tile-ink: var(--t-sage-ink); }
+  .tile-clay { --tile: var(--t-clay); --tile-ink: var(--t-clay-ink); }
+  /* The deep pine hero. */
+  .hero {
+    border-radius: 24px;
+    background: var(--hero);
+    color: var(--hero-ink);
+    --muted: color-mix(in oklab, var(--hero-ink) 72%, transparent);
+    --ink-2: color-mix(in oklab, var(--hero-ink) 85%, transparent);
+    --line: color-mix(in oklab, var(--hero-ink) 16%, transparent);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -80px;
+    top: -90px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--hero-soft) 30%, transparent), transparent 70%);
+    animation: hero-glow 9s ease-in-out infinite alternate;
+  }
+  @keyframes hero-glow { to { transform: translate(-40px, 30px) scale(1.15); } }
+  /* An icon in a rounded square, like a settings row. */
+  .sq {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--tile, var(--inset));
+    color: var(--tile-ink, var(--ink-2));
   }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    min-height: 40px;
-    padding: 0 1.05rem;
-    border-radius: 999px;
-    font-weight: 600;
-    transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    min-height: 42px;
+    padding: 0 1.1rem;
+    border-radius: 14px;
+    font-weight: 650;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.25s ease;
     touch-action: manipulation;
   }
   @media (pointer: coarse) {
@@ -206,13 +304,18 @@
   .btn:active,
   .chip:active {
     transform: scale(0.94);
+    transition-duration: 0.08s;
   }
   .btn-primary {
     background: var(--primary);
     color: var(--on-primary);
+    box-shadow: 0 8px 18px -10px var(--primary);
   }
-  .btn-primary:hover {
-    opacity: 0.88;
+  @media (hover: hover) {
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px -10px var(--primary);
+    }
   }
   .btn-quiet {
     background: var(--inset);
@@ -238,7 +341,7 @@
     font-size: 0.9rem;
     font-weight: 600;
     white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     touch-action: manipulation;
   }
   @media (pointer: coarse) {
@@ -256,20 +359,19 @@
   }
   .field {
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
     padding: 0.55rem 0.9rem;
-    border-radius: 12px;
+    border-radius: 14px;
     border: 1px solid var(--line-strong);
-    background: var(--inset);
+    background: var(--bg);
     color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.2s ease;
   }
   .field:focus {
     outline: none;
     border-color: var(--focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 20%, transparent);
   }
-  /* Native selects: our own chevron, and solid option lists (a translucent field color made
-     the dark-mode dropdown unreadable). */
   select.field {
     appearance: none;
     -webkit-appearance: none;
@@ -292,6 +394,24 @@
     margin-bottom: 0.3rem;
   }
 }
+
+/* ── Bento motion ── */
+.rise-in { animation: rise-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(22px) scale(0.97); filter: blur(6px); } }
+.pop-in { animation: pop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) backwards; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(0.9) rotate(-1.5deg); } }
+.grow-y { transform-origin: bottom; animation: grow-y 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) backwards; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.grow-x { transform-origin: left; animation: grow-x 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.3s) backwards; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+/* Tiles: a springy tilt on hover, a squash on press. */
+.tile-btn { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease; }
+@media (hover: hover) {
+  .tile-btn:hover { transform: translateY(-4px) rotate(-0.6deg); box-shadow: var(--pop); }
+  .tile-btn:hover .tile-emoji { transform: rotate(-12deg) scale(1.18); }
+}
+.tile-btn:active { transform: scale(0.95); transition-duration: 0.08s; }
+.tile-emoji { display: inline-block; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
 /* ================================================================== The secret anime style
    Unlocked by tapping the logo 7 times. <html data-anime> picks the variant:
@@ -723,3 +843,135 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* The anime styles reach the Bento pieces too: the hero, the tiles and the sidebar. */
+:root[data-anime="manga"] {
+  --hero: #0a0a0a; --hero-ink: #ffffff; --hero-soft: #ffffff; --hero-warm: #8a8a8a;
+  --side: #ffffff; --side-on: #efefef; --pop: 6px 6px 0 0 #0a0a0a;
+  --t-peach: #fff; --t-peach-ink: #0a0a0a; --t-butter: #fff; --t-butter-ink: #0a0a0a;
+  --t-sky: #fff; --t-sky-ink: #0a0a0a; --t-lilac: #fff; --t-lilac-ink: #0a0a0a;
+  --t-sage: #fff; --t-sage-ink: #0a0a0a; --t-clay: #fff; --t-clay-ink: #0a0a0a;
+}
+[data-anime="manga"] .tile { border-radius: 3px; box-shadow: 0 0 0 3px #0a0a0a; background-image: var(--tone); background-size: 5px 5px; background-blend-mode: multiply; }
+[data-anime="manga"] .hero { border-radius: 3px; box-shadow: 0 0 0 3px #0a0a0a; }
+[data-anime="manga"] aside.side { box-shadow: 3px 0 0 #0a0a0a; }
+:root[data-anime="chuuni"] {
+  --hero: #2a0a18; --hero-ink: #f6e7c2; --hero-soft: #d42a48; --hero-warm: #e8c46a;
+  --side: #0b0612; --side-on: rgb(212 42 72 / 0.18);
+  --t-peach: rgb(212 42 72 / 0.16); --t-peach-ink: #ffd0d8; --t-butter: rgb(232 196 106 / 0.14); --t-butter-ink: #f6e7c2;
+  --t-sky: rgb(74 134 234 / 0.16); --t-sky-ink: #cfe0ff; --t-lilac: rgb(150 90 220 / 0.18); --t-lilac-ink: #e6d4ff;
+  --t-sage: rgb(33 165 133 / 0.16); --t-sage-ink: #c4f5e6; --t-clay: rgb(255 255 255 / 0.06); --t-clay-ink: #f3e8ff;
+}
+[data-anime="chuuni"] .tile, [data-anime="chuuni"] .hero { border-radius: 4px; box-shadow: 0 0 0 1px rgb(212 42 72 / 0.5), 0 0 30px -12px rgb(212 42 72 / 0.6); }
+
+
+/* ================================================================== Looks
+   Settings → Look (or the switch in the header). "Simple" is everything above. The two
+   technical looks re-skin every page through the same tokens and classes, and Overview swaps
+   the Bento front for a stat strip and a network diagram of the month (charts/MoneyMap).
+   "console"  dark ops dashboard: JetBrains Mono, hairline panels, green/amber/red status colours.
+              Always dark, like a terminal.
+   "topology" clean network-map dashboard: Inter, white cards on a dotted canvas (slate in dark). */
+
+/* ---------- console ---------- */
+html:root[data-look="console"] {
+  color-scheme: dark;
+  --bg: #0a0e0c; --side: #0c110e; --side-on: #16201a; --card: #101613; --glass: #101613;
+  --glass-strong: rgb(16 22 19 / 0.94); --glass-edge: #1f2a24; --glass-shade: 0 0 0 1px #1f2a24;
+  --pop: 0 0 0 1px #2c3a32, 0 14px 30px -18px rgb(0 0 0 / 0.8); --sheen: rgb(74 222 128 / 0.05);
+  --inset: #151d18; --ink: #d8e4dc; --ink-2: #aebdb3; --muted: #84948a; --line: #1f2a24; --line-strong: #2c3a32;
+  --in: #4ade80; --out: #fbbf24; --xfer: #67e8f9; --danger: #f87171; --focus: #4ade80;
+  --primary: #4ade80; --on-primary: #052e14;
+  --hero: #0f2418; --hero-ink: #d8e4dc; --hero-soft: #4ade80; --hero-warm: #fbbf24;
+  --t-peach: #2a1712; --t-peach-ink: #fdba8c; --t-butter: #262010; --t-butter-ink: #fcd34d;
+  --t-sky: #0f2230; --t-sky-ink: #7dd3fc; --t-lilac: #1d1830; --t-lilac-ink: #c4b5fd;
+  --t-sage: #0f2418; --t-sage-ink: #86efac; --t-clay: #1a201c; --t-clay-ink: #cbd5cf;
+  --mm-r: 6px;
+  font-size: 14px;
+}
+html[data-look="console"],
+html[data-look="console"] .display,
+html[data-look="console"] .title { font-family: "JetBrains Mono Variable", ui-monospace, monospace; }
+html[data-look="console"] .display { letter-spacing: -0.04em; font-weight: 750; }
+html[data-look="console"] .title { letter-spacing: 0; font-weight: 650; }
+html[data-look="console"] body {
+  background-image: linear-gradient(rgb(74 222 128 / 0.025) 1px, transparent 1px), linear-gradient(90deg, rgb(74 222 128 / 0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+html[data-look="console"] .page-title { text-transform: lowercase; font-size: 1.6rem; letter-spacing: -0.02em; }
+html[data-look="console"] .page-title::before { content: "~/"; color: var(--in); margin-right: 0.15em; }
+html[data-look="console"] .panel,
+html[data-look="console"] .tile,
+html[data-look="console"] .hero { border-radius: 8px; }
+html[data-look="console"] .tile { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tile-ink) 22%, transparent); }
+html[data-look="console"] .hero { box-shadow: inset 0 0 0 1px #1d4d31; }
+html[data-look="console"] .hero::before { display: none; }
+html[data-look="console"] .btn, html[data-look="console"] .field { border-radius: 6px; }
+html[data-look="console"] .chip, html[data-look="console"] .sq { border-radius: 6px; }
+html[data-look="console"] .btn-primary { box-shadow: 0 0 18px -6px var(--primary); }
+html[data-look="console"] .chip[aria-pressed="true"], html[data-look="console"] .chip[aria-checked="true"] { background: transparent; color: var(--in); box-shadow: inset 0 0 0 1px var(--in); }
+html[data-look="console"] .glass-strong { backdrop-filter: blur(14px); }
+
+/* ---------- topology ---------- */
+:root[data-look="topology"] {
+  color-scheme: light;
+  --bg: #f4f5f7; --side: #ffffff; --side-on: #eef1f5; --card: #ffffff; --glass: #ffffff;
+  --glass-strong: rgb(255 255 255 / 0.92); --glass-edge: #e3e6eb; --glass-shade: 0 0 0 1px #e3e6eb, 0 1px 2px rgb(20 23 28 / 0.04);
+  --pop: 0 14px 30px -14px rgb(20 23 28 / 0.25); --sheen: rgb(37 99 235 / 0.03);
+  --inset: #f1f3f6; --ink: #14171c; --ink-2: #4a5260; --muted: #67707e; --line: #e3e6eb; --line-strong: #d0d5dc;
+  --in: #16a34a; --out: #c26a05; --xfer: #2563eb; --danger: #dc2626; --focus: #2563eb;
+  --primary: #14171c; --on-primary: #ffffff;
+  --hero: #14171c; --hero-ink: #ffffff; --hero-soft: #60a5fa; --hero-warm: #fbbf24;
+  --t-peach: #fff1e8; --t-peach-ink: #9a3412; --t-butter: #fdf6dc; --t-butter-ink: #854d0e;
+  --t-sky: #eaf2ff; --t-sky-ink: #1d4ed8; --t-lilac: #f3eeff; --t-lilac-ink: #6d28d9;
+  --t-sage: #e9f8ee; --t-sage-ink: #15803d; --t-clay: #f1f3f6; --t-clay-ink: #374151;
+  --mm-r: 11px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="topology"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d1117; --side: #0f141b; --side-on: #1a2230; --card: #151b23; --glass: #151b23;
+    --glass-strong: rgb(21 27 35 / 0.92); --glass-edge: #252e3a; --glass-shade: 0 0 0 1px #252e3a;
+    --pop: 0 14px 30px -14px rgb(0 0 0 / 0.7); --sheen: rgb(88 166 255 / 0.04);
+    --inset: #1c2430; --ink: #e6edf3; --ink-2: #b4bfcc; --muted: #8b96a5; --line: #252e3a; --line-strong: #333e4c;
+    --in: #3fb950; --out: #e3a03f; --xfer: #58a6ff; --danger: #f85149; --focus: #58a6ff;
+    --primary: #e6edf3; --on-primary: #0d1117; --hero: #1f2a37; --hero-ink: #e6edf3;
+    --t-peach: #2e1f17; --t-peach-ink: #ffb784; --t-butter: #2b2614; --t-butter-ink: #f2cc60;
+    --t-sky: #132339; --t-sky-ink: #8cc4ff; --t-lilac: #221a37; --t-lilac-ink: #c8b6ff;
+    --t-sage: #13281b; --t-sage-ink: #7ee2a0; --t-clay: #1c2430; --t-clay-ink: #c9d1d9;
+  }
+}
+:root[data-look="topology"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117; --side: #0f141b; --side-on: #1a2230; --card: #151b23; --glass: #151b23;
+  --glass-strong: rgb(21 27 35 / 0.92); --glass-edge: #252e3a; --glass-shade: 0 0 0 1px #252e3a;
+  --pop: 0 14px 30px -14px rgb(0 0 0 / 0.7); --sheen: rgb(88 166 255 / 0.04);
+  --inset: #1c2430; --ink: #e6edf3; --ink-2: #b4bfcc; --muted: #8b96a5; --line: #252e3a; --line-strong: #333e4c;
+  --in: #3fb950; --out: #e3a03f; --xfer: #58a6ff; --danger: #f85149; --focus: #58a6ff;
+  --primary: #e6edf3; --on-primary: #0d1117; --hero: #1f2a37; --hero-ink: #e6edf3;
+  --t-peach: #2e1f17; --t-peach-ink: #ffb784; --t-butter: #2b2614; --t-butter-ink: #f2cc60;
+  --t-sky: #132339; --t-sky-ink: #8cc4ff; --t-lilac: #221a37; --t-lilac-ink: #c8b6ff;
+  --t-sage: #13281b; --t-sage-ink: #7ee2a0; --t-clay: #1c2430; --t-clay-ink: #c9d1d9;
+}
+html[data-look="topology"],
+html[data-look="topology"] .display,
+html[data-look="topology"] .title { font-family: "Inter Variable", system-ui, sans-serif; }
+html[data-look="topology"] .display { letter-spacing: -0.03em; font-weight: 700; }
+html[data-look="topology"] .title { letter-spacing: -0.01em; font-weight: 650; }
+html[data-look="topology"] body {
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+html[data-look="topology"] .panel { border-radius: 14px; }
+html[data-look="topology"] .tile, html[data-look="topology"] .hero { border-radius: 14px; }
+html[data-look="topology"] .hero::before { display: none; }
+html[data-look="topology"] .btn, html[data-look="topology"] .field { border-radius: 10px; }
+html[data-look="topology"] .chip { border-radius: 9px; }
+html[data-look="topology"] .btn-primary { box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+
+/* the shared stat strip on the technical looks' Overview */
+.kpi { padding: 0.8rem 0.95rem; }
+.kpi .k { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+html[data-look="console"] .kpi .k { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
+.kpi .v { margin-top: 0.2rem; font-size: clamp(1.25rem, 3.2vw, 1.6rem); }
+.kpi .s { margin-top: 0.15rem; font-size: 0.75rem; color: var(--muted); }

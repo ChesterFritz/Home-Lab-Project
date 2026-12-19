@@ -8,6 +8,8 @@
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "./styles/tokens.css";
 @import "./styles/base.css" layer(base);
+@import "./styles/motion.css";
+@import "./styles/christmas.css";
 
 /* Dark follows data-mode on <html>, set before first paint (dark unless the viewer picked light). */
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#E9EDF5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090B12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4efe7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111a15" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Pitaka" />
@@ -18,6 +18,9 @@
         if (localStorage.getItem("pitaka-skin") === "anime") {
           var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
           r.dataset.anime = dark ? "chuuni" : "manga";
+        } else {
+          var l = localStorage.getItem("pitaka-look");
+          if (l === "console" || l === "topology") r.dataset.look = l;
         }
       } catch (e) {}
     </script>

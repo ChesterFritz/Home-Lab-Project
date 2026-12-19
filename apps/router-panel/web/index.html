@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("router-panel-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.mode="dark"}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("router-panel-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.mode="dark";var s=localStorage.getItem("router-panel-season");if(s==="on"||(s!=="off"&&new Date().getMonth()===11))document.documentElement.dataset.season="christmas"}catch(e){}</script>
 </head>
 <body>
     <div id="app"></div>

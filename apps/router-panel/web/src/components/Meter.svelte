@@ -8,7 +8,7 @@
   <div class="truncate text-xs text-muted">{label}</div>
   <div class={["fig mt-1.5 text-2xl", warn && "text-error"]}>{value ?? "–"}<span class="ml-1 text-xs tracking-normal text-muted">{unit}</span></div>
   <div class="mt-2.5 h-1 overflow-hidden rounded-full bg-paper-3" role="presentation">
-    <div class={["h-full origin-left rounded-full transition-transform duration-[var(--dur-long)] ease-[var(--ease-out)]", warn ? "bg-error" : "bg-accent"]} style:transform={`scaleX(${pct / 100})`}></div>
+    <div class={["grow-x h-full origin-left rounded-full transition-transform duration-[var(--dur-long)] ease-[var(--ease-out)]", warn ? "bg-error" : "bg-accent"]} style:transform={`scaleX(${pct / 100})`}></div>
   </div>
   {#if hint}<div class="mt-1.5 truncate text-xs text-muted">{hint}</div>{/if}
 </div>

@@ -1,6 +1,7 @@
 <script>
   import { slide } from "svelte/transition";
-  import { app, changed, toast, signOut, setSkin } from "../lib/store.svelte.js";
+  import { app, changed, toast, signOut, setSkin, loans, isLoan, setLoan, resetLoans } from "../lib/store.svelte.js";
+  import LookSwitch from "../components/LookSwitch.svelte";
   import Mascot from "../components/Mascot.svelte";
   import { session } from "../lib/api.js";
   import Avatar from "../components/Avatar.svelte";
@@ -41,6 +42,7 @@
   }
 
   const range = $derived(monthRange(app.month));
+  const expenseCats = $derived((app.meta?.categories?.expense ?? []).map((c) => c.name).filter(Boolean));
 
   // Profile photo: center-crop to a square and shrink to 320px on the device, then upload.
   let photoInput = $state();
@@ -138,6 +140,22 @@
     {/if}
   </section>
 
+
+  <section class="panel p-5">
+    <h2 class="title text-lg">Look</h2>
+    <p class="mt-1 text-ink-2">Simple is friendly cards for everyone. Console and Topology are for people who read network maps: the month is drawn as a network, with income flowing in and out to loans, living costs and savings.</p>
+    <div class="mt-3"><LookSwitch labels /></div>
+    {#if app.skin === "anime"}<p class="mt-2 text-[13px] text-muted">The anime style is on, so looks are paused. Switch the style back to Glass to use them.</p>{/if}
+
+    <p class="mt-5 text-sm font-semibold text-ink-2">Loans &amp; credit</p>
+    <p class="mt-0.5 text-[13px] text-muted">These categories count as debt payments in Console and Topology. {loans.picked ? "You picked them." : "Guessed from their names until you change one."}</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {#each expenseCats as name}
+        <button class="chip" aria-pressed={isLoan({ name })} onclick={() => setLoan(name, !isLoan({ name }), expenseCats)}>{name}</button>
+      {/each}
+    </div>
+    {#if loans.picked}<button class="mt-2 text-[13px] text-muted underline underline-offset-4 hover:text-ink" onclick={resetLoans}>Go back to guessing from names</button>{/if}
+  </section>
 
   <section class="panel p-5">
     <h2 class="title text-lg">Appearance</h2>
