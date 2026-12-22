@@ -2279,6 +2279,8 @@ class Handler(BaseHTTPRequestHandler):
                 rng = (q.get("range") or ["15m"])[0]
                 rng = rng if rng in HOMELAB_RANGES else "15m"
                 return self._send(200, CACHE.get("hl-" + rng, 5, lambda: homelab(f"/api/history?range={rng}")))
+            elif path == "/api/homelab/visitors":
+                return self._send(200, CACHE.get("hl-visitors", 30, lambda: homelab("/api/visitors")))
             elif path == "/api/apps":
                 out = CACHE.get("apps", 60, read_apps)
             elif path == "/api/security":

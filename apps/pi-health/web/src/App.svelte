@@ -5,6 +5,7 @@
   import StatusCard from "./components/StatusCard.svelte";
   import Vitals from "./components/Vitals.svelte";
   import Apps from "./components/Apps.svelte";
+  import Visitors from "./components/Visitors.svelte";
   import Charts from "./components/Charts.svelte";
   import Services from "./components/Services.svelte";
   import Events from "./components/Events.svelte";
@@ -40,6 +41,7 @@
 
   <aside class="min-w-0 space-y-6 max-lg:mt-6 max-lg:first:mt-0">
     <div class={show("overview")}><Apps /></div>
+    <div class={show("overview")}><Visitors /></div>
     <div class={show("services")}><Services /></div>
     <div class={show("alerts")}><Events /></div>
     <div class="max-lg:hidden"><SystemInfo /></div>
