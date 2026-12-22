@@ -216,7 +216,7 @@ export function createHangar(root, opts) {
   }
   function unpick() {
     const was = pick;
-    unpicked(); show("squad"); SFX.play("close"); const c = camera(at);
+    unpicked(); show("homelab/squad"); SFX.play("close"); const c = camera(at);
     if (S) { stopTweens(S); S.fA = [...S.fA]; tween(S.fA, { 0: c.f[0], 1: c.f[1] }, 800); tween(S, { zA: 1, dA: DOLLY, lit: 0, panA: 0 }, 800); }
     focus($(`${small() ? ".slist" : ".bays"} [data-unit="${was}"]`));
   }
@@ -251,7 +251,7 @@ export function createHangar(root, opts) {
     await Promise.all([wait(1500), fresh]);
     if (id !== busy || dead) return;
     const verdict = $("[data-verdict]"); verdict.textContent = "Checking";
-    $$(".done li").forEach((l) => l.classList.remove("in")); show("sky"); await wait(500);
+    $$(".done li").forEach((l) => l.classList.remove("in")); show(SKY); await wait(500);
     const li = $$(".done li");
     for (let i = 0; i < li.length; i++) { if (id !== busy || dead) return; li[i].classList.add("in"); SFX.play(li[i].querySelector(".no") ? "denied" : "ok", i); await wait(330); }
     if (id !== busy || dead) return;
