@@ -6,7 +6,7 @@
   import { get, post } from "../lib/api.js";
   import { toast, load } from "../lib/store.svelte.js";
 
-  // The last reversible change (WPS, UPnP, DNS, radio settings), offered for 30 minutes.
+  // The last reversible change (WPS, UPnP, DNS, radio settings, an allowed site), offered for 30 minutes.
   let undo = $state(null);
   let dismissed = $state(0);
   let busy = $state(false);
@@ -28,7 +28,8 @@
       const r = await post("/api/undo");
       toast(r.note, r.ok ? "ok" : "error");
       undo = null;
-      ["wifi", "network", "security"].forEach((w) => load(w, true));
+      dispatchEvent(new Event("rp-undone"));
+      ["wifi", "network", "security", "blocking"].forEach((w) => load(w, true));
     } catch (e) {
       toast(e.message, "error");
     }

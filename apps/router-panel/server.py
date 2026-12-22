@@ -57,6 +57,10 @@ DEFAULTS = {
     "ntfy_url": "",
     # The Pi running AdGuard; devices are expected to ask it for DNS.
     "adguard_ip": "192.168.18.28",
+    # AdGuard's own API and sign-in, for the Ad blocking page (empty user = page not set up).
+    "adguard_url": "http://127.0.0.1:3000",
+    "adguard_user": "",
+    "adguard_password": "",
     # Internet speed test from the Pi against speed.cloudflare.com, every this many minutes
     # (0 turns it off). One run moves roughly 100 MB.
     "speedtest_minutes": 60,
@@ -1583,6 +1587,170 @@ def read_apps(window=3600):
             "system": [{"name": a, "lookups": n} for a, n in ranked if a in SYSTEM_APPS]}
 
 
+# ---------------------------------------------------------------- ad blocking (AdGuard API)
+
+class AdGuard:
+    """AdGuard Home's HTTP API. A refused sign-in is remembered for a while: AdGuard locks an
+    address out after a few wrong passwords, and this page polls."""
+
+    def __init__(self):
+        self.refused = 0.0
+        self.lock = threading.Lock()  # user rules are read, changed and written back as a whole
+
+    def call(self, path, body=None, timeout=8):
+        if not CFG.get("adguard_user"):
+            raise RouterError("The Ad blocking page needs AdGuard's sign-in: set adguard_user and adguard_password")
+        if time.time() - self.refused < 900:
+            raise RouterError("AdGuard refused the saved sign-in. Check adguard_user and adguard_password, then restart the panel")
+        basic = base64.b64encode(f"{CFG['adguard_user']}:{CFG['adguard_password']}".encode()).decode()
+        headers = {"Authorization": f"Basic {basic}"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(CFG["adguard_url"].rstrip("/") + "/control/" + path, headers=headers,
+                                     data=None if body is None else json.dumps(body).encode())
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 429):
+                self.refused = time.time()
+                raise RouterError("AdGuard refused the saved sign-in")
+            raise RouterError(f"AdGuard answered with an error ({e.code})")
+        except OSError as e:
+            raise RouterError(f"AdGuard isn't answering ({getattr(e, 'reason', e)})")
+        try:
+            return json.loads(raw)
+        except ValueError:
+            return {}  # changes answer with an empty body or "OK"
+
+
+ADGUARD = AdGuard()
+PAUSE_MINUTES = (5, 30, 60)
+SITE = re.compile(r"^(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$")
+
+
+def site_name(text):
+    """The host in whatever was typed or pasted: "https://www.example.com/page" -> "www.example.com".
+    Only a plain host name gets through, because it ends up inside a filter rule."""
+    t = str(text or "").strip().lower()
+    t = re.sub(r"^[a-z][a-z0-9+.-]*://", "", t)
+    t = re.split(r"[/?#]", t)[0].rsplit("@", 1)[-1].split(":")[0].rstrip(".")
+    try:
+        t = t.encode("idna").decode()
+    except UnicodeError:
+        t = ""
+    if not SITE.match(t):
+        raise ValueError("Type a website address, like example.com")
+    return t
+
+
+def blocking_state():
+    """Is blocking on, and if it's paused, when does it come back (unix seconds)?"""
+    s = ADGUARD.call("status")
+    left = s.get("protection_disabled_duration") or 0  # milliseconds
+    return {"on": bool(s.get("protection_enabled")), "running": bool(s.get("running", True)),
+            "until": int(time.time() + left / 1000) if left > 0 and not s.get("protection_enabled") else None}
+
+
+def blocking_stats():
+    try:
+        s = ADGUARD.call(f"stats?recent={24 * 3600 * 1000}")
+    except RouterError:
+        s = ADGUARD.call("stats")  # statistics kept for less than a day
+    unit = s.get("time_units", "hours")
+    total = s.get("dns_queries") or []
+    parts = [s.get(k) or [] for k in ("blocked_filtering", "replaced_safebrowsing", "replaced_parental")]
+    blocked = [sum(p[i] for p in parts if i < len(p)) for i in range(len(total))]
+    top = [{"site": k, "count": v} for e in (s.get("top_blocked_domains") or [])[:6] for k, v in e.items()]
+    return {"unit": unit, "lookups": sum(total), "blocked": sum(blocked),
+            "series": [{"lookups": t, "blocked": b} for t, b in zip(total, blocked)], "top": top}
+
+
+def read_blocking():
+    if not CFG.get("adguard_user"):
+        return {"configured": False}
+    return dict(blocking_stats(), configured=True, admin=f"http://{CFG['adguard_ip']}", **blocking_state())
+
+
+def allow_rule(site):
+    return f"@@||{site}^$important"  # the rule AdGuard's own Unblock button writes
+
+
+def check_site(site):
+    """Would AdGuard block this site, and what decides it?"""
+    r = ADGUARD.call("filtering/check_host?" + urllib.parse.urlencode({"name": site}))
+    f = ADGUARD.call("filtering/status")
+    reason = r.get("reason", "")
+    names = {x.get("id"): x.get("name") for x in (f.get("filters") or []) + (f.get("whitelist_filters") or [])}
+    rule = (r.get("rules") or [{}])[0]
+    fid = rule.get("filter_list_id")
+    if reason == "FilteredBlockedService":
+        by = {"kind": "service", "name": r.get("service_name") or "an app"}
+    elif reason in ("FilteredSafeBrowsing", "FilteredParental"):
+        by = {"kind": "malware" if reason == "FilteredSafeBrowsing" else "adult"}
+    elif rule.get("text"):
+        by = {"kind": "own"} if fid == 0 else {"kind": "list", "name": names.get(fid) or "a blocklist"}
+    else:
+        by = None
+    return {"site": site, "blocked": reason.startswith("Filtered") and reason != "FilteredSafeSearch",
+            "allowed": reason == "NotFilteredWhiteList", "by": by, "rule": rule.get("text") or "",
+            "mine": allow_rule(site) in (f.get("user_rules") or [])}
+
+
+def just_blocked(ip, minutes=10):
+    """Sites blocked for one device in the last few minutes, newest first. A page often breaks
+    because a helper site is blocked, not the site in the address bar."""
+    from datetime import datetime
+    q = urllib.parse.urlencode({"search": f'"{ip}"', "response_status": "blocked", "limit": 200})
+    since, seen = time.time() - minutes * 60, {}
+    for e in ADGUARD.call("querylog?" + q).get("data") or []:
+        try:
+            # Nanoseconds and "Z" trip older Pythons; keep whole seconds and the UTC offset.
+            m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.\d+)?(Z|[+-]\d\d:\d\d)$", e["time"])
+            t = datetime.fromisoformat(m[1] + m[2].replace("Z", "+00:00")).timestamp()
+            host = e["question"]["name"].rstrip(".").lower()
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t >= since and e.get("client") == ip and SITE.match(host):
+            seen.setdefault(host, {"site": host, "t": int(t), "count": 0})["count"] += 1
+    return list(seen.values())[:8]
+
+
+def change_pause(body):
+    minutes = body.get("minutes")
+    if minutes == 0:
+        ADGUARD.call("protection", {"enabled": True})
+    elif minutes in PAUSE_MINUTES:
+        ADGUARD.call("protection", {"enabled": False, "duration": minutes * 60000})
+    else:
+        raise ValueError("pause for 5, 30 or 60 minutes")
+    st = blocking_state()
+    ok = st["on"] == (minutes == 0) and (minutes == 0 or st["until"] is not None)
+    word = "1 hour" if minutes == 60 else f"{minutes} minutes"
+    return dict(st, ok=ok, note="AdGuard hasn't confirmed the change yet." if not ok else
+                "Blocking is back on." if minutes == 0 else f"Blocking is paused for {word}, for every device.")
+
+
+def change_allow(body):
+    site, on = site_name(body.get("site")), bool(body.get("allow", True))
+    rule = allow_rule(site)
+    if on and (check_site(site)["by"] or {}).get("kind") == "malware":
+        raise ValueError(f"{site} is known for malware or scams. If you're sure it's safe, allow it on AdGuard's own page")
+    with ADGUARD.lock:
+        rules = ADGUARD.call("filtering/status").get("user_rules") or []
+        if on != (rule in rules):
+            new = rules + [rule] if on else [r for r in rules if r != rule]
+            ADGUARD.call("filtering/set_rules", {"rules": new}, timeout=30)
+            remember_undo(f"{site} {'allowed' if on else 'no longer allowed'}", "/api/blocking/allow",
+                          {"site": site, "allow": not on})
+    now = check_site(site)
+    ok = now["mine"] == on and not (on and now["blocked"])
+    return {"ok": ok, "check": now, "undo": undo_info(),
+            "note": "AdGuard hasn't confirmed the change yet." if not ok else
+            f"{site} is allowed now. Reload the page; a device can remember the block for a few minutes." if on else
+            f"{site} is back to the normal rules."}
+
+
 # ---------------------------------------------------------------- traffic sampler
 
 class Traffic:
@@ -1726,7 +1894,7 @@ def do_undo(_body):
             raise ValueError("there is no recent change to undo")
         steps, label = list(UNDO["steps"]), UNDO["label"]
     ok = True
-    for st in steps:
+    for st in reversed(steps):  # last change first, or two changes to one thing end up wrong
         ok = ACTIONS[st["path"]](st["body"]).get("ok", False) and ok
     with UNDO_LOCK:  # the undo's own changes registered themselves above; don't offer to redo
         UNDO.update(steps=[], label="", t=0)
@@ -2143,8 +2311,10 @@ ACTIONS = {
     "/api/dns": change_dns, "/api/admin-password": change_admin_password,
     "/api/reboot": reboot, "/api/security/known": mark_known, "/api/speed/run": run_speedtest,
     "/api/undo": do_undo, "/api/notify/test": notify_test, "/api/ask": ask_claude,
+    "/api/blocking/pause": change_pause, "/api/blocking/allow": change_allow,
 }
-READ_ONLY = {"/api/notify/test", "/api/ask"}  # don't drop the caches after these
+# These don't touch the router, so its cached readings stay good.
+READ_ONLY = {"/api/notify/test", "/api/ask", "/api/blocking/pause", "/api/blocking/allow"}
 
 
 # ---------------------------------------------------------------- http
@@ -2283,6 +2453,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, CACHE.get("hl-visitors", 30, lambda: homelab("/api/visitors")))
             elif path == "/api/apps":
                 out = CACHE.get("apps", 60, read_apps)
+            elif path == "/api/blocking":
+                out = read_blocking()
+            elif path == "/api/blocking/check":
+                out = check_site(site_name((q.get("site") or [""])[0]))
+            elif path == "/api/blocking/recent":
+                ip = self.client_address[0]
+                known = not ip.startswith("127.")  # behind a proxy everyone looks like the Pi itself
+                out = {"sites": just_blocked(ip) if known else [], "minutes": 10, "known": known}
             elif path == "/api/security":
                 out = dict(security_report(fresh), watch=WATCH.snapshot())
             elif path == "/api/neighbours":
@@ -2303,6 +2481,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "not found"})
         except RouterError as e:
             return self._send(502, {"error": str(e)})
+        except ValueError as e:
+            return self._send(400, {"error": str(e)})
         except Exception as e:
             return self._send(500, {"error": f"{type(e).__name__}: {e}"})
         out["router_error"] = ROUTER.last_error

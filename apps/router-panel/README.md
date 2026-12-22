@@ -24,6 +24,7 @@ Nothing on the router changes unless you press a button, and every change is rea
 | **Devices** | Who's connected, on which band, signal, link speed and maker |
 | **Wi‑Fi** | Channel, width, power, WPS and password per band, plus nearby networks |
 | **Security** | A score, plain-language checks with fixes, and a watch for new devices |
+| **Ad blocking** | What AdGuard blocked in the last 24 hours, a pause that ends by itself, and "Why isn't this site working?" with an Allow button |
 | **Homelab** | The Orange Pi in 3D with live health, from [Pi Health](../pi-health/README.md) |
 | **Settings** | DNS for devices, UPnP, port forwards, admin password, restart |
 
@@ -146,6 +147,8 @@ readers and checks without the web server: `ROUTER_PANEL_CONFIG=cfg.json python3
 | `homelab_url` | `http://127.0.0.1:8090` | Pi Health's API |
 | `adguard_ip` | `192.168.18.28` | the DNS devices should use |
 | `watch_minutes` | `15` | security watch, `0` = off |
+| `adguard_url` | `http://127.0.0.1:3000` | AdGuard's own API, for the Ad blocking page |
+| `adguard_user`, `adguard_password` | empty | AdGuard's sign-in; the page stays off without it |
 | `speedtest_minutes` | `60` | speed tests, `0` = off |
 | `ntfy_url` | empty | e.g. `https://ntfy.sh/<secret-topic>` for push alerts |
 | `claude_bridge_token` | empty | shared secret for `claude-bridge/`; empty = claude.ai hand-off only |
@@ -169,8 +172,8 @@ The service runs as `fritz` with `ProtectSystem=strict`, `NoNewPrivileges` and a
 | 1.1.1.1/cdn-cgi/trace | every 10 minutes while in use | a request that returns your public address |
 | Claude, through the bridge computer | only when you ask | the question and the network snapshot |
 
-Everything else stays on the LAN: the router, Pi Health on the same Pi, and AdGuard's query log
-read through `docker exec`.
+Everything else stays on the LAN: the router, Pi Health on the same Pi, AdGuard's query log
+read through `docker exec`, and AdGuard's API on the Pi for the Ad blocking page.
 
 </details>
 
@@ -218,6 +221,9 @@ cross-origin requests.
 | `/api/devices` | devices with band, signal and maker |
 | `/api/wifi`, `/api/network` | Wi‑Fi and LAN settings |
 | `/api/apps` | top apps from AdGuard's query log |
+| `/api/blocking` | blocking on, off or paused, and the last 24 hours |
+| `/api/blocking/check?site=` | is a site blocked, and by which list |
+| `/api/blocking/recent` | sites just blocked for the device asking |
 | `/api/security` | checks, score and watch log (`?fresh` re-runs) |
 | `/api/neighbours` | nearby networks and channel advice (`?fresh` re-scans) |
 | `/api/speed` | speed test history |
@@ -228,6 +234,8 @@ cross-origin requests.
 | `/api/login`, `/api/logout` | panel session |
 | `/api/wifi/radio`, `/api/wifi/wps`, `/api/wifi/password` | Wi‑Fi changes |
 | `/api/upnp`, `/api/dns`, `/api/admin-password`, `/api/reboot` | router changes |
+| `/api/blocking/pause` | `{"minutes": 5, 30 or 60}`, `0` turns blocking back on |
+| `/api/blocking/allow` | `{"site", "allow"}`: adds or removes AdGuard's `@@||site^$important` rule |
 | `/api/security/known` | mark devices as yours |
 | `/api/speed/run` | run a speed test now |
 

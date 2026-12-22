@@ -9,11 +9,13 @@ export const app = $state({
   homelab: null,
   apps: null,       // top apps from the ad-blocking DNS
   security: null,   // security checks and the watch log
+  blocking: null,   // ad blocking: today's numbers, and is it on or paused
   speed: null,      // speed test history
   neighbours: null, // nearby Wi‑Fi networks heard by the router
   updated: {},     // what -> unix seconds of last good load
   error: "",
   homelabError: "",
+  blockingError: "",
   toast: null,
 });
 
@@ -24,6 +26,8 @@ export function toast(text, kind = "ok") {
   toastTimer = setTimeout(() => (app.toast = null), kind === "error" ? 7000 : 4500);
 }
 
+// These don't come from the router, so their page shows the problem, not the banner on top.
+const ownError = { homelab: "homelabError", blocking: "blockingError" };
 const paths = { homelab: "/api/homelab/state" };
 
 export async function load(what, fresh = false) {
@@ -31,12 +35,12 @@ export async function load(what, fresh = false) {
     const data = await get(`${paths[what] ?? `/api/${what}`}${fresh && !paths[what] ? "?fresh=1" : ""}`);
     app[what] = data;
     app.updated[what] = Date.now() / 1000;
-    if (what === "homelab") app.homelabError = "";
+    if (ownError[what]) app[ownError[what]] = "";
     else app.error = data.router_error || "";
     return data;
   } catch (e) {
     if (e.status === 401) location.reload();
-    if (what === "homelab") app.homelabError = e.message;
+    if (ownError[what]) app[ownError[what]] = e.message;
     else app.error = e.message;
   }
 }
