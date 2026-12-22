@@ -1,0 +1,110 @@
+/* Motion. Springy but brief: things arrive with a little weight and settle, nothing loops
+   except what is live. base.css switches all of it off for reduced motion. */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── arrival ── */
+[data-reveal]:not(.in) { opacity: 0; }
+[data-reveal].in { animation: rise 0.75s var(--ease-soft) var(--d, 0ms) backwards; }
+tr[data-reveal].in, li[data-reveal].in { animation: slide-in 0.5s var(--ease-soft) var(--d, 0ms) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px) scale(0.975); filter: blur(6px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-10px); } }
+
+/* The page heading wipes up word by word (each child span), the summary follows. */
+.title-in { animation: title-in 0.8s var(--ease-soft) backwards; }
+.title-in + p, .sub-in { animation: rise 0.8s var(--ease-soft) 0.12s backwards; }
+@keyframes title-in { from { opacity: 0; transform: translateY(0.4em); clip-path: inset(0 0 100% 0); filter: blur(4px); } to { clip-path: inset(0 0 -20% 0); } }
+
+/* ── page transitions (View Transitions API) ── */
+@view-transition { navigation: none; }
+::view-transition-group(root) { animation-duration: 0.42s; }
+::view-transition-old(page) { animation: page-out 0.22s var(--ease-in-out) both; }
+::view-transition-new(page) { animation: page-in 0.5s var(--ease-soft) both; }
+:root[data-dir="back"]::view-transition-old(page) { animation-name: page-out-back; }
+:root[data-dir="back"]::view-transition-new(page) { animation-name: page-in-back; }
+@keyframes page-out { to { opacity: 0; transform: translateX(-28px); filter: blur(3px); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(36px); } }
+@keyframes page-out-back { to { opacity: 0; transform: translateX(28px); filter: blur(3px); } }
+@keyframes page-in-back { from { opacity: 0; transform: translateX(-36px); } }
+::view-transition-group(head) { animation-duration: 0.4s; }
+.vt-page { view-transition-name: page; }
+.vt-head { view-transition-name: head; }
+/* The menus stay put while the page slides; only their highlight moves. */
+.vt-side { view-transition-name: side; }
+.vt-tabbar { view-transition-name: tabbar; }
+::view-transition-old(side), ::view-transition-old(tabbar) { display: none; }
+::view-transition-new(side), ::view-transition-new(tabbar) { animation: none; }
+::view-transition-group(side), ::view-transition-group(tabbar) { animation: none; }
+.nav-ind { transform: translateY(calc(var(--i) * (2.75rem + 0.125rem))); transition: transform 0.45s var(--ease-spring); }
+.vt-tab-pill { animation: tab-pill-in 0.4s var(--ease-spring); }
+@keyframes tab-pill-in { from { opacity: 0; transform: scaleX(0.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-ind { transition: none; }
+  .vt-tab-pill { animation: none; }
+}
+
+/* ── cards: lift and a light that follows the pointer ── */
+@media (hover: hover) and (pointer: fine) {
+  main .card, main .tile { transition: transform 0.45s var(--ease-soft), box-shadow 0.45s var(--ease-soft); }
+  main .card:hover, main .tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-panel), var(--shadow-pop); }
+  .card, .tile, .panel { position: relative; isolation: isolate; }
+  .card::after, .tile::after, .panel::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--color-ink) 5.5%, transparent), transparent 62%);
+    transition: opacity 0.4s var(--ease-soft);
+  }
+  .tile-forest::after { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.1), transparent 60%); }
+  .card:hover::after, .tile:hover::after, .panel:hover::after { opacity: 1; }
+  :root[data-mode="dark"] .card::after, :root[data-mode="dark"] .panel::after { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(190 255 215 / 0.06), transparent 62%); }
+}
+
+/* ── presses ── */
+.btn, .chip, .hud-btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn { transition: transform 0.35s var(--ease-spring), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgb(30 40 20 / 0.35); }
+.btn:active:not(:disabled), .chip:active:not(:disabled) { transform: scale(0.95); transition-duration: 0.08s; }
+.chip { transition: transform 0.35s var(--ease-spring), filter var(--dur-micro) var(--ease-out); }
+.ripple { position: absolute; z-index: -1; border-radius: 50%; background: currentColor; opacity: 0.18; pointer-events: none; transform: scale(0); animation: ripple 0.6s var(--ease-soft) forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+/* A choice tray: the chosen cell pops in. */
+.cell { transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform 0.35s var(--ease-spring); }
+.cell[aria-pressed="true"] { animation: cell-pop 0.4s var(--ease-spring); }
+.cell:active { transform: scale(0.92); }
+@keyframes cell-pop { from { transform: scale(0.85); } }
+
+/* Sidebar links nudge, icons wiggle on hover. */
+.nav-link { transition: background-color var(--dur-short) var(--ease-out), transform 0.35s var(--ease-spring); }
+.nav-link:hover { transform: translateX(3px); }
+.nav-link:hover .sq { animation: wiggle 0.5s var(--ease-spring); }
+@keyframes wiggle { 30% { transform: rotate(-9deg) scale(1.08); } 65% { transform: rotate(6deg); } }
+.tabbar-link[aria-current="page"] .tab-icon { animation: tab-bounce 0.5s var(--ease-spring); }
+@keyframes tab-bounce { 40% { transform: translateY(-4px) scale(1.08); } }
+
+/* ── data draws itself in ── */
+.ring-draw { animation: ring-draw 1.3s var(--ease-soft) 0.25s backwards; }
+@keyframes ring-draw { from { stroke-dasharray: 0 999; } }
+.grow-x { animation: grow-x 1s var(--ease-soft) var(--d, 0.2s) backwards; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.grow-y { transform-origin: bottom; animation: grow-y 0.8s var(--ease-spring) var(--d, 0s) backwards; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.wipe-in { animation: wipe-in 1.4s var(--ease-soft) 0.2s backwards; }
+@keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } }
+
+/* ── live things breathe ── */
+.live-ping { position: relative; }
+.live-ping::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping 2.2s var(--ease-out) infinite; }
+@keyframes ping { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(3); opacity: 0; } }
+
+/* ── dialogs, toasts, bars ── */
+dialog[open] { animation: dialog-in 0.42s var(--ease-spring); }
+dialog[open]::backdrop { animation: fade-in 0.3s var(--ease-out); backdrop-filter: blur(3px); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Skeleton shimmer for rows still loading. */
+[aria-busy="true"] { position: relative; overflow: hidden; border-radius: 8px; background: var(--color-paper-3); opacity: 0.6; }
+[aria-busy="true"]::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-surface) 70%, transparent), transparent); animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }

@@ -9,6 +9,7 @@
   import { shape } from "./data.js";
   import { PAGES, PLACE, fromHash, pageOf } from "./places.js";
   import { createHangar } from "./engine.js";
+  import { setLook } from "../lib/look.js";
   import Garland from "./Garland.svelte";
   import Home from "./rooms/Home.svelte";
   import Devices from "./rooms/Devices.svelte";
@@ -67,6 +68,7 @@
         ...(app.devices?.devices ?? []).map((d) => ({ t: deviceName(d), s: d.online ? "Device" : "Device, away", k: `${d.ip} ${d.vendor ?? ""}`, f: () => { if (d.online) then["devices/map"] = d.mac; go(d.online ? "devices/map" : "devices/away"); } })),
         ...(app.security?.checks ?? []).map((c) => ({ t: c.title, s: "Safety check", k: "security " + c.id, f: () => openCheck(c, go) })),
         { t: "Pitaka", s: "Home app", k: "money", f: () => open("http://pitaka.local/", "_blank", "noopener") }, { t: "Highlight Recall", s: "Home app", k: "study csa", f: () => open("http://recall.local/", "_blank", "noopener") },
+        { t: "Normal theme", s: "Panel", k: "look style plain light dark switch", f: () => setLook("normal") },
         { t: "Sign out", s: "Panel", k: "log out leave", f: signOut },
       ],
     });
@@ -102,12 +104,14 @@
     <button type="button" class="menu" aria-expanded={menu} data-menu>{menu ? "Close" : page.label}</button>
     <nav aria-label="Pages" class={menu ? "open" : ""}>
       {#each PAGES as p}<a href={"#" + p.id} aria-current={p.id === page.id ? "page" : undefined}>{p.label}{#if badge[p.id]}<sup aria-label={`${badge[p.id]} need attention`}>{badge[p.id]}</sup>{/if}</a>{/each}
+      <button type="button" class="out" onclick={() => setLook("normal")}>Normal theme</button>
       <button type="button" class="out" onclick={signOut}>Sign out</button>
     </nav>
     <div class="tools">
       <button type="button" class="tool" data-find aria-label="Find anything"><kbd>/</kbd><span>Find</span></button>
       <button type="button" class="tool" data-snd aria-label="Sound" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Sound off</span></button>
       <button type="button" class="tool" data-still aria-label="Pause motion" aria-pressed="false"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1h3v14H2zM9 1h3v14H9z" fill="currentColor" /></svg><span class="lbl">Pause motion</span></button>
+      <button type="button" class="tool" onclick={() => setLook("normal")} aria-label="Normal theme" title="Normal theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13v11h-13zM6 2.5v11M8.5 6h4M8.5 9h4" fill="none" stroke="currentColor" stroke-width="1.8" /></svg><span class="lbl">Normal theme</span></button>
       <button type="button" class="tool leave" onclick={signOut}>Sign out</button>
     </div>
   </header>

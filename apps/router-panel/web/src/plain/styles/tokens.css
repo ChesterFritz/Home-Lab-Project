@@ -1,0 +1,70 @@
+/* Hearth: a warm, friendly home screen for the network. Mac-style structure (sidebar, grouped
+   lists, quiet cards) with soft pastel tiles. Light is cream; dark is a deep forest green, never
+   black. Words in Figtree, headings and big figures in Bricolage Grotesque.
+   Bands keep their own colours: 5 GHz blue, 2.4 GHz amber, cable gold. Status has its own scale,
+   never a band colour: warn (amber, "check") and error (coral, "fix"); warn-deep is warn as text. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 20px; --radius-input: 12px; --radius-pill: 999px;
+  --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 600;
+
+  /* cream (light) */
+  color-scheme: light;
+  --color-paper: #f4efe7; --color-paper-2: #efe8dc; --color-paper-3: #e8e0d2;
+  --color-canvas: var(--color-paper); --color-surface: #fffdf8; --color-key-face: #fffdf8;
+  --color-side: #ebe4d8; --color-side-on: #ddd3c2;
+  --color-ink: #22201c; --color-ink-2: #47423a; --color-muted: #625b50;
+  --color-rule: #ece5d9; --color-rule-2: #d9cfbf;
+  --color-forest: #264233; --color-forest-ink: #eef5ec;
+  --color-accent: #264233; --color-accent-2: #31543f; --color-accent-wash: #d5e6d3; --color-accent-deep: #2f6b45; --color-accent-ink: #eef5ec; --color-focus: #2f6b45;
+  --color-link: #2f6b45;
+  --color-error: #c2462f; --color-error-wash: #f6d9cf; --color-error-deep: #8e2c18; --color-success: #2f7d4b; --color-warn: #b06a0a; --color-warn-deep: #8a5200;
+  --color-line-5g: #3a78c2; --color-line-2g: #e08a1e; --color-line-lan: #b8901c;
+  --color-down: #2f6b45; --color-up: #e08a1e;
+  --color-live: #3b9a5e; --color-live-ink: #ffffff;
+  /* pastel tiles: a background and the ink that sits on it */
+  --color-sage: #d5e6d3; --color-sage-ink: #2f6b45;
+  --color-butter: #f5e4a8; --color-butter-ink: #735400;
+  --color-peach: #f6d0bb; --color-peach-ink: #963f17;
+  --color-sky: #d2e3f1; --color-sky-ink: #1f4f78;
+  --color-clay: #e7ddce; --color-clay-ink: #5a5145;
+  /* the 3D stage */
+  --color-graphite: var(--color-surface); --color-graphite-2: var(--color-rule); --color-graphite-ink: var(--color-ink); --color-graphite-muted: var(--color-muted);
+  --color-down-board: #2f6b45; --color-up-board: #e08a1e;
+  --color-hud: var(--color-paper-3); --color-hud-on: var(--color-surface); --color-grid-line: #ece5d9;
+  --shadow-panel: 0 0 0 1px var(--color-rule); --shadow-pop: 0 18px 40px -18px rgb(60 40 10 / 0.35);
+}
+:root[data-mode="dark"] {
+  /* Dark "Hearth", built in OKLCH. One low-chroma green base (hue 162) for every surface, stepped by
+   * lightness so cards lift off the page; mint is kept for live and positive things only; the
+   * pastel tiles share one lightness and chroma and differ only in hue, so they read as a family;
+   * amber and coral sit opposite the green as the attention colours. */
+  color-scheme: dark;
+  --color-paper: #111a15; --color-paper-2: #16201b; --color-paper-3: #232e29;
+  --color-canvas: var(--color-paper); --color-surface: #19231e; --color-key-face: #232e29;
+  --color-side: #0d1511; --color-side-on: #202e27;
+  --color-ink: #edf1ec; --color-ink-2: #ccd3cc; --color-muted: #9da89f;
+  --color-rule: #2a342f; --color-rule-2: #39443e;
+  --color-forest: #134b30; --color-forest-ink: #e7f7e9;
+  --color-accent: #8ee0ab; --color-accent-2: #abedc1; --color-accent-wash: #1d3c29; --color-accent-deep: #8ee0ab; --color-accent-ink: #072013; --color-focus: #8ee0ab;
+  --color-link: #8ee0ab;
+  --color-error: #ef816b; --color-error-wash: #462620; --color-error-deep: #fbc1b5; --color-success: #78d694; --color-warn: #f2b95a; --color-warn-deep: #f2b95a;
+  --color-line-5g: #79b8ed; --color-line-2g: #f2a359; --color-line-lan: #dcc363;
+  --color-down: #8ee0ab; --color-up: #f2b95a;
+  --color-live: #78d694; --color-live-ink: #072013;
+  --color-sage: #1d3c29; --color-sage-ink: #a8eabe;
+  --color-butter: #413516; --color-butter-ink: #f6dd90;
+  --color-peach: #4b2d1f; --color-peach-ink: #ffc8aa;
+  --color-sky: #1a374b; --color-sky-ink: #addfff;
+  --color-clay: #3c342a; --color-clay-ink: #e1d6c6;
+  --color-down-board: #8ee0ab; --color-up-board: #f2b95a;
+  --color-grid-line: #232e29;
+  --shadow-panel: 0 0 0 1px var(--color-rule), 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-pop: 0 18px 44px -16px rgb(0 0 0 / 0.6);
+}

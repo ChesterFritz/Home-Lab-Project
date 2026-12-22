@@ -12,6 +12,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script>try{var e=document.documentElement,d=e.dataset,l=localStorage;if(l.getItem("router-panel-look")==="normal")d.look="normal";var t=l.getItem("router-panel-theme"),k=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);d.mode=k?"dark":"light";var s=l.getItem("router-panel-season");if(s==="on"||(s!=="off"&&new Date().getMonth()===11))d.season="christmas";if(d.look)document.querySelector('meta[name="theme-color"]').content=k?"#111a15":"#f4efe7"}catch(e){}</script>
+  <style>
+    html{background:#05090a;color:#f6eedd;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+    html[data-look=normal]{background:#f4efe7;color:#1f2a24}
+    html[data-look=normal][data-mode=dark]{background:#111a15;color:#f4efe7}
+    body{margin:0}
+    .boot{position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:24px;font:500 17px/1.5 system-ui,sans-serif;text-align:center}
+  </style>
 </head>
 <body>
     <div id="app"></div>

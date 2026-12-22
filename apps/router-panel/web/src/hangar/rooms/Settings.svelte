@@ -4,6 +4,7 @@
   import { post } from "../../lib/api.js";
   import { app, load, toast } from "../../lib/store.svelte.js";
   import { season, setSeason, setSnow, christmasOn, greeting } from "../../lib/season.svelte.js";
+  import { setLook } from "../../lib/look.js";
   import { plural } from "../data.js";
   import Confirm from "../Confirm.svelte";
 
@@ -37,7 +38,7 @@
     rail["network/dns"] = { text: n ? (piFirst ? "Pi first" : n.dns?.[0] || "Automatic") : "Waiting", wait: !n };
     rail["network/doors"] = { text: !n ? "Waiting" : n.upnp ? "UPnP is on" : n.port_forwards?.length ? plural(n.port_forwards.length, "port forward") : "All shut", bad: !!n?.upnp, wait: !n };
     rail["network/house"] = { text: n ? "Addresses" : "Waiting", wait: !n };
-    rail["network/look"] = { text: christmasOn() ? "Christmas" : season.mode === "off" ? "Off" : "Normal" };
+    rail["network/look"] = { text: christmasOn() ? "Christmas" : "Anime" };
     rail["network/password"] = { text: "Admin" };
     rail["network/restart"] = { text: "3 minutes" };
   });
@@ -81,8 +82,10 @@
 </section>
 
 <section class="pane formpane" data-on="network/look">
-  <h2>{christmasOn() ? greeting() : "No season right now"}</h2>
-  <p class="hlead">Christmas turns on by itself on 1 December and off after the 31st: snow and lights. Saved on this device.</p>
+  <h2>How it looks</h2>
+  <p class="hlead">The normal theme is plain pages with a menu down the side. Saved on this device.</p>
+  <div class="sw"><b>Theme</b><div class="seg"><button type="button" aria-pressed="true">Anime</button><button type="button" aria-pressed="false" onclick={() => setLook("normal")}>Normal</button></div></div>
+  <p class="hlead">{christmasOn() ? `${greeting()}. ` : ""}Christmas turns on by itself on 1 December and off after the 31st: snow and lights.</p>
   <div class="sw"><b>Christmas</b><div class="seg">{#each [["auto", "By itself"], ["on", "On"], ["off", "Off"]] as [id, l]}<button type="button" aria-pressed={season.mode === id} onclick={() => setSeason(id)}>{l}</button>{/each}</div></div>
   <div class="sw"><b>Falling snow</b><button type="button" role="switch" class="tog" aria-checked={season.snow} aria-label="Falling snow" disabled={!christmasOn()} onclick={() => setSnow(!season.snow)}><i></i><span>{season.snow ? "On" : "Off"}</span></button></div>
 </section>

@@ -15,7 +15,7 @@ My own dashboard for the Huawei OptiXstar EG8041X6-10, running on the Orange Pi 
 </div>
 
 The router has no API and a dated web UI. This panel signs in the way the router's own pages do,
-turns what they show into one painted anime world you fly through, and keeps watch while nobody is looking.
+turns what they show into one painted anime world you fly through (or plain, calm pages, if you prefer), and keeps watch while nobody is looking.
 Nothing on the router changes unless you press a button, and every change is read back to confirm it.
 
 | Page | What's on it |
@@ -26,10 +26,15 @@ Nothing on the router changes unless you press a button, and every change is rea
 | **Security** | A vault door with a bolt per check, red when one is open: a score, plain-language checks with fixes, and a watch for new devices |
 | **Ad blocking** | A robot with a shield that goes dark when paused: what AdGuard blocked in the last 24 hours, a pause that ends by itself, and "Why isn't this site working?" with an Allow button |
 | **Homelab** | The Orange Pi as a giant robot in its hangar: live health, services, history and visitors, with sound, from [Pi Health](../pi-health/README.md) |
-| **Settings** | DNS for devices, UPnP, port forwards, admin password, season, restart |
+| **Settings** | DNS for devices, UPnP, port forwards, admin password, theme, season, restart |
 
 Every page is a set of places. Press one along the bottom, use the arrow keys, `1` to `9`, the wheel or a
 swipe, or `/` to find anything. Sound and motion can be switched off, and reduced motion is respected.
+
+**Two themes.** *Anime* is the painted world. *Normal* is the same pages as cream or dark cards with a menu
+down the side. Switch with **Normal theme** at the top of the anime one, **Anime theme** in the menu of the
+normal one, or in Settings. Each device remembers its own choice, and only downloads the theme it uses.
+The code is in `web/src/hangar` and `web/src/plain`; `web/src/main.js` picks one.
 
 <sub>Screenshots use demo data: real readings, with network and device names changed.</sub>
 

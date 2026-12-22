@@ -93,7 +93,7 @@ export const PAGES = [
     { id: "dns", name: "DNS", plate: "smith", kanji: "名", shade: "l", sound: "weld", lines: ["This one does the repairs. Be specific.", "Change it if you like. It can change it back."] },
     { id: "doors", name: "Doors", plate: "smith", cam: at(.56, .42, 1.75), kanji: "扉", shade: "l", lines: ["Doors that open by themselves are bad doors.", "Leave them shut."], bad: ["A door is propped open."] },
     { id: "house", name: "Network", plate: "town", cam: at(.72, .62, 1.5), kanji: "宅", shade: "l", lines: ["Every house gets a number.", "Boring numbers. Important numbers."] },
-    { id: "look", name: "Season", plate: "town", cam: at(.33, .3, 1.35, .62, .4), kanji: "冬", shade: "l", lines: ["Snow. Fine. It is pretty.", "I am not wearing a hat."] },
+    { id: "look", name: "Theme", plate: "town", cam: at(.33, .3, 1.35, .62, .4), kanji: "冬", shade: "l", lines: ["Snow. Fine. It is pretty.", "I am not wearing a hat."] },
     { id: "password", name: "Password", plate: "gate", cam: at(.553, .477, 2, .74, .48), kanji: "鍵", shade: "l", lines: ["Make it long. Write it down somewhere sensible.", "Not your birthday."] },
     { id: "restart", name: "Restart", plate: "core", kanji: "再起", shade: "l", lines: ["Turn it off and on. A classic.", "Tell people first. They get upset."] },
   ] },

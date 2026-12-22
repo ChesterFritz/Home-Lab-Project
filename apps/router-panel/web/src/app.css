@@ -1,4 +1,0 @@
-/* The page itself. Everything you see is styled by hangar/*.css; this is only the floor under it. */
-html{background:#05090a;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-body{margin:0}
-.boot{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#05090a;color:#f6eedd;font:500 17px/1.5 system-ui,sans-serif;text-align:center}

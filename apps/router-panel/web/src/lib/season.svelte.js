@@ -17,7 +17,14 @@ export function christmasOn() {
 export function setSeason(mode) {
   season.mode = mode;
   try { mode === "auto" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, mode); } catch { /* private mode */ }
+  applySeason();
 }
+// The normal theme's festive colours hang off this attribute; the anime one ignores it.
+export function applySeason() {
+  if (christmasOn()) document.documentElement.dataset.season = "christmas";
+  else delete document.documentElement.dataset.season;
+}
+
 export function setSnow(on) {
   season.snow = on;
   try { localStorage.setItem(SNOW, on ? "on" : "off"); } catch { /* private mode */ }
@@ -41,4 +48,4 @@ export function greeting(d = season.now) {
 }
 
 // Re-check every 10 minutes so an open panel switches on at midnight, 1 December.
-setInterval(() => { season.now = new Date(); }, 600000);
+setInterval(() => { season.now = new Date(); applySeason(); }, 600000);
