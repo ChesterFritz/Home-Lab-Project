@@ -28,12 +28,22 @@ tr[data-reveal].in, li[data-reveal].in { animation: slide-in 0.5s var(--ease-sof
 @keyframes page-in { from { opacity: 0; transform: translateX(36px); } }
 @keyframes page-out-back { to { opacity: 0; transform: translateX(28px); filter: blur(3px); } }
 @keyframes page-in-back { from { opacity: 0; transform: translateX(-36px); } }
-::view-transition-group(nav-pill), ::view-transition-group(tab-pill) { animation-duration: 0.45s; animation-timing-function: var(--ease-spring); }
 ::view-transition-group(head) { animation-duration: 0.4s; }
 .vt-page { view-transition-name: page; }
 .vt-head { view-transition-name: head; }
-.vt-nav-pill { view-transition-name: nav-pill; }
-.vt-tab-pill { view-transition-name: tab-pill; }
+/* The menus stay put while the page slides; only their highlight moves. */
+.vt-side { view-transition-name: side; }
+.vt-tabbar { view-transition-name: tabbar; }
+::view-transition-old(side), ::view-transition-old(tabbar) { display: none; }
+::view-transition-new(side), ::view-transition-new(tabbar) { animation: none; }
+::view-transition-group(side), ::view-transition-group(tabbar) { animation: none; }
+.nav-ind { transform: translateY(calc(var(--i) * (2.75rem + 0.125rem))); transition: transform 0.45s var(--ease-spring); }
+.vt-tab-pill { animation: tab-pill-in 0.4s var(--ease-spring); }
+@keyframes tab-pill-in { from { opacity: 0; transform: scaleX(0.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-ind { transition: none; }
+  .vt-tab-pill { animation: none; }
+}
 
 /* ── cards: lift and a light that follows the pointer ── */
 @media (hover: hover) and (pointer: fine) {

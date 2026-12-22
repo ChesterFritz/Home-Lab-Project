@@ -8,6 +8,7 @@
   import Meter from "./Meter.svelte";
   import Spark from "./Spark.svelte";
   import Pi3D from "./Pi3D.svelte";
+  import Visitors from "./Visitors.svelte";
   let noPi3d = $state(false);
   let show3d = $state(false);
 
@@ -125,6 +126,8 @@
     </div>
     {/if}
   </section>
+
+  <Visitors />
 
   <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
     <Card title="Apps" body="!p-0">

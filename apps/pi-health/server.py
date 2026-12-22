@@ -713,6 +713,237 @@ def check_loop():
         time.sleep(15)
 
 
+# --------------------------------------------------------------------------- recall visitors
+# Who opens Highlight Recall. Reads the app's nginx access log through the Docker API once a
+# minute and keeps a small 30-day summary per visitor IP in the state dir, so it survives the
+# container being recreated. "You" = home network / Tailscale, your home internet IP, or a
+# browser using one of your sync codes. Sync codes are stored only as short hashes.
+import calendar
+import hashlib
+import ipaddress
+import re
+
+VISIT_CONTAINER = "highlight-recall"
+VISIT_PATH = os.path.join(STATE_DIR, "visitors.json")
+VISIT_KEEP = 30 * 86400
+VISIT_GAP = 30 * 60          # a new "visit" after 30 minutes of silence
+LOG_RE = re.compile(r'^(\S+) \S+ \S+ \[[^\]]+\] "([^"]*)" (\d{3}) \S+ "([^"]*)" "([^"]*)" "([^"]*)"')
+BOT_PATH = re.compile(r"wp-|xmlrpc|\.git|\.env|\.php|phpmyadmin|/cgi-bin|/admin|\.aws|actuator", re.I)
+BOT_UA = re.compile(r"bot|crawl|spider|curl|wget|python|go-http|scan|zgrab|masscan|httpclient|okhttp", re.I)
+SYNC_RE = re.compile(r"^/sync/([A-Za-z0-9]+)")
+
+
+def ip_private(ip):
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return a.is_private or a.is_loopback or a in ipaddress.ip_network("100.64.0.0/10")
+
+
+def device_of(ua):
+    if not ua or ua == "-" or ua.startswith("NetworkingExtension"):
+        return None
+    os_ = ("iPhone" if "iPhone" in ua else "iPad" if "iPad" in ua else "Android" if "Android" in ua else
+           "Windows" if "Windows" in ua else "Mac" if "Macintosh" in ua else "ChromeOS" if "CrOS" in ua else
+           "Linux" if "Linux" in ua else "Unknown")
+    app = ("Messenger" if "MESSENGER" in ua or "FBAN/Messenger" in ua else "Facebook" if "FBAN" in ua or "FBAV" in ua else
+           "Edge" if "Edg/" in ua or "EdgiOS" in ua else "Firefox" if "Firefox" in ua or "FxiOS" in ua else
+           "Chrome" if "Chrome/" in ua or "CriOS" in ua else "Safari" if "Safari/" in ua else
+           "in-app browser" if os_ in ("iPhone", "iPad", "Android") else "")
+    return f"{os_} · {app}" if app else os_
+
+
+def source_of(ref, path):
+    q = path.split("?", 1)[1] if "?" in path else ""
+    if "fbclid=" in q or "facebook.com" in ref or "messenger.com" in ref:
+        return "Facebook / Messenger"
+    if ref in ("", "-"):
+        return None
+    host = urlparse(ref).hostname or ""
+    if host.endswith(".ts.net") or ip_private(host) or host.endswith((".home", ".local")) or host == "192.168.18.28":
+        return None
+    return host or None
+
+
+class Visitors:
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        self.since = 0           # docker log cursor (unix seconds)
+        self.home_ips = {}       # public IP -> last time it was the Pi's own address
+        self.v = {}              # ip -> record
+        self.dirty = False
+        self.error = None
+        self.updated = 0
+        try:
+            with open(path) as f:
+                d = json.load(f)
+            self.since, self.home_ips, self.v = d.get("since", 0), d.get("home_ips", {}), d.get("visitors", {})
+        except (OSError, ValueError):
+            pass
+
+    def save(self):
+        if not self.dirty:
+            return
+        with self.lock:
+            data = json.dumps({"since": self.since, "home_ips": self.home_ips, "visitors": self.v})
+            self.dirty = False
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        tmp = self.path + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(data)
+        os.replace(tmp, self.path)
+
+    def refresh_home_ip(self):
+        try:
+            with urllib.request.urlopen("https://api.ipify.org", timeout=6) as r:
+                ip = r.read(64).decode().strip()
+            ipaddress.ip_address(ip)
+            with self.lock:
+                self.home_ips[ip] = time.time()
+                self.dirty = True
+        except Exception:
+            pass
+
+    def _logs(self, since):
+        conn = http.client.HTTPConnection("docker")
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(20)
+        sock.connect("/var/run/docker.sock")
+        conn.sock = sock
+        conn.request("GET", f"/containers/{VISIT_CONTAINER}/logs?stdout=1&stderr=0&timestamps=1&since={int(since)}")
+        resp = conn.getresponse()
+        body = resp.read()
+        conn.close()
+        if resp.status != 200:
+            raise RuntimeError(f"docker logs: HTTP {resp.status}")
+        out, i = [], 0      # demultiplex: 8-byte frame headers (no TTY)
+        while i + 8 <= len(body):
+            n = struct.unpack(">I", body[i + 4:i + 8])[0]
+            out.append(body[i + 8:i + 8 + n])
+            i += 8 + n
+        return b"".join(out).decode("utf-8", "replace").splitlines()
+
+    def poll(self):
+        try:
+            lines = self._logs(self.since)
+            self.error = None
+        except Exception as e:
+            self.error = str(e)
+            return
+        newest = self.since
+        with self.lock:
+            for raw in lines:
+                ts, _, line = raw.partition(" ")
+                try:
+                    t = calendar.timegm(time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S"))
+                except ValueError:
+                    continue
+                if t <= self.since:    # since= is inclusive at second resolution
+                    continue
+                newest = max(newest, t)
+                m = LOG_RE.match(line)
+                if not m:
+                    continue
+                remote, req, status, ref, ua, xff = m.groups()
+                ip = (xff.split(",")[0].strip() if xff not in ("-", "") else remote)
+                if xff in ("-", "") and ip_private(remote):
+                    continue          # internal health checks (no forwarded client)
+                parts = req.split(" ")
+                path = parts[1] if len(parts) > 1 else ""
+                r = self.v.get(ip)
+                if not r:
+                    r = self.v[ip] = {"first": t, "last": 0, "hits": 0, "opens": 0, "visits": [],
+                                      "devices": {}, "sources": [], "sync": [], "botpaths": 0, "botua": 0}
+                r["hits"] += 1
+                if t - r["last"] > VISIT_GAP:
+                    r["visits"] = (r["visits"] + [t])[-60:]
+                r["last"] = max(r["last"], t)
+                base = path.split("?", 1)[0]
+                if parts[0] == "GET" and base in ("/", "/index.html") and status in ("200", "304"):
+                    r["opens"] += 1
+                if BOT_UA.search(ua or ""):
+                    r["botua"] += 1   # e.g. Facebook's link-preview fetcher
+                else:
+                    d = device_of(ua)
+                    if d:
+                        r["devices"][d] = r["devices"].get(d, 0) + 1
+                if BOT_PATH.search(base):
+                    r["botpaths"] += 1
+                s = source_of(ref, path)
+                if s and s not in r["sources"]:
+                    r["sources"] = (r["sources"] + [s])[-5:]
+                sm = SYNC_RE.match(base)
+                if sm:
+                    h = hashlib.sha256(sm.group(1).encode()).hexdigest()[:10]
+                    if h not in r["sync"]:
+                        r["sync"] = (r["sync"] + [h])[-10:]
+            cut = time.time() - VISIT_KEEP
+            for ip in [k for k, r in self.v.items() if r["last"] < cut]:
+                del self.v[ip]
+            self.since = newest
+            self.updated = time.time()
+            if lines:
+                self.dirty = True
+
+    def report(self):
+        with self.lock:
+            v = {ip: dict(r) for ip, r in self.v.items()}
+            home = dict(self.home_ips)
+            err, upd = self.error, self.updated
+        mine_sync, mine_dev, rows = set(), set(), []
+        def who(ip, r):
+            if ip_private(ip):
+                return "you", "Tailscale" if ipaddress.ip_address(ip) in ipaddress.ip_network("100.64.0.0/10") else "Home Wi-Fi"
+            if ip in home:
+                return "you", "Your home internet"
+            return None, None
+        for ip, r in v.items():
+            if who(ip, r)[0]:
+                mine_sync.update(r["sync"]); mine_dev.update(d for d in r["devices"] if d != "Unknown")
+        for ip, r in v.items():
+            kind, why = who(ip, r)
+            if not kind and set(r["sync"]) & mine_sync:
+                kind, why = "you", "Uses your sync code"
+            if not kind and (r["botpaths"] or r["botua"] >= r["hits"]):
+                kind, why = "bot", "Scanner looking for weak spots" if r["botpaths"] else "Automated client"
+            if not kind and r["devices"] and set(r["devices"]) <= mine_dev:
+                kind, why = "maybe", "Same kind of device as yours, outside home"
+            if not kind:
+                kind, why = "other", "Not your network, device or sync code"
+            dev = sorted(r["devices"], key=r["devices"].get, reverse=True)
+            rows.append({"ip": ip, "kind": kind, "why": why, "first": r["first"], "last": r["last"],
+                         "hits": r["hits"], "opens": r["opens"], "visits": r["visits"][-20:],
+                         "nvisits": len(r["visits"]), "devices": dev[:3], "sources": r["sources"],
+                         "sync": bool(r["sync"]), "public": not ip_private(ip)})
+        rows.sort(key=lambda x: x["last"], reverse=True)
+        now = time.time()
+        def count(kinds, secs):
+            return sum(1 for x in rows if x["kind"] in kinds and x["last"] > now - secs)
+        summary = {k: {"day": count(ks, 86400), "week": count(ks, 7 * 86400), "month": count(ks, VISIT_KEEP)}
+                   for k, ks in (("you", ("you",)), ("others", ("other", "maybe")), ("bots", ("bot",)))}
+        return {"updated": upd, "error": err, "summary": summary, "visitors": rows[:150],
+                "home_ip": max(home, key=home.get) if home else None}
+
+
+VISITORS = Visitors(VISIT_PATH)
+
+
+def visitor_loop():
+    last_ip = 0
+    while True:
+        try:
+            if time.time() - last_ip > 1800:
+                VISITORS.refresh_home_ip()
+                last_ip = time.time()
+            VISITORS.poll()
+            VISITORS.save()
+        except Exception as e:
+            print(f"visitor error: {e}", flush=True)
+        time.sleep(60)
+
+
 # --------------------------------------------------------------------------- http
 
 GZ_CACHE = {}
@@ -814,6 +1045,8 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/history":
             rng = parse_qs(u.query).get("range", ["15m"])[0]
             return self._send(200, SAMPLER.history(RANGES.get(rng, 900)))
+        if u.path == "/api/visitors":
+            return self._send(200, VISITORS.report())
         if u.path == "/healthz":
             return self._send(200, {"ok": True})
         if u.path == "/api/custom":
@@ -889,6 +1122,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     threading.Thread(target=sample_loop, daemon=True).start()
     threading.Thread(target=check_loop, daemon=True).start()
+    threading.Thread(target=visitor_loop, daemon=True).start()
     srv = ThreadingHTTPServer((CFG["bind"], CFG["port"]), Handler)
     srv.daemon_threads = True
     print(f"Pi Health listening on http://{CFG['bind']}:{CFG['port']}", flush=True)

@@ -4,7 +4,7 @@
   // apps. The 3D router is still here, folded away behind "Show in 3D".
   import { onMount } from "svelte";
   import { ArrowDown, ShieldCheck, Wifi, Cable, Gauge, Server, Cpu, MemoryStick, Thermometer, AlertTriangle, CircleCheck, ChevronRight, Globe, Box, Play, RefreshCw, Wallet, BookOpen, ExternalLink, LayoutGrid } from "@lucide/svelte";
-  import { post } from "../lib/api.js";
+  import { get, post } from "../lib/api.js";
   import { app, load, poll, toast } from "../lib/store.svelte.js";
   import { bits, deviceName, duration, ago } from "../lib/format.js";
   import Router3D from "./Router3D.svelte";
@@ -18,10 +18,14 @@
     { name: "Highlight Recall", sub: "CSA study app", href: "http://recall.local/", icon: BookOpen },
   ];
 
+  let visits = $state(null);
   onMount(() => {
     const stops = [poll("overview", 5000), poll("devices", 20000), poll("homelab", 10000), poll("apps", 60000), poll("security", 120000)];
     if (!app.wifi) load("wifi");
-    return () => stops.forEach((s) => s());
+    const loadVisits = () => get("/api/homelab/visitors").then((r) => (visits = r.summary)).catch(() => {});
+    loadVisits();
+    const t = setInterval(() => !document.hidden && loadVisits(), 60000);
+    return () => { stops.forEach((s) => s()); clearInterval(t); };
   });
 
   const o = $derived(app.overview);
@@ -221,6 +225,9 @@
             <span class="min-w-0"><b class="block truncate font-medium">{a.name}</b><span class="block truncate text-[12px] text-muted">{a.sub}, <span class="mono">{a.href.replace(/^http:\/\/|\/$/g, "")}</span></span></span>
             <ExternalLink size={16} class="ml-auto shrink-0 text-muted" aria-hidden="true" />
           </a>
+          {#if a.name === "Highlight Recall" && visits}
+            <a href="#homelab" class="-mt-1 mb-2 ml-[2.75rem] block text-[12px] text-muted underline-offset-4 hover:underline">Visitors this week: <b class={["font-semibold", visits.others.week ? "text-peach-ink" : "text-ink-2"]}>{visits.others.week} other{visits.others.week === 1 ? "" : "s"}</b>, {visits.you.week ? "you" : "not you"}, {visits.bots.week} bot{visits.bots.week === 1 ? "" : "s"}{visits.others.day ? ` · ${visits.others.day} other today` : ""}</a>
+          {/if}
         </li>
       {/each}
     </ul>
