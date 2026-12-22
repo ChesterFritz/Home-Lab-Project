@@ -7,26 +7,29 @@ My own dashboard for the Huawei OptiXstar EG8041X6-10, running on the Orange Pi 
 
 ![Python](https://img.shields.io/badge/Python-stdlib_only-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?style=flat-square&logo=svelte&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![WebGL](https://img.shields.io/badge/WebGL-painted_world-990000?style=flat-square&logo=webgl&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-3D_router-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
-![The Home Network, night edition](../../assets/screenshots/router-panel-night.png)
+![The Home Network: the town at night](../../assets/screenshots/router-panel-night.png)
 
 </div>
 
 The router has no API and a dated web UI. This panel signs in the way the router's own pages do,
-turns what they show into a newspaper-style front page, and keeps watch while nobody is looking.
+turns what they show into one painted anime world you fly through, and keeps watch while nobody is looking.
 Nothing on the router changes unless you press a button, and every change is read back to confirm it.
 
 | Page | What's on it |
 |---|---|
-| **Overview** | Live download and upload, a 3D router with live LEDs, traffic per band, fiber signal, top apps from AdGuard, and hourly speed tests |
-| **Devices** | Who's connected, on which band, signal, link speed and maker |
-| **Wi‑Fi** | Channel, width, power, WPS and password per band, plus nearby networks |
-| **Security** | A score, plain-language checks with fixes, and a watch for new devices |
-| **Ad blocking** | What AdGuard blocked in the last 24 hours, a pause that ends by itself, and "Why isn't this site working?" with an Allow button |
+| **Overview** | The town at night, brighter with more traffic: live download and upload, a 3D router with live LEDs, fiber signal, top apps from AdGuard, and hourly speed tests |
+| **Devices** | Lights on a radar table, closer when the signal is stronger: who's connected, on which band, signal, link speed and maker |
+| **Wi‑Fi** | Two dishes, one per band: channel, width, power, WPS and password per band, plus nearby networks |
+| **Security** | A vault door with a bolt per check, red when one is open: a score, plain-language checks with fixes, and a watch for new devices |
+| **Ad blocking** | A robot with a shield that goes dark when paused: what AdGuard blocked in the last 24 hours, a pause that ends by itself, and "Why isn't this site working?" with an Allow button |
 | **Homelab** | The Orange Pi as a giant robot in its hangar: live health, services, history and visitors, with sound, from [Pi Health](../pi-health/README.md) |
-| **Settings** | DNS for devices, UPnP, port forwards, admin password, restart |
+| **Settings** | DNS for devices, UPnP, port forwards, admin password, season, restart |
+
+Every page is a set of places. Press one along the bottom, use the arrow keys, `1` to `9`, the wheel or a
+swipe, or `/` to find anything. Sound and motion can be switched off, and reduced motion is respected.
 
 <sub>Screenshots use demo data: real readings, with network and device names changed.</sub>
 
@@ -47,12 +50,12 @@ the internet (the router's address against the public one Cloudflare sees, which
 **The watch** re-runs them every 15 minutes and logs new devices, any port that opens or closes, and
 any check that gets worse or gets fixed, optionally to your phone through [ntfy](https://ntfy.sh).
 
-WPS, UPnP, DNS and radio changes can be **undone** for 30 minutes from the bar at the bottom of the
+WPS, UPnP, DNS and radio changes can be **undone** for 30 minutes from the bar at the top of the
 page. Passwords can't, because the router won't read them back.
 
 ### Ask Claude
 
-The Security page has an **Ask Claude** box. Claude gets a plain-text snapshot of the checks, Wi‑Fi,
+Overview has a place called **Ask**. Claude gets a plain-text snapshot of the checks, Wi‑Fi,
 nearby channels, devices, top apps and speed tests (no passwords, MAC addresses or serial number)
 and answers in the page. It can't change anything.
 
@@ -94,7 +97,7 @@ signs in for a few seconds, then signs out straight away if nobody has the panel
 ![Internet speed](../../assets/screenshots/router-panel-speed.png)
 
 Every hour the Pi tests against Cloudflare's public speed endpoints: ping and jitter from 11 small
-requests, then 6 seconds each of download and upload over 3 connections. Overview shows the latest
+requests, then 6 seconds each of download and upload over 3 connections. Speed, on Overview, shows the latest
 result against the week's average, a 24h/7d/30d line, and **download by hour of day**, which shows
 whether evenings really are slower.
 
