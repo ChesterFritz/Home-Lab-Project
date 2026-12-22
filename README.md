@@ -54,7 +54,7 @@ Notes on networking, Linux and infrastructure, written as I learn them.
 | 📝 | **LibreOffice** | Document conversion | [→](configs/libreoffice/README.md) |
 | 💾 | **Backups** | Nightly archive, copied off the board daily | [→](configs/backup/README.md) |
 
-**Next up:** a Dell OptiPlex 3070 · drop the router's backup `1.1.1.1` DNS so `.home` names work everywhere · add Pitaka's books to the nightly backup
+**Next up:** a Dell OptiPlex 3070 · drop the router's backup `1.1.1.1` DNS so `.home` names work everywhere
 
 ## 🔁 Rebuild from scratch
 

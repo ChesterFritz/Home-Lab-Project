@@ -9,11 +9,12 @@ The SD card is the part most likely to die, so every night the Pi archives every
 | Path | Why |
 |---|---|
 | `/opt/adguardhome` (conf + work) | AdGuard settings, clients, stats. Query log and filter lists are skipped because they re-download |
+| `/var/lib/money-manager` | Pitaka: every account's book, logins and profile pictures. The databases are copied through SQLite, so a save in progress can't corrupt them. The app's own `.bak-*` files are skipped |
 | `/etc/sysctl.d/99-tailscale.conf` | IP forwarding for the exit node |
 | `/etc/ssh/sshd_config.d/` | SSH hardening (root login off) |
 | `/etc/fail2ban/jail.local`, `jail.d/` | Fail2ban jails |
 
-An archive is about 50 KB. The Pi keeps 14 days in `/var/backups/pi/` (readable only by `fritz`, because it contains the AdGuard login hash). The pulling machine keeps the newest 30.
+An archive is about 150 KB. The Pi keeps 14 days in `/var/backups/pi/` (readable only by `fritz`, because it contains your budget data and login hashes). The pulling machine keeps the newest 30.
 
 ---
 
@@ -49,11 +50,13 @@ The timer fires daily at 12:00 local time, after the Pi's backup. `Persistent=tr
 
 ## 3. Restore
 
-On a freshly set-up Pi with Docker installed:
+On a freshly set-up Pi with Docker and [Pitaka](../../apps/money-manager/README.md) installed:
 
 ```bash
+sudo systemctl stop money-manager
 sudo tar -xzf pi-YYYY-MM-DD.tar.gz -C /
 sudo sysctl --system && sudo systemctl reload ssh && sudo systemctl restart fail2ban
+sudo systemctl start money-manager
 ```
 
 Then start the AdGuard Home container again with the same `-v /opt/...` mounts.
