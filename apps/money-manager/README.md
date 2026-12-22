@@ -158,7 +158,7 @@ Pitaka asks you to sign in. Anyone who can reach the page can **create an accoun
 - **DNS:** AdGuard Home (Docker on the Pi) answers `pitaka.home` and `adguard.home` with the Pi's IP. These entries are under Filters → DNS rewrites.
 - **Proxy:** a Caddy container (`caddy`, host network, config in `~/caddy/Caddyfile`) listens on port 80. It sends `pitaka.home` to this server on :8888, and `adguard.home` (or the bare IP) to AdGuard's admin, which now runs on :3000.
 - **Direct address:** `http://192.168.18.28:8888` still works.
-- **Why pitaka.home is unreliable:** the router hands out `1.1.1.1` as a secondary DNS server, and devices that ask it get no answer for `.home`. Removing that from the router's DHCP settings would fix it; `pitaka.local` sidesteps it.
+- **Why pitaka.home is unreliable:** the router hands out `1.1.1.1` as a secondary DNS server, and devices that ask it get no answer for `.home`. I keep it on purpose, so the internet still works when the Pi is off. A second AdGuard in its place would fix it; `pitaka.local` sidesteps it.
 - **If pitaka.home doesn't load on an iPhone or Mac:** iCloud Private Relay or a custom DNS setting is bypassing AdGuard. Turn Private Relay off for your home Wi-Fi.
 
 ## Files
