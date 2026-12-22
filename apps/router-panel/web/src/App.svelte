@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { House, MonitorSmartphone, Wifi, ShieldCheck, Server, Settings2, LogOut, Sparkles } from "@lucide/svelte";
+  import { House, MonitorSmartphone, Wifi, ShieldCheck, Server, Settings2, LogOut, Sparkles, Ban } from "@lucide/svelte";
   import { fly } from "svelte/transition";
   import { backOut } from "svelte/easing";
   import { reveal, liveNumbers, pointerFx, pageTransition } from "./lib/motion.js";
@@ -14,7 +14,7 @@
   import Overview from "./components/Overview.svelte";
   import Devices from "./components/Devices.svelte";
   import Wifi_ from "./components/Wifi.svelte";
-  import Homelab from "./components/Homelab.svelte";
+  import Blocking from "./components/Blocking.svelte";
   import Network from "./components/Network.svelte";
   import Security from "./components/Security.svelte";
   import ThemeSwitch from "./components/ThemeSwitch.svelte";
@@ -26,7 +26,8 @@
     { id: "devices", label: "Devices", icon: MonitorSmartphone, tile: "tile-sky", sub: "Everything connected to your network", page: Devices },
     { id: "wifi", label: "Wi‑Fi", icon: Wifi, tile: "tile-butter", sub: "Two separate networks, so you pick the band", page: Wifi_ },
     { id: "security", label: "Security", icon: ShieldCheck, tile: "tile-peach", sub: "Open doors into your network, and a watch for new ones", page: Security },
-    { id: "homelab", label: "Homelab", icon: Server, tile: "tile-clay", sub: "Orange Pi health, services and apps", page: Homelab },
+    { id: "blocking", label: "Ad blocking", short: "Ads", icon: Ban, tile: "tile-sage", sub: "Ads and trackers stopped for every device at home", page: Blocking },
+    { id: "homelab", label: "Homelab", icon: Server, tile: "tile-clay", sub: "Orange Pi health, services and apps", page: null },
     { id: "network", label: "Settings", icon: Settings2, tile: "tile-clay", sub: "DNS, UPnP, passwords and maintenance", page: Network },
   ];
 
@@ -35,8 +36,11 @@
   let now = $state(Date.now());
   const current = $derived(tabs.find((t) => t.id === tab));
 
+  // The hangar is big (paintings, shader, film), so it loads only when someone goes there.
+  const hangar = () => import("./hangar/Hangar.svelte");
+
   function tabFromHash() {
-    const h = location.hash.slice(1);
+    const h = location.hash.slice(1).split("/")[0]; // #homelab/history is a place inside Homelab
     return tabs.some((t) => t.id === h) ? h : "overview";
   }
 
@@ -134,12 +138,22 @@
   </span>
 {/snippet}
 
-{#if xmas}<Christmas />{/if}
+{#if xmas && tab !== "homelab"}<Christmas />{/if}
 
 {#if me === null}
   <div class="min-h-dvh"></div>
 {:else if !me.signed_in}
   <Login setupNeeded={me.setup_needed} />
+{:else if tab === "homelab"}
+  <!-- the hangar fills the whole window and brings its own menu -->
+  {#await hangar()}
+    <div class="fixed inset-0 bg-[#05090a]"></div>
+  {:then { default: Hangar }}
+    <Hangar sections={tabs.map((t) => ({ id: t.id, label: t.label, badge: t.id === "homelab" ? 0 : badge(t.id) }))} />
+  {:catch}
+    <div class="grid min-h-dvh place-items-center p-6 text-center"><div><h1 class="text-3xl">The hangar didn't load</h1><p class="mt-2 text-muted">Reload the page to try again.</p><a class="btn mt-5" href="#overview">Back to Overview</a></div></div>
+  {/await}
+  <UndoBar />
 {:else}
   <div class="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:bg-[linear-gradient(90deg,var(--color-side)_16rem,transparent_16rem)]">
     <!-- sidebar (wide screens) -->
@@ -211,14 +225,14 @@
   </div>
 
   <!-- tab bar (phones and tablets) -->
-  <nav class="vt-tabbar fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-rule bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Sections">
+  <nav class="vt-tabbar fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 border-t border-rule bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Sections">
     {#each tabs as t}
       <a href={"#" + t.id} aria-current={tab === t.id ? "page" : undefined}
-         class={["tabbar-link relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-tight no-underline transition-colors duration-300", tab === t.id ? "text-ink" : "text-muted"]}>
+         class={["tabbar-link relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium tracking-tight min-[380px]:text-[11px] no-underline transition-colors duration-300", tab === t.id ? "text-ink" : "text-muted"]}>
         <span class="relative grid h-7 w-10 place-items-center">
           {#if tab === t.id}<span class={["vt-tab-pill tile absolute inset-0 rounded-full", t.tile]} aria-hidden="true"></span>{/if}
           <span class={["tab-icon relative", tab === t.id && t.tile]} style:color={tab === t.id ? "var(--tile-ink)" : undefined}><t.icon size={16} aria-hidden="true" /></span>
-        </span>{t.label}
+        </span>{t.short ?? t.label}
         {#if badge(t.id)}<span class={["absolute right-[20%] top-2 size-2 rounded-full", urgent ? "bg-error" : "bg-warn"]} role="img" aria-label="Needs attention"></span>{/if}
       </a>
     {/each}

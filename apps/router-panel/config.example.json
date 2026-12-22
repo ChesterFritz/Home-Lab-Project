@@ -7,6 +7,9 @@
   "watch_minutes": 15,
   "ntfy_url": "",
   "adguard_ip": "192.168.18.28",
+  "adguard_url": "http://127.0.0.1:3000",
+  "adguard_user": "",
+  "adguard_password": "",
   "speedtest_minutes": 60,
   "claude_bridge_token": ""
 }
