@@ -252,7 +252,7 @@ Access the dashboard at `http://YOUR_DEVICE_IP`
 | Data to back up | `/opt/adguardhome/conf/AdGuardHome.yaml` — contains all settings, blocklists, and client config |
 | Secrets | Config holds a bcrypt admin hash and device names — never commit it |
 | UFW caveat | Docker publishes ports via `DOCKER-USER`, bypassing UFW — see [Docker guide](../docker/README.md) |
-| Single point of failure | If this container is down, the whole network loses DNS. Uptime Kuma monitors it for this reason |
+| Single point of failure | If this container is down, the whole network loses DNS. Pi Health monitors it for this reason |
 
 ---
 
@@ -261,5 +261,5 @@ Access the dashboard at `http://YOUR_DEVICE_IP`
 | Guide | Description |
 |-------|-------------|
 | [Tailscale Setup](../tailscale/README.md) | VPN exit node — extends DNS filtering to mobile |
-| [Uptime Kuma Setup](../uptime-kuma/README.md) | Monitor this container's health |
+| [Pi Health](../../apps/pi-health/README.md) | Monitor this container's health |
 | [UFW Setup](../ufw/README.md) | Host firewall configuration |

@@ -34,7 +34,6 @@ On this box:
 | 53 (TCP+UDP) | AdGuard DNS | docker-proxy |
 | 80 | AdGuard web UI | docker-proxy |
 | 3000 | Speedtest Tracker | docker-proxy |
-| 3001 | Uptime Kuma | docker-proxy |
 
 > `ss -tulpn | grep LISTEN` only shows TCP. Check UDP separately with
 > `sudo ss -ulpn | grep :53` — DNS clients use UDP.
@@ -68,7 +67,6 @@ sudo ufw allow from 192.168.18.0/24 to any port 22 proto tcp
 sudo ufw allow from 192.168.18.0/24 to any port 53
 sudo ufw allow from 192.168.18.0/24 to any port 80 proto tcp
 sudo ufw allow from 192.168.18.0/24 to any port 3000 proto tcp
-sudo ufw allow from 192.168.18.0/24 to any port 3001 proto tcp
 ```
 
 > Port 53 intentionally omits `proto` so both TCP and UDP are allowed.
@@ -109,7 +107,6 @@ Anywhere on tailscale0     ALLOW IN    Anywhere
 53                         ALLOW IN    192.168.18.0/24
 80/tcp                     ALLOW IN    192.168.18.0/24
 3000/tcp                   ALLOW IN    192.168.18.0/24
-3001/tcp                   ALLOW IN    192.168.18.0/24
 Anywhere (v6) on tailscale0 ALLOW IN    Anywhere (v6)
 ```
 
@@ -124,14 +121,14 @@ dig @192.168.18.28 google.com
 ```
 
 - AdGuard UI — `http://192.168.18.28`
-- Uptime Kuma — `http://192.168.18.28:3001` (all monitors should be green)
+- Pi Health — `http://192.168.18.28:8090` (every service should be up)
 - Tailscale — WiFi off on mobile, confirm exit node routing
 
 ## ⚠️ Known limitation — Docker bypasses UFW
 
 Published container ports are DNAT'd in `PREROUTING` and accepted in
 Docker's own `FORWARD` chains — they never reach `INPUT`, where UFW's
-rules live. Ports 53, 80, 3000, and 3001
+rules live. Ports 53, 80 and 3000
 stay reachable from outside the allowed subnet regardless of UFW policy.
 
 The UFW rules for those ports are documentation of intent, not
@@ -140,7 +137,7 @@ compose:
 
 ```yaml
 ports:
-  - "192.168.18.28:3001:3001"
+  - "192.168.18.28:3000:3000"
 ```
 
 > Don't bind DNS (port 53) to the LAN IP only — Tailscale clients reach

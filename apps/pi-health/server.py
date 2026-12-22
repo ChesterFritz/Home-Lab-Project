@@ -41,7 +41,7 @@ DEFAULTS = {
     "sample_seconds": 2,
     "backup_dir": "/var/backups/pi",
     "backup_max_age_hours": 26,
-    "containers": ["adguardhome", "uptime-kuma"],
+    "containers": ["adguardhome"],
     "dns_server": "127.0.0.1",
     "internet_hosts": [["1.1.1.1", 443], ["8.8.8.8", 53]],
     # Push notifications (optional): e.g. "https://ntfy.sh/your-secret-topic"
@@ -51,8 +51,6 @@ DEFAULTS = {
     "links": [
         {"name": "AdGuard Home", "desc": "Ad blocking and DNS", "url": "http://{host}/",
          "icon": "shield", "container": "adguardhome"},
-        {"name": "Uptime Kuma", "desc": "Uptime monitors", "url": "http://{host}:3001/",
-         "icon": "pulse", "container": "uptime-kuma"},
         {"name": "Router", "desc": "Home network settings", "url": "http://192.168.18.1/",
          "icon": "router"},
         {"name": "Tailscale", "desc": "Devices and exit node",
@@ -641,7 +639,7 @@ def build_conditions(sampler, checks):
             elif x["state"] != "running":
                 conds.append((f"ct:{want}", True, "critical", f"{want} is down", x["status"], 30))
             elif x["health"] == "unhealthy":
-                # Long grace period: the nightly backup pauses Uptime Kuma briefly.
+                # Long grace period: a health check can fail for a moment under load.
                 conds.append((f"ct:{want}", True, "serious", f"{want} is unhealthy", x["status"], 180))
         dns = c.get("dns", {})
         conds.append(("dns", not dns.get("ok", True), "critical", "AdGuard DNS not answering",

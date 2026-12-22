@@ -1874,7 +1874,7 @@ def reboot(_body):
 ASK_SYSTEM = (
     "You answer questions inside The Home Network, a self-hosted dashboard for one home's network: "
     "a Huawei EG8041X6-10 fiber router from Converge (an ISP that uses CGNAT), and an Orange Pi on a cable "
-    "that runs AdGuard Home (DNS ad blocking), WireGuard, Uptime Kuma and this panel. The owner is asking. "
+    "that runs AdGuard Home (DNS ad blocking), WireGuard, Pi Health and this panel. The owner is asking. "
     "Answer from the snapshot of their network in the message: plain words, short, specific to what the "
     "snapshot shows, and say when the snapshot doesn't tell you something. You can't change anything. When "
     "a change would help, say where to make it: the panel's Wi-Fi, Settings or Security pages, AdGuard, or "

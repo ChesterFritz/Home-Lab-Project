@@ -147,7 +147,7 @@ docker info        # system-wide Docker info
 
 ## 🔥 Docker and UFW
 
-Published ports are DNAT'd in the `nat` table's `PREROUTING` chain, so container traffic goes through `FORWARD` (Docker's own `DOCKER` chain), never `INPUT` — where UFW's rules live. **UFW never sees it.** Any container started with `-p 3001:3001` is reachable from outside your allowed subnet regardless of UFW policy.
+Published ports are DNAT'd in the `nat` table's `PREROUTING` chain, so container traffic goes through `FORWARD` (Docker's own `DOCKER` chain), never `INPUT` — where UFW's rules live. **UFW never sees it.** Any container started with `-p 3000:3000` is reachable from outside your allowed subnet regardless of UFW policy.
 
 ```bash
 # See Docker's own rules
@@ -162,13 +162,13 @@ To actually restrict a container port, bind it to a specific interface instead o
 
 ```bash
 # Reachable from anywhere
--p 3001:3001
+-p 3000:3000
 
 # Reachable only from the LAN interface
--p 192.168.18.28:3001:3001
+-p 192.168.18.28:3000:3000
 
 # Reachable only from localhost
--p 127.0.0.1:3001:3001
+-p 127.0.0.1:3000:3000
 ```
 
 > Acceptable in this lab because nothing is port-forwarded at the router.
@@ -228,6 +228,6 @@ Worth being honest about the limits:
 | Guide | Description |
 |-------|-------------|
 | [AdGuard Home Docker Setup](../adguard/README.md) | Network-wide DNS filtering via Docker |
-| [Uptime Kuma Setup](../uptime-kuma/README.md) | Service and container monitoring |
+| [Pi Health](../../apps/pi-health/README.md) | Service and container monitoring |
 | [UFW Setup](../ufw/README.md) | Host firewall configuration |
 | [Tailscale Setup](../tailscale/README.md) | VPN exit node setup on Armbian |

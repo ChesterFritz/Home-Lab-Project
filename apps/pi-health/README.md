@@ -22,7 +22,7 @@ A tiny health dashboard for the Orange Pi PC. It's a single Python file with no 
 | Power **(estimated)** | Model | No current sensor on this board. Estimated from CPU load × clock × core voltage² plus GPU activity, about ±30%. Use a USB power meter for real numbers |
 | Network | `/proc/net/dev` | LAN (`end0`) download and upload, plus Tailscale traffic |
 | Memory, SD card, uptime | `/proc/meminfo`, `statvfs`, `/proc/uptime` | |
-| Services | Docker socket, DNS query, TCP probe | AdGuard, Uptime Kuma, AdGuard DNS answering, internet, Tailscale, failed systemd units, last backup |
+| Services | Docker socket, DNS query, TCP probe | AdGuard, AdGuard DNS answering, internet, Tailscale, failed systemd units, last backup |
 
 History keeps 1 hour at 2-second samples and 24 hours at 1-minute averages. The 24-hour history survives restarts.
 
@@ -41,7 +41,7 @@ An alert only fires once its condition has lasted for the hold time. That avoids
 | Swap ≥ 50% | Warning | 2 min |
 | SD card ≥ 85% / ≥ 95% | Warning / Critical | — |
 | Container down or missing | Critical | 30 s |
-| Container unhealthy | Serious | 3 min (the nightly backup pauses Uptime Kuma briefly) |
+| Container unhealthy | Serious | 3 min |
 | AdGuard DNS not answering | Critical | 60 s |
 | Internet down | Serious | 60 s |
 | Tailscale down | Serious | 60 s |
@@ -50,7 +50,7 @@ An alert only fires once its condition has lasted for the hold time. That avoids
 
 ### Apps launcher
 
-The **Apps** row links to AdGuard Home, Uptime Kuma, the router and the Tailscale admin console. Each link shows whether the app is up: the Pi tries to open the link every 15 seconds and also checks the app's container. `{host}` is replaced by the address you opened the dashboard on, so the links work at home and over Tailscale. To add your own, put a `links` list in `/etc/pi-health.json`:
+The **Apps** row links to AdGuard Home, the router and the Tailscale admin console. Each link shows whether the app is up: the Pi tries to open the link every 15 seconds and also checks the app's container. `{host}` is replaced by the address you opened the dashboard on, so the links work at home and over Tailscale. To add your own, put a `links` list in `/etc/pi-health.json`:
 
 ```json
 "links": [

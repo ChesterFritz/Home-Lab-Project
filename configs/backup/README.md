@@ -9,12 +9,11 @@ The SD card is the part most likely to die, so every night the Pi archives every
 | Path | Why |
 |---|---|
 | `/opt/adguardhome` (conf + work) | AdGuard settings, clients, stats. Query log and filter lists are skipped because they re-download |
-| `/opt/uptime-kuma` | Monitors and history (SQLite). The container is paused for a few seconds so the database copies cleanly |
 | `/etc/sysctl.d/99-tailscale.conf` | IP forwarding for the exit node |
 | `/etc/ssh/sshd_config.d/` | SSH hardening (root login off) |
 | `/etc/fail2ban/jail.local`, `jail.d/` | Fail2ban jails |
 
-An archive is about 22 MB. The Pi keeps 14 days in `/var/backups/pi/` (readable only by `fritz`, because it contains the AdGuard login hash). The pulling machine keeps the newest 30.
+An archive is about 50 KB. The Pi keeps 14 days in `/var/backups/pi/` (readable only by `fritz`, because it contains the AdGuard login hash). The pulling machine keeps the newest 30.
 
 ---
 
@@ -57,7 +56,7 @@ sudo tar -xzf pi-YYYY-MM-DD.tar.gz -C /
 sudo sysctl --system && sudo systemctl reload ssh && sudo systemctl restart fail2ban
 ```
 
-Then start the AdGuard Home and Uptime Kuma containers again with the same `-v /opt/...` mounts.
+Then start the AdGuard Home container again with the same `-v /opt/...` mounts.
 
 ---
 
@@ -67,6 +66,5 @@ Then start the AdGuard Home and Uptime Kuma containers again with the same `-v /
 |---|---|
 | Pi Health shows "Backup is overdue" | Check `journalctl -t pi-backup` on the Pi |
 | Pull fails | Run `systemctl --user status orangepi-backup` and test `ssh fritz@192.168.18.28` |
-| Uptime Kuma shows "unhealthy" around 03:30 UTC | That's the backup pausing it for a few seconds. Pi Health waits 3 minutes before alerting |
 
 > Not backed up: the Pi Health character pictures in `/var/lib/pi-health/custom`. They're your own files, so keep the originals.

@@ -48,7 +48,6 @@ Notes on networking, Linux and infrastructure, written as I learn them.
 | 🐳 | **Docker** | Container runtime | [→](configs/docker/README.md) |
 | 🛡️ | **AdGuard Home** | Network-wide DNS filtering over DoH, about 83% of junk blocked | [→](configs/adguard/README.md) |
 | 🔐 | **Tailscale** | VPN exit node, so phones get the filtering away from home | [→](configs/tailscale/README.md) |
-| 📊 | **Uptime Kuma** | Is everything up? Services and containers | [→](configs/uptime-kuma/README.md) |
 | 🚫 | **Fail2ban** | SSH brute-force protection | [→](configs/fail2ban/README.md) |
 | 🧱 | **UFW** | Host firewall, default-deny inbound | [→](configs/ufw/README.md) |
 | 🔀 | **Caddy + Avahi** | Friendly addresses: `pitaka.home` / `pitaka.local` | [→](apps/money-manager/README.md#address-httppitakalocal-and-pitakahome) |
@@ -62,19 +61,18 @@ Notes on networking, Linux and infrastructure, written as I learn them.
 Order matters: later steps assume the earlier ones.
 
 <details>
-<summary><b>The 11 steps</b></summary>
+<summary><b>The 10 steps</b></summary>
 
 1. [Orange Pi setup](configs/orange-pi/README.md): flash, first boot, SSH keys
 2. [Docker](configs/docker/README.md): free port 53, install the runtime
 3. [AdGuard Home](configs/adguard/README.md): restore a backup or start from [`AdGuardHome.example.yaml`](configs/adguard/AdGuardHome.example.yaml)
 4. [Tailscale](configs/tailscale/README.md): exit node and tailnet DNS
-5. [Uptime Kuma](configs/uptime-kuma/README.md): monitors for everything above
-6. [Fail2ban](configs/fail2ban/README.md): SSH jail
-7. [UFW](configs/ufw/README.md): firewall last, once every port in use is known
-8. [Backups](configs/backup/README.md): nightly archive and off-board copy
-9. [Pi Health](apps/pi-health/README.md): port 8090
-10. [Pitaka](apps/money-manager/README.md): `install.sh` on the Pi, `deploy.sh` from the dev machine, then Caddy, the DNS rewrites and mDNS
-11. [The Home Network](apps/router-panel/README.md): port 8095, after Pi Health and AdGuard because it reads both
+5. [Fail2ban](configs/fail2ban/README.md): SSH jail
+6. [UFW](configs/ufw/README.md): firewall last, once every port in use is known
+7. [Backups](configs/backup/README.md): nightly archive and off-board copy
+8. [Pi Health](apps/pi-health/README.md): port 8090
+9. [Pitaka](apps/money-manager/README.md): `install.sh` on the Pi, `deploy.sh` from the dev machine, then Caddy, the DNS rewrites and mDNS
+10. [The Home Network](apps/router-panel/README.md): port 8095, after Pi Health and AdGuard because it reads both
 
 </details>
 
@@ -95,7 +93,7 @@ AdGuard runs in Docker with its config in `/opt/adguardhome/`, so recovering fro
 <details>
 <summary><b>📊 Monitoring sized to 1 GB of RAM</b></summary>
 
-Grafana, Prometheus and Netdata are too heavy here or solve problems I don't have. Uptime Kuma answers the real question, "is it up?", and my own apps cover the rest.
+Grafana, Prometheus and Netdata are too heavy here or solve problems I don't have. Uptime Kuma did the job for months, but it used about 200 MB for checks that [Pi Health](apps/pi-health/README.md) already does in about 14 MB, so I removed it. Pi Health also sends alerts to my phone through ntfy.
 </details>
 
 <details>
@@ -116,7 +114,7 @@ Fail2ban bans an IP for an hour after 5 failed SSH attempts in 10 minutes. The n
 | 3 | **OS migration** | Reflashed to Armbian Trixie, freed port 53 from `systemd-resolved`, restored AdGuard's config |
 | 4 | **Docker** | Moved AdGuard into a container with persistent volumes; config and blocklists intact |
 | 5 | **Hardening** | Upstreams switched to DoH; checked exposure to CVE-2026-31431 |
-| 6 | **Monitoring** | Uptime Kuma with the Docker socket for container health |
+| 6 | **Monitoring** | Uptime Kuma with the Docker socket for container health (later replaced by Pi Health) |
 | 7 | **SSH** | Fail2ban jail; fixed a MagicDNS vs system DNS conflict |
 | 8 | **Firewall** | UFW default-deny with LAN-only allows; forwarding kept open for the exit node |
 | 9 | **Pi Health** | My own live dashboard with alerts and a launcher, then anime themes |
