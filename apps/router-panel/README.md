@@ -25,7 +25,7 @@ Nothing on the router changes unless you press a button, and every change is rea
 | **Wi‑Fi** | Channel, width, power, WPS and password per band, plus nearby networks |
 | **Security** | A score, plain-language checks with fixes, and a watch for new devices |
 | **Ad blocking** | What AdGuard blocked in the last 24 hours, a pause that ends by itself, and "Why isn't this site working?" with an Allow button |
-| **Homelab** | The Orange Pi in 3D with live health, from [Pi Health](../pi-health/README.md) |
+| **Homelab** | The Orange Pi as a giant robot in its hangar: live health, services, history and visitors, with sound, from [Pi Health](../pi-health/README.md) |
 | **Settings** | DNS for devices, UPnP, port forwards, admin password, restart |
 
 <sub>Screenshots use demo data: real readings, with network and device names changed.</sub>

@@ -14,7 +14,6 @@
   import Overview from "./components/Overview.svelte";
   import Devices from "./components/Devices.svelte";
   import Wifi_ from "./components/Wifi.svelte";
-  import Homelab from "./components/Homelab.svelte";
   import Blocking from "./components/Blocking.svelte";
   import Network from "./components/Network.svelte";
   import Security from "./components/Security.svelte";
@@ -28,7 +27,7 @@
     { id: "wifi", label: "Wi‑Fi", icon: Wifi, tile: "tile-butter", sub: "Two separate networks, so you pick the band", page: Wifi_ },
     { id: "security", label: "Security", icon: ShieldCheck, tile: "tile-peach", sub: "Open doors into your network, and a watch for new ones", page: Security },
     { id: "blocking", label: "Ad blocking", short: "Ads", icon: Ban, tile: "tile-sage", sub: "Ads and trackers stopped for every device at home", page: Blocking },
-    { id: "homelab", label: "Homelab", icon: Server, tile: "tile-clay", sub: "Orange Pi health, services and apps", page: Homelab },
+    { id: "homelab", label: "Homelab", icon: Server, tile: "tile-clay", sub: "Orange Pi health, services and apps", page: null },
     { id: "network", label: "Settings", icon: Settings2, tile: "tile-clay", sub: "DNS, UPnP, passwords and maintenance", page: Network },
   ];
 
@@ -37,8 +36,11 @@
   let now = $state(Date.now());
   const current = $derived(tabs.find((t) => t.id === tab));
 
+  // The hangar is big (paintings, shader, film), so it loads only when someone goes there.
+  const hangar = () => import("./hangar/Hangar.svelte");
+
   function tabFromHash() {
-    const h = location.hash.slice(1);
+    const h = location.hash.slice(1).split("/")[0]; // #homelab/history is a place inside Homelab
     return tabs.some((t) => t.id === h) ? h : "overview";
   }
 
@@ -136,12 +138,22 @@
   </span>
 {/snippet}
 
-{#if xmas}<Christmas />{/if}
+{#if xmas && tab !== "homelab"}<Christmas />{/if}
 
 {#if me === null}
   <div class="min-h-dvh"></div>
 {:else if !me.signed_in}
   <Login setupNeeded={me.setup_needed} />
+{:else if tab === "homelab"}
+  <!-- the hangar fills the whole window and brings its own menu -->
+  {#await hangar()}
+    <div class="fixed inset-0 bg-[#05090a]"></div>
+  {:then { default: Hangar }}
+    <Hangar sections={tabs.map((t) => ({ id: t.id, label: t.label, badge: t.id === "homelab" ? 0 : badge(t.id) }))} />
+  {:catch}
+    <div class="grid min-h-dvh place-items-center p-6 text-center"><div><h1 class="text-3xl">The hangar didn't load</h1><p class="mt-2 text-muted">Reload the page to try again.</p><a class="btn mt-5" href="#overview">Back to Overview</a></div></div>
+  {/await}
+  <UndoBar />
 {:else}
   <div class="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:bg-[linear-gradient(90deg,var(--color-side)_16rem,transparent_16rem)]">
     <!-- sidebar (wide screens) -->

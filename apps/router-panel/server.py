@@ -2383,7 +2383,8 @@ class Handler(BaseHTTPRequestHandler):
         if not full.startswith(os.path.realpath(STATIC)) or not os.path.isfile(full):
             full = os.path.join(STATIC, "index.html")
         types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
-                 ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",
+                 ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+                 ".mp4": "video/mp4", ".woff2": "font/woff2",
                  ".webmanifest": "application/manifest+json", ".ico": "image/x-icon"}
         try:
             with open(full, "rb") as f:
