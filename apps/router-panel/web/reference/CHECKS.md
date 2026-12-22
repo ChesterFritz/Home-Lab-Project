@@ -17,5 +17,5 @@ TOK=<rp_session cookie> node reference/check3d.mjs <out-dir> 1280   # and 390 fo
 ## Not run
 - Real-device GPU performance. The checks ran on SwiftShader, which is slower than a phone GPU.
 - Touch gestures on a physical phone: a sideways drag turns the router, a vertical swipe scrolls the page, and a pinch zooms.
-- The WebGL-missing fallback to hero.jpg. Its code path exists but wasn't forced.
+- The WebGL-missing fallback, a line of text. Its code path exists but wasn't forced.
 - Reduced motion: pulses, rings and blinking stop and the LEDs stay steady. Not screenshotted.

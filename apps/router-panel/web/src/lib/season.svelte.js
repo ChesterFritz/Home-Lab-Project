@@ -17,17 +17,10 @@ export function christmasOn() {
 export function setSeason(mode) {
   season.mode = mode;
   try { mode === "auto" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, mode); } catch { /* private mode */ }
-  applySeason();
 }
 export function setSnow(on) {
   season.snow = on;
   try { localStorage.setItem(SNOW, on ? "on" : "off"); } catch { /* private mode */ }
-}
-
-export function applySeason() {
-  const on = christmasOn();
-  if (on) document.documentElement.dataset.season = "christmas";
-  else delete document.documentElement.dataset.season;
 }
 
 // Days until 25 December this year (0 on the day, negative after).
@@ -43,9 +36,9 @@ export function greeting(d = season.now) {
   if (n > 1) return `${n} days until Christmas`;
   if (n === 1) return "Christmas Eve";
   if (n === 0) return "Merry Christmas";
-  if (d.getDate() === 31) return "Happy New Year’s Eve";
+  if (d.getDate() === 31) return "Happy New Year's Eve";
   return "Happy holidays";
 }
 
 // Re-check every 10 minutes so an open panel switches on at midnight, 1 December.
-setInterval(() => { season.now = new Date(); applySeason(); }, 600000);
+setInterval(() => { season.now = new Date(); }, 600000);
